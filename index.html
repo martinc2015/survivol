@@ -318,14 +318,14 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 </section>
 <section id="cfgOverlay" class="overlay hidden">
 </section>
-<section id="pauseOverlay" class="overlay hidden"><div class="modal"><div class="eyebrow">Pausa</div><h1>El farol espera</h1><p>Las sombras no se mueven mientras descansás.</p><button class="primary" id="resumeBtn">Continuar</button><div class="row"><button class="ghost" id="fsBtn">Pantalla completa</button><button class="ghost" id="sndBtn">Sonido: sí</button><button class="ghost" id="musicBtn">Música: sí</button><button class="ghost" id="restartBtn">↻ Reiniciar</button><button class="ghost quit" id="quitBtn">Salir al menú principal</button></div><div class="hint">P o Esc: pausa · F: pantalla completa · M: sonido · N: música</div></div></section>
+<section id="pauseOverlay" class="overlay hidden"><div class="modal"><div class="eyebrow" id="pauseEyebrow">Pausa</div><h1 id="pauseTitle">El farol espera</h1><p id="pauseDesc">Las sombras no se mueven mientras descansás.</p><button class="primary" id="resumeBtn">Continuar</button><div class="row"><button class="ghost" id="fsBtn">Pantalla completa</button><button class="ghost" id="sndBtn">Sonido: sí</button><button class="ghost" id="musicBtn">Música: sí</button><button class="ghost" id="restartBtn">↻ Reiniciar</button><button class="ghost quit" id="quitBtn">Salir al menú principal</button></div><div class="hint" id="pauseHint">P o Esc: pausa · F: pantalla completa · M: sonido · N: música</div></div></section>
 <section id="lvlOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lvlTitle"><div class="modal wide">
 <div class="eyebrow" id="lvlEyebrow">¡Subiste de nivel!</div>
 <h1 class="lvl-h" id="lvlTitle">Nivel 2</h1>
 <p class="lvl-sub" id="lvlSub">Elegí una mejora para tu farol</p>
 <div class="cards" id="lvlCards"></div>
 <div class="row"><button class="ghost" id="rerollBtn">Barajar</button><button class="ghost" id="skipBtn">Saltar · +XP</button></div>
-<div class="hint">1 · 2 · 3 o flechas + Enter para elegir · R barajar · X saltar</div>
+<div class="hint" id="lvlHint">1 · 2 · 3 o flechas + Enter para elegir · R barajar · X saltar</div>
 </div></section>
 <section id="endOverlay" class="overlay hidden">
 </section>
@@ -335,22 +335,389 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 const TAU=Math.PI*2,DURATION=1800,MAX_EN=650,CELL=16,CH=256;
 const $=id=>document.getElementById(id);
 
-// ===== Plantilla base del libro: un solo marco para todos los menús; cada menú solo aporta su contenido =====
-const BOOKS={
- mapOverlay:{tabbed:1,tabs:[['tabMaps','Mapas',1],['tabItems','Ítems'],['tabAch','Logros']],eyeId:'mapEyebrow',eye:'Elegí dónde luchar',titleId:'mapTitle',title:'Mapas',leftId:'mapCards',rightId:'mapDetail',acts:[['primary','mapNextBtn','CONTINUAR'],['ghost','mapBackBtn','VOLVER']]},
- charOverlay:{eyeId:'charEyebrow',eye:'Elegí tu destino',title:'Personajes',leftId:'charCards',rightId:'charDetail',acts:[['primary','startCharBtn','COMENZAR LA NOCHE'],['ghost','shopBtn','Mejoras'],['ghost','backMenuBtn','VOLVER']]},
- shopOverlay:{eye:'Mejoras permanentes',title:'Libro de mejoras',bank:'shopBank',leftId:'shopCards',rightId:'shopDetail',acts:[['ghost','shopBackBtn','VOLVER']]},
- cfgOverlay:{eye:'Ajustes',title:'Configuración',leftId:'cfgList',rightId:'cfgSide',acts:[['ghost','cfgBackBtn','VOLVER']]},
- endOverlay:{bookId:'endBook',leftPage:'endLeft',rightId:'endRight',acts:[['primary','againBtn','INTENTARLO DE NUEVO'],['ghost','shopEndBtn','Mejoras'],['ghost','endMenuBtn','MENÚ']]}
+/* ================= i18n: sistema centralizado de traducciones (ES/EN) ================= */
+// Todos los textos de la interfaz viven acá: cada clave guarda [español, english].
+const CFG_KEY='sombras-cfg-v1';
+let LANG='es';
+try{const _cfg0=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');if(_cfg0&&_cfg0.lang==='en')LANG='en'}catch(err){}
+const TR={
+ 'yes':['Sí','Yes'],'no':['No','No'],'level':['Nivel {n}','Level {n}'],'levelShort':['Nv {n}','Lv {n}'],
+ // Portada
+ 'cover.playAria':['Jugar','Play'],'cover.shop':['Mejoras','Upgrades'],'cover.chars':['Personajes','Characters'],'cover.cfg':['Configuración','Settings'],
+ 'canvas.aria':['Juego de supervivencia en pixel art. Mové a la farolera y esquivá a las criaturas del bosque.','Pixel-art survival game. Move the lantern girl and dodge the creatures of the forest.'],
+ // Pausa
+ 'pause.eyebrow':['Pausa','Paused'],'pause.title':['El farol espera','The lantern waits'],'pause.desc':['Las sombras no se mueven mientras descansás.','The shadows stay still while you rest.'],
+ 'pause.resume':['Continuar','Continue'],'pause.full':['Pantalla completa','Fullscreen'],'pause.exitFull':['Salir de pantalla completa','Exit fullscreen'],
+ 'pause.restart':['↻ Reiniciar','↻ Restart'],'pause.quit':['Salir al menú principal','Quit to main menu'],
+ 'pause.hint':['P o Esc: pausa · F: pantalla completa · M: sonido · N: música','P or Esc: pause · F: fullscreen · M: sound · N: music'],
+ 'sound.on':['Sonido: sí','Sound: on'],'sound.off':['Sonido: no','Sound: off'],'music.on':['Música: sí','Music: on'],'music.off':['Música: no','Music: off'],
+ // Subida de nivel / cofre
+ 'lvl.eyebrow':['¡Subiste de nivel!','Level up!'],'lvl.title':['Nivel {n}','Level {n}'],
+ 'lvl.sub':['Elegí una mejora para tu farol','Choose an upgrade for your lantern'],'lvl.chestEyebrow':['Botín del guardián','Guardian loot'],
+ 'lvl.chestTitle':['Cofre del guardián','Guardian chest'],'lvl.subChest':['El cofre te ofrece una mejora gratis','The chest offers you a free upgrade'],
+ 'lvl.subEvo':['¡Un arma puede evolucionar!','A weapon can evolve!'],'lvl.rerollFree':['Barajar · gratis ({n})','Reroll · free ({n})'],
+ 'lvl.rerollCost':['Barajar · {n}','Reroll · {n}'],'lvl.skip':['Saltar · +XP','Skip · +XP'],
+ 'lvl.hint':['1 · 2 · 3 o flechas + Enter para elegir · R barajar · X saltar','1 · 2 · 3 or arrows + Enter to choose · R reroll · X skip'],
+ // Libro/menús
+ 'tabs.maps':['Mapas','Maps'],'tabs.items':['Ítems','Items'],'tabs.ach':['Logros','Achievements'],
+ 'book.map.eye':['Elegí dónde luchar','Choose where to fight'],'book.map.title':['Mapas','Maps'],'book.map.next':['CONTINUAR','CONTINUE'],'book.map.back':['VOLVER','BACK'],
+ 'book.char.eye':['Elegí tu destino','Choose your fate'],'book.char.title':['Personajes','Characters'],'book.char.start':['COMENZAR LA NOCHE','START THE NIGHT'],
+ 'book.char.shop':['Mejoras','Upgrades'],'book.char.back':['VOLVER','BACK'],
+ 'book.shop.eye':['Mejoras permanentes','Permanent upgrades'],'book.shop.title':['Libro de mejoras','Upgrade book'],'book.shop.back':['VOLVER','BACK'],
+ 'book.cfg.eye':['Ajustes','Settings'],'book.cfg.title':['Configuración','Settings'],'book.cfg.back':['VOLVER','BACK'],
+ 'book.end.again':['INTENTARLO DE NUEVO','TRY AGAIN'],'book.end.shop':['Mejoras','Upgrades'],'book.end.menu':['MENÚ','MENU'],
+ // Mapas
+ 'map.eye.maps':['Elegí dónde luchar','Choose where to fight'],'map.eye.items':['Lo que descubriste','What you discovered'],'map.eye.ach':['Tus hazañas','Your feats'],
+ 'map.title.maps':['Mapas','Maps'],'map.title.items':['Ítems','Items'],'map.title.ach':['Logros','Achievements'],
+ 'map.lockedHint':['Superá {prev} para desbloquearlo.','Beat {prev} to unlock it.'],'map.mapOf':['Mapa {n} de {total}','Map {n} of {total}'],
+ 'map.breakTitle':['Se pueden romper','Can be broken'],'map.breakNone':['Este mapa no tiene objetos rompibles.','This map has no breakable objects.'],
+ 'map.breakSuffix':[' (dan experiencia al romperlos)',' (they give experience when broken)'],
+ 'map.itemsTitle':['Ítems de este mapa','Items in this map'],'map.diffTitle':['Dificultad','Difficulty'],
+ 'map.diffStarNote':['· ★ = superada','· ★ = cleared'],'map.lockedDiff':['Bloqueada: superá {prev} en {diff} para desbloquearla.','Locked: beat {prev} on {diff} to unlock it.'],
+ 'map.bossFinal':[' Jefe final: {name} a los {time}:00.',' Final boss: {name} at {time}:00.'],
+ 'map.starTitle':['Dificultades superadas','Difficulties cleared'],'map.wonTitle':['¡Superada!','Cleared!'],
+ 'map.break.bushF':['arbustos','bushes'],'map.break.bushS':['arbustos','bushes'],'map.break.oak':['árboles','trees'],'map.break.jtree':['árboles','trees'],
+ 'map.break.palm':['palmeras','palms'],'map.break.cactus':['cactus','cacti'],'map.break.rock':['rocas','rocks'],
+ // Ítems
+ 'items.kind.weapon':['Arma','Weapon'],'items.kind.upgrade':['Mejora','Upgrade'],
+ 'items.mysteryName':['???','???'],'items.mysteryLore':['Un objeto misterioso. Jugá para descubrir qué es.','A mysterious object. Play to discover what it is.'],
+ 'items.common':['Comunes · {found}/{total} encontrados','Common · {found}/{total} found'],
+ 'items.charExclusive':['De personajes · {found}/{total} desbloqueados','Character-exclusive · {found}/{total} unlocked'],
+ 'items.mapSection':['{map} · {found}/{total} desbloqueados','{map} · {found}/{total} unlocked'],
+ 'items.found':[' · Encontrado ✓',' · Found ✓'],'items.unlockedNot':[' · Desbloqueado, aún sin encontrar',' · Unlocked, not found yet'],'items.locked':[' · Bloqueado',' · Locked'],
+ 'items.how':['Cómo conseguirlo','How to get it'],'items.evolution':['Evolución','Evolution'],'items.evoWith':['{weapon} con {passive}','{weapon} with {passive}'],
+ 'items.lockedTag':['(bloqueada)','(locked)'],'items.appears':['Aparece en las partidas','Appears in runs'],
+ 'items.appearsYes':['Sí: puede salirte al subir de nivel.','Yes: it can be offered when you level up.'],'items.appearsNo':['No, hasta que lo desbloquees.','No, until you unlock it.'],
+ 'items.commonHint':['Objeto común: disponible desde el principio.','Common item: available from the start.'],
+ 'items.exclusiveHint':['Arma exclusiva: se desbloquea para todos al comprar a {char} en Personajes.','Exclusive weapon: unlocked for everyone when you buy {char} in Characters.'],
+ 'items.achHint':['Logro «{name}»: {desc}','Achievement «{name}»: {desc}'],
+ 'items.foundBadge':['Encontrado','Found'],'items.unlockItem':['Desbloquea un ítem','Unlocks an item'],
+ // Logros
+ 'ach.general':['Generales','General'],'ach.generalTag':['General','General'],'ach.completed':['Logro cumplido ✓','Achievement completed ✓'],'ach.pending':['Logro pendiente','Achievement pending'],
+ 'ach.done':['Listo','Done'],'ach.yourNumbers':['Tus números','Your numbers'],'ach.played':['Partidas jugadas','Runs played'],'ach.enemies':['Enemigos derrotados','Enemies defeated'],
+ 'ach.guardians':['Guardianes derrotados','Guardians defeated'],'ach.bosses':['Jefes derrotados','Bosses defeated'],'ach.objects':['Objetos rotos','Objects broken'],
+ 'ach.coins':['Monedas ganadas','Coins earned'],'ach.stars':['Estrellas','Stars'],'ach.reward':['Recompensa','Reward'],'ach.itemUnlocked':['Ítem desbloqueado','Item unlocked'],
+ 'ach.itemUnlockHint':['Se desbloquea al cumplir el logro','Unlocks when the achievement is completed'],'ach.coinsReward':['Monedas al cumplir el logro','Coins when completed'],
+ 'ach.gift':['Desbloquea un ítem','Unlocks an item'],'ach.coinGift':['Recompensa en monedas','Coin reward'],
+ // Personajes
+ 'char.price':['Cuesta {n} monedas','Costs {n} coins'],'char.buy':['COMPRAR · {n} monedas','BUY · {n} coins'],
+ 'char.have':['Tenés {n} monedas.','You have {n} coins.'],'char.missing':[' Te faltan {n}.',' You need {n} more.'],
+ 'char.hp':['Vida','Health'],'char.move':['Movimiento','Movement'],'char.rate':['Cadencia','Attack rate'],'char.dmg':['Daño','Damage'],'char.regen':['Regeneración','Regeneration'],
+ 'char.rateNote':['Cadencia: ataques cada 10 s · Regeneración: vida cada 10 s','Attack rate: attacks every 10 s · Regeneration: health every 10 s'],
+ 'char.includeMods':['Incluye tus mejoras permanentes.','Includes your permanent upgrades.'],
+ 'char.startWeapon':['Arma inicial','Starting weapon'],'char.evolvesTo':['Evoluciona a {evo} con {passive} al nivel {lv}.','Evolves into {evo} with {passive} at level {lv}.'],
+ 'char.skill':['Habilidad','Skill'],
+ // Cartas de mejora
+ 'card.newWeapon':['Nueva arma','New weapon'],'card.newPassive':['Nuevo','New'],'card.evolution':['Evolución','Evolution'],
+ 'card.evolvesWith':['Evoluciona con {name} al nivel {lv}','Evolves with {name} at level {lv}'],
+ 'card.makesEvolve':['Hace evolucionar: {list}','Makes evolve: {list}'],
+ 'card.extra':['Extra','Extra'],'card.berry':['Baya del bosque','Forest Berry'],'card.berryDesc':['Recuperás 30 de vida','Restore 30 health'],
+ 'card.goldBag':['Bolsa de monedas','Coin bag'],'card.goldBagDesc':['+10 monedas para barajar opciones','+10 coins to reroll options'],
+ // Fin de partida
+ 'end.victory':['Victoria','Victory'],'end.defeat':['Fin de partida','Run over'],'end.winTitle':['¡Jefe final derrotado!','Final boss defeated!'],
+ 'end.loseTitle':['La noche te alcanzó','The night caught up with you'],
+ 'end.diffCleared':['Dificultad superada: {map} · {diff}','Difficulty cleared: {map} · {diff}'],
+ 'end.achDone':['¡Logro cumplido!','Achievement unlocked!'],'end.itemUnlocked':['¡Ítem desbloqueado!','Item unlocked!'],
+ 'end.itemSuffix':[' ya puede aparecer en tus partidas.',' can now appear in your runs.'],
+ 'end.loreWin':['Cayó {name} y las sombras se disiparon. Tu farol resistió toda la noche.','{name} fell and the shadows faded. Your lantern lasted the whole night.'],
+ 'end.loreLose':['Las sombras apagaron tu farol. Volvé a intentarlo: cada nivel te hace más fuerte.','The shadows put out your lantern. Try again: every level makes you stronger.'],
+ 'end.yourChar':['Tu personaje','Your character'],'end.summary':['Resumen de la partida','Run summary'],'end.stats':['Estadísticas','Statistics'],
+ 'end.survived':['Sobreviviste','You survived'],'end.enemies':['Enemigos derrotados','Enemies defeated'],'end.coins':['Monedas ganadas','Coins earned'],'end.bank':['Banco ahora','Bank now'],
+ 'end.time':['Tiempo sobrevivido','Time survived'],'end.guardians':['Guardianes derrotados','Guardians defeated'],'end.bosses':['Jefes derrotados','Bosses defeated'],
+ 'end.objects':['Objetos rotos','Objects broken'],'end.damage':['Daño total causado','Total damage dealt'],'end.levelReached':['Nivel alcanzado','Level reached'],
+ 'end.weapons':['Armas','Weapons'],'end.runUpgrades':['Mejoras de la partida','Run upgrades'],'end.none':['—','—'],
+ // Tienda
+ 'shop.bank':['Banco','Bank'],'shop.level':['Nivel {n}','Level {n}'],'shop.now':['Ahora','Now'],'shop.notBought':['Sin comprar','Not bought'],
+ 'shop.next':['Siguiente nivel','Next level'],'shop.max':['Nivel máximo','Max level'],'shop.maxStar':['Nivel máximo ★','Max level ★'],
+ 'shop.buy':['Comprar · {n} monedas','Buy · {n} coins'],'shop.missing':['Te faltan {n} monedas','You need {n} more coins'],'shop.coins':['{n} monedas','{n} coins'],
+ // Configuración
+ 'cfg.soundHead':['Sonido','Sound'],'cfg.sound':['Sonido','Sound'],'cfg.soundDesc':['Efectos del juego','Game effects'],'cfg.music':['Música','Music'],'cfg.musicDesc':['La banda sonora','The soundtrack'],
+ 'cfg.musicVol':['Volumen de música','Music volume'],'cfg.sfxVol':['Volumen de efectos','Effects volume'],
+ 'cfg.screenHead':['Pantalla','Display'],'cfg.fullscreen':['Pantalla completa','Fullscreen'],'cfg.fullExit':['Salir','Exit'],'cfg.fullOn':['Activar','Enable'],
+ 'cfg.bright':['Brillo de la noche','Night brightness'],'cfg.brightDesc':['Más alto, menos oscuro','Higher means less dark'],
+ 'cfg.gameHead':['Juego','Game'],'cfg.nums':['Números de daño','Damage numbers'],'cfg.numsDesc':['Cifras flotantes al golpear','Floating numbers when hitting'],
+ 'cfg.shake':['Sacudida de pantalla','Screen shake'],'cfg.shakeDesc':['Al recibir golpes y evolucionar','When taking hits and evolving'],
+ 'cfg.flash':['Destello al ser golpeado','Hit flash'],'cfg.flashDesc':['Borde rojo de la pantalla','Red border around the screen'],
+ 'cfg.pause':['Pausar al salir de la pestaña','Pause when leaving the tab'],'cfg.pauseDesc':['Pausa solo si perdés el foco','Pauses only if you lose focus'],
+ 'cfg.language':['Idioma','Language'],'cfg.languageDesc':['Cambia todo el juego al instante','Changes the whole game instantly'],
+ 'cfg.remember':['Para recordar','For reference'],'cfg.controls':['Controles','Controls'],'cfg.move':['Moverte','Move'],
+ 'cfg.keysArrows':['o flechas','or arrows'],'cfg.pauseKey':['Pausa','Pause'],'cfg.soundMusicKey':['Sonido / Música','Sound / Music'],'cfg.fullKey':['Pantalla completa','Fullscreen'],
+ 'cfg.choose':['Elegir mejora','Choose upgrade'],'cfg.or':['o','or'],'cfg.progress':['Tu progreso','Your progress'],'cfg.bank':['Monedas en el banco','Coins in the bank'],
+ 'cfg.bought':['Mejoras compradas','Upgrades bought'],'cfg.wipe':['Borrar progreso','Delete progress'],
+ 'cfg.wipeDesc':['Quita monedas, mejoras, estrellas, logros e ítems','Removes coins, upgrades, stars, achievements and items'],
+ 'cfg.wipeConfirm':['¿Seguro? Confirmar','Sure? Confirm'],'cfg.wipeBtn':['Borrar','Delete'],
+ 'cfg.settingsHead':['Ajustes','Settings'],'cfg.reset':['Restablecer ajustes','Reset settings'],'cfg.resetDesc':['Vuelve todo a lo original','Restores everything to default'],'cfg.resetBtn':['Restablecer','Reset'],
+ // Avisos durante la partida
+ 'toast.surrounded':['¡Te rodean!','They surround you!'],'toast.horde':['Una horda cierra el círculo: {name}','A horde closes the circle: {name}'],
+ 'toast.bossNear':['Algo enorme se acerca…','Something huge approaches…'],'toast.bossWake':['{name} despierta en 30 s','{name} wakes in 30 s'],
+ 'toast.climateCalm':['El clima se calma','The weather calms down'],'toast.climateEnd':['{name} terminó','{name} is over'],
+ 'toast.bossAwake':['¡{name} ha despertado!','{name} has awakened!'],'toast.bossGoal':['Derrotalo para terminar la noche','Defeat it to end the night'],
+ 'toast.guardian':['Un guardián despierta','A guardian awakens'],'toast.guardianGoal':['Derribalo: custodia un cofre','Take it down: it guards a chest'],
+ 'toast.finalKilled':['¡Jefe final derrotado!','Final boss defeated!'],'toast.finalCoins':['{name} · +{n} monedas','{name} · +{n} coins'],
+ 'toast.guardianDown':['Guardián derribado','Guardian down'],'toast.guardianChest':['Abrí su cofre: puede hacer evolucionar un arma','Open its chest: it can evolve a weapon'],
+ 'toast.bossDown':['Jefe derrotado','Boss defeated'],'toast.coinRain':['{name} · lluvia de monedas','{name} · coin rain'],
+ 'toast.evolution':['¡Evolución!','Evolution!'],'toast.became':['{from} se convirtió en {to}','{from} became {to}'],
+ 'toast.pouch':['Bolsita de cuero','Leather pouch'],'toast.pouchCoins':['+{n} monedas','+{n} coins'],
+ 'toast.pouchDmg':['+8% de daño durante 45 s','+8% damage for 45 s'],'toast.pouchRegen':['Recuperás vida poco a poco durante 12 s','You recover health slowly for 12 s'],
+ 'toast.pouchSpd':['+8% de velocidad durante 40 s','+8% speed for 40 s'],
+ 'toast.shield':['Escudo de luz','Light shield'],'toast.shieldAbsorb':['Absorbió el golpe','Absorbed the hit'],'toast.shieldLeft':[' · te quedan {n}',' · {n} left'],
+ 'toast.revive':['¡Chispa de vida!','Spark of life!'],'toast.reviveDesc':['Volvés a la lucha con la mitad de tu vida','You return to the fight with half your health'],
+ // Efectos de las mejoras permanentes (tienda)
+ 'meff.vida':['+{n} de vida máxima','+{n} max health'],'meff.savia':['+{n} de regeneración','+{n} regeneration'],
+ 'meff.armadura':['-{n}% de daño recibido','-{n}% damage taken'],'meff.resist':['+{n} s de invulnerabilidad','+{n} s invulnerability'],
+ 'meff.escudo1':['{n} golpe absorbido al empezar','{n} hit absorbed at the start'],'meff.escudoN':['{n} golpes absorbidos al empezar','{n} hits absorbed at the start'],
+ 'meff.jugosas':['+{n}% de curación','+{n}% healing'],'meff.sedbayas':['+{n}% de bayas curativas','+{n}% healing berries'],
+ 'meff.revive':['Revivís 1 vez con 50% de vida','Revive once with 50% health'],'meff.none':['—','—'],
+ 'meff.poder':['+{n}% de daño','+{n}% damage'],'meff.ritmo':['+{n}% de velocidad de ataque','+{n}% attack speed'],
+ 'meff.crit':['+{n}% de crítico','+{n}% crit'],'meff.letal':['+{n}% de daño crítico','+{n}% crit damage'],
+ 'meff.area':['+{n}% de área','+{n}% area'],'meff.pspd':['+{n}% de vel. de proyectiles','+{n}% projectile speed'],
+ 'meff.paso':['+{n}% de velocidad','+{n}% speed'],'meff.iman':['+{n}% de alcance','+{n}% pickup range'],
+ 'meff.sabio':['+{n}% de experiencia','+{n}% experience'],'meff.semilla':['{n}% de la barra de XP al empezar','{n}% xp bar at the start'],
+ 'meff.skip':['Saltar da {n}% de XP','Skipping gives {n}% xp'],
+ 'meff.mano1':['{n} barajada gratis','{n} free reroll'],'meff.manoN':['{n} barajadas gratis','{n} free rerolls'],
+ 'meff.avaricia':['+{n}% de monedas','+{n}% coins'],'meff.fortuna':['+{n}% de monedas soltadas','+{n}% coin drops'],
+ // Logros (textos generados)
+ 'achname.a_play':['Primeros pasos','First Steps'],'achdesc.a_play':['Jugá tu primera partida.','Play your first run.'],
+ 'achname.a_brk100':['Podador','Pruner'],'achdesc.a_brk100':['Rompé 100 objetos en total.','Break 100 objects in total.'],
+ 'achname.a_coin500':['Bolsillos llenos','Full Pockets'],'achdesc.a_coin500':['Ganá 500 monedas en total.','Earn 500 coins in total.'],
+ 'achname.a_lv15':['Cada vez más fuerte','Stronger Every Time'],'achdesc.a_lv15':['Llegá al nivel 15 en una partida.','Reach level 15 in a run.'],
+ 'achname.a_star5':['Coleccionista de estrellas','Star Collector'],'achdesc.a_star5':['Conseguí 5 estrellas.','Earn 5 stars.'],
+ 'achname.a_star12':['Leyenda del bosque','Forest Legend'],'achdesc.a_star12':['Conseguí las 12 estrellas.','Earn all 12 stars.'],
+ 'achdesc.elite':['Derrotá a {enemy} en {map}. {when}','Defeat {enemy} in {map}. {when}'],
+ 'achdesc.when0':['Aparece en cualquier dificultad, ya avanzada la noche.','Appears on any difficulty, late in the night.'],
+ 'achdesc.when1':['Aparece en Media y Difícil.','Appears on Medium and Hard.'],
+ 'achdesc.when2':['Solo aparece en Difícil.','Only appears on Hard.'],
+ 'achdesc.res':['Sobreviví 10:00 en {map} en Fácil.','Survive 10:00 in {map} on Easy.'],
+ 'achdesc.win':['Derrotá al jefe final de {map} en {diff}.','Defeat the final boss of {map} on {diff}.'],
+ 'achdesc.kills':['Derrotá {n} enemigos en {map}.','Defeat {n} enemies in {map}.'],
+ 'achdesc.boss':['Derrotá a un guardián en {map}.','Defeat a guardian in {map}.'],
+ 'achdesc.final':['Jefe final de {map}. Aparece a los {time}:00 y al derrotarlo termina la noche.','Final boss of {map}. Appears at {time}:00 and ends the night when defeated.'],
+ // Claves de apoyo usadas por varios paneles
+ 'char.shopBtn':['Mejoras · {n} monedas','Upgrades · {n} coins'],'items.foundYield':['desbloqueado','unlocked'],
+ 'shop.coinsWord':['monedas','coins'],'shop.levelBase':['Nivel','Level']
 };
+// t(key) devuelve el texto en el idioma activo; tf(key, vars) reemplaza los {marcadores}.
+function t(key){const e=TR[key];return e?(LANG==='en'?e[1]:e[0]):key}
+function tf(key,vars){let s=t(key);if(vars)for(const k in vars)s=s.split('{'+k+'}').join(vars[k]);return s}
+function loc(n){return Number(n).toLocaleString(LANG==='en'?'en-US':'es')}
+
+// ===== Plantilla base del libro: un solo marco para todos los menús; cada menú solo aporta su contenido =====
+function bookDefs(){return{
+ mapOverlay:{tabbed:1,tabs:[['tabMaps',t('tabs.maps'),1],['tabItems',t('tabs.items')],['tabAch',t('tabs.ach')]],eyeId:'mapEyebrow',eye:t('book.map.eye'),titleId:'mapTitle',title:t('book.map.title'),leftId:'mapCards',rightId:'mapDetail',acts:[['primary','mapNextBtn',t('book.map.next')],['ghost','mapBackBtn',t('book.map.back')]]},
+ charOverlay:{eyeId:'charEyebrow',eye:t('book.char.eye'),titleId:'charTitle',title:t('book.char.title'),leftId:'charCards',rightId:'charDetail',acts:[['primary','startCharBtn',t('book.char.start')],['ghost','shopBtn',t('book.char.shop')],['ghost','backMenuBtn',t('book.char.back')]]},
+ shopOverlay:{eyeId:'shopEyebrow',eye:t('book.shop.eye'),titleId:'shopTitle',title:t('book.shop.title'),bank:'shopBank',leftId:'shopCards',rightId:'shopDetail',acts:[['ghost','shopBackBtn',t('book.shop.back')]]},
+ cfgOverlay:{eyeId:'cfgEyebrow',eye:t('book.cfg.eye'),titleId:'cfgTitle',title:t('book.cfg.title'),leftId:'cfgList',rightId:'cfgSide',acts:[['ghost','cfgBackBtn',t('book.cfg.back')]]},
+ endOverlay:{bookId:'endBook',leftPage:'endLeft',rightId:'endRight',acts:[['primary','againBtn',t('book.end.again')],['ghost','shopEndBtn',t('book.end.shop')],['ghost','endMenuBtn',t('book.end.menu')]]}
+}}
+let BOOKS=bookDefs();
+function injectBooks(){for(const k in BOOKS)document.getElementById(k).innerHTML=bookHTML(BOOKS[k])}
 function bookHTML(s){
-  const tabs=s.tabs?'<div class="tabs">'+s.tabs.map(t=>'<button type="button" class="tab'+(t[2]?' on':'')+'" id="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>':'';
+  const tabs=s.tabs?'<div class="tabs">'+s.tabs.map(t2=>'<button type="button" class="tab'+(t2[2]?' on':'')+'" id="'+t2[0]+'">'+t2[1]+'</button>').join('')+'</div>':'';
   const head=s.title?'<div class="pg-h"><div><div class="pg-eyebrow"'+(s.eyeId?' id="'+s.eyeId+'"':'')+'>'+s.eye+'</div><div class="pg-title"'+(s.titleId?' id="'+s.titleId+'"':'')+'>'+s.title+'</div></div>'+(s.bank?'<span class="bank" id="'+s.bank+'"></span>':'')+'</div>':'';
   const left=s.leftPage?'<div class="page left" id="'+s.leftPage+'"></div>':'<div class="page left">'+head+'<div id="'+s.leftId+'"></div></div>';
   return '<div class="book'+(s.tabbed?' tabbed':'')+'"'+(s.bookId?' id="'+s.bookId+'"':'')+'><i class="bc tl"></i><i class="bc tr"></i><i class="bc bl"></i><i class="bc br"></i>'+tabs+left+'<div class="page right" id="'+s.rightId+'"></div></div>'+
    '<div class="row book-actions">'+s.acts.map(a=>'<button type="button" class="'+a[0]+'" id="'+a[1]+'">'+a[2]+'</button>').join('')+'</div>';
 }
-for(const k in BOOKS)document.getElementById(k).innerHTML=bookHTML(BOOKS[k]);
+injectBooks();
+
+/* ================= Traducción de datos del juego (mapas, personajes, armas, enemigos...) ================= */
+const DATA_EN={
+ maps:{
+  bosque:{name:'Quiet Meadow',tag:'The easiest · ideal to start',desc:'A bright green meadow with few critters and bushes to break. Ideal for learning.'},
+  desierto:{name:'Scorching Desert',desc:'Dunes under the moon. Break cacti and rocks to earn experience.'},
+  selva:{name:'Deep Jungle',desc:'Thick, humid vegetation. Bushes, palms and giant trees that can be broken.'},
+  frondoso:{name:'Leafy Forest',desc:'A dense green forest full of bushes and trees you can break.'}
+ },
+ diffs:{
+  normal:{name:'Easy',rew:'Rewards ×1',info:'A balanced night.'},
+  media:{name:'Medium',rew:'Rewards ×1.25',info:'Critters with +20% health, bigger hordes and elites: tougher new enemies on each map.'},
+  dificil:{name:'Hard',rew:'Rewards ×1.6',info:'+40% health, +20% damage, more darkness and all elites: lesser bosses on each map.'}
+ },
+ chars:{
+  farolera:{name:'The Lantern Girl',desc:'The original protagonist. Balanced and versatile.',lore:'Guardian of the last lantern in the forest. As long as her light stays on, the shadows do not dare come too close.',skill:'True lantern: +5% spark damage.'},
+  rastreador:{name:'Garrick, the Tracker',desc:'Fast attacker. Shoots more than the rest.',lore:'A lone hunter who knows every trail in the forest. His light daggers never lose their prey.',skill:'Step through shadows: shoots faster than the rest.'},
+  guardian:{name:'Count Valerian, the Vampire',desc:'Swift hunter. Fast but shoots less.',lore:'A nocturnal noble who made a pact with the night. He moves lightly, and his light pulse wounds enemies and feeds on them.',skill:'Blood thirst: +5 max HP and +2.5 regeneration.'},
+  elfa:{name:'Elowen, the Archer',desc:'Agile archer. Fires fans of arrows.',lore:'Raised among the oldest trees, Elowen never misses. Her arrows sing through the air and rarely stop at the first enemy.',skill:'Hawk eye: moves 12% faster.'},
+  maga:{name:'Morgana, the Sorceress',desc:'Fragile but explosive. Area fireballs.',lore:'Morgana learned that light does not always reach: sometimes you must set the darkness on fire. Her spells raze entire areas.',skill:'Pyromaniac: her explosions burn in an area.'},
+  caballero:{name:'Sir Percival, the Knight',desc:'Sturdy. Fights hand to hand in an area.',lore:'A knight sworn to protect the last road of the forest. His armor is heavy, but every sword slash clears whoever comes close.',skill:'Heavy armor: very high health, but slower.'},
+  druida:{name:'Rowan, the Druid',desc:'Controls the terrain with thorny brambles.',lore:'Rowan speaks with the roots, and the roots answer. Where she points, the ground is covered in hungry thorns.',skill:'Living sap: +3 regeneration.'},
+  clerica:{name:'Sister Serafina, the Cleric',desc:'Holy beams of light that pierce everything.',lore:'Sister Serafina believes light is a promise. Her rays pierce the shadows in a straight, merciless line.',skill:'Blessing: +2 regeneration.'},
+  nigromante:{name:'Malakar, the Necromancer',desc:'Skulls that chase their prey.',lore:'Malakar gave the forest skulls their breath back. Now they follow him, and hunt for him.',skill:'Bone pact: his skulls chase enemies.'},
+  alquimista:{name:'Paracelsus, the Alchemist',desc:'Explosive flasks and toxic puddles.',lore:'Paracelsus mixes what should never be mixed. Sometimes it blows up in his face, but almost always in everyone else\'s.',skill:'Unstable mix: his flasks leave poison.'}
+ },
+ mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy'},
+ mdef:{
+  vida:{name:'Vitality',desc:'+8 max health per level'},
+  savia:{name:'Ancestral Sap',desc:'+1 regeneration per level (health restored every 10 s)'},
+  armadura:{name:'Bark Skin',desc:'-3% damage taken per level'},
+  resist:{name:'Moon Reflexes',desc:'+0.1 s invulnerability after a hit per level'},
+  escudo:{name:'Light Shield',desc:'Start each run with a shield that absorbs 1 hit per level'},
+  jugosas:{name:'Juicy Berries',desc:'+20% healing received per level'},
+  sedbayas:{name:'Berry Nose',desc:'+50% chance for healing berries to drop per level'},
+  revive:{name:'Spark of Life',desc:'Revive once per run with 50% health'},
+  poder:{name:'Bright Lantern',desc:'+4% damage per level'},
+  ritmo:{name:'Steady Pulse',desc:'+3% attack speed per level'},
+  crit:{name:'Sure Eye',desc:'+2% crit chance per level'},
+  letal:{name:'Lethal Edge',desc:'+8% crit damage per level'},
+  area:{name:'Wide Glow',desc:'+4% attack area per level'},
+  pspd:{name:'Owl Wings',desc:'+4% projectile speed per level'},
+  paso:{name:'Light Feet',desc:'+3% movement speed per level'},
+  iman:{name:'Soul Magnet',desc:'+12% pickup range per level'},
+  sabio:{name:'Wisdom',desc:'+6% experience per level'},
+  semilla:{name:'Experience Seed',desc:'Start with 20% of the xp bar per level'},
+  skip:{name:'Profitable Skip',desc:'Skipping an upgrade gives +10% more experience per level'},
+  mano:{name:'Light Hand',desc:'+1 free reroll per run per level'},
+  avaricia:{name:'Deep Pockets',desc:'+8% coins per level'},
+  fortuna:{name:'Good Fortune',desc:'+8% chance for critters to drop coins per level'}
+ },
+ pdef:{
+  aceite:{name:'Lantern Oil',desc:'+10% damage on all your weapons'},
+  mecha:{name:'Long Wick',desc:'Your weapons reload 8% faster'},
+  lente:{name:'Amber Lens',desc:'+10% area: bigger projectiles, pulses and beams'},
+  pluma:{name:'Owl Feather',desc:'Projectiles 10% faster and longer ranged'},
+  espejo:{name:'Twin Mirror',desc:'+1 projectile on all your weapons'},
+  obsidiana:{name:'Obsidian Tip',desc:'Sparks and daggers pierce +1 enemy'},
+  ojo:{name:'Lynx Eye',desc:'+5% crit chance and +10% crit damage'},
+  corazon:{name:'Oak Heart',desc:'+20 max health and heal 20'},
+  savia:{name:'Living Sap',desc:'Regenerate 3 health every 10 s'},
+  botas:{name:'Moss Boots',desc:'Move 8% faster'},
+  iman:{name:'Magnet Stone',desc:'Pull souls from 30% farther away'}
+ },
+ wdef:{
+  spark:{name:'Lantern Sparks',tag:'Fire on their own at the nearest enemy',ups:['+1 spark per shot','Reload 15% faster','+1 spark per shot','+6 damage','+1 spark per shot','Pierce +1 enemy','+6 damage'],evoName:'Spark Storm',evoDesc:'Fires big sparks that pierce enemies almost without pause'},
+  dagger:{name:'Light Daggers',tag:'Hurls fast daggers at the nearest enemy',ups:['+1 dagger','+1 dagger and +4 damage','+1 dagger','Pierce +1 enemy','+1 dagger','+1 dagger and +4 damage','Pierce +1 enemy'],evoName:'A Thousand Daggers',evoDesc:'A continuous torrent of light daggers'},
+  hoz:{name:'Moon Sickle',tag:'Flies at the enemy and returns, cutting everything in its path',ups:['+8 damage','Area +15% and speed +10%','+1 sickle','+8 damage','Area +15% and speed +20%','+1 sickle','+8 damage'],evoName:'Eclipse',evoDesc:'Huge, more numerous sickles with a shorter cooldown'},
+  prisma:{name:'Wandering Prism',tag:'Bounces off the screen edges, piercing enemies',ups:['+5 damage and speed +20%','Lasts 0.4 s longer','+1 prism','+5 damage and speed +20%','Lasts 0.4 s longer','+1 prism','Lasts 0.6 s longer'],evoName:'Star Prism',evoDesc:'Explodes on every bounce, damaging everything around'},
+  rayo:{name:'Storm Bolt',tag:'Lightning strikes random enemies on screen',ups:['+1 bolt','+10 damage and area +20%','+1 bolt','+10 damage and area +20%','+1 bolt','+10 damage and area +20%','+1 bolt'],evoName:'Tempest',evoDesc:'Each bolt strikes twice in the same spot'},
+  pulse:{name:'Lantern Pulse',tag:'A wave of light that damages and pushes around you',ups:['Radius +15%','+5 damage','Reload 15% faster','Radius +15%','+5 damage','Reload 15% faster','Radius +15% and +5 damage'],evoName:'Heart of the Forest',evoDesc:'Wider, faster pulses that heal you for each enemy hit'},
+  orb:{name:'Light Moths',tag:'Moths that orbit around you',ups:['+1 moth','Radius and speed +15%','+4 damage','+1 moth','Radius and speed +15%','+4 damage','+1 moth'],evoName:'Light Swarm',evoDesc:'Many more moths, bigger and deadlier'},
+  arco:{name:'Elven Bow',tag:'Fires a fan of arrows at the nearest enemy',ups:['+1 arrow','+4 damage','Pierce +1 enemy','+1 arrow','Reload 15% faster','+4 damage','+1 arrow'],evoName:'Arrow Rain',evoDesc:'A torrent of arrows in a wider fan'},
+  fuego:{name:'Fireball',tag:'A slow ball that explodes on impact',ups:['Explosion +15%','+8 damage','+1 fireball','Reload 15% faster','Explosion +15%','+8 damage','+1 fireball'],evoName:'Meteor',evoDesc:'Huge balls with devastating explosions'},
+  espada:{name:'Sword Slash',tag:'A melee sword arc in front of you',ups:['Range +15%','+10 damage','Reload 15% faster','Wider arc','Range +15%','+10 damage','Reload 15% faster'],evoName:'Steel Whirlwind',evoDesc:'A full spin that hits everyone around you'},
+  zarza:{name:'Thorn Brambles',tag:'Thorns sprout under enemies and damage them over time',ups:['+1 bramble','Area +15%','+3 damage','Last 1 s longer','+1 bramble','+3 damage','Area +15%'],evoName:'Thorn Garden',evoDesc:'More brambles, bigger and much longer lasting'},
+  luz:{name:'Holy Beam',tag:'A beam of light that pierces everything in a straight line',ups:['+6 damage','Range +15%','+1 beam','Reload 15% faster','+6 damage','+1 beam','Range +20%'],evoName:'Divine Judgment',evoDesc:'Thicker, more numerous and deadlier beams'},
+  craneo:{name:'Wandering Skulls',tag:'Skulls that chase enemies',ups:['+1 skull','+4 damage','Pierce +1 enemy','+1 skull','Reload 15% faster','+4 damage','+1 skull'],evoName:'Legion of Souls',evoDesc:'A horde of skulls that never stops'},
+  frasco:{name:'Explosive Flask',tag:'Throws flasks that explode and leave a toxic puddle',ups:['Explosion +15%','+6 damage','+1 flask','The puddle lasts 1 s longer','+4 puddle damage','+1 flask','Explosion +15%'],evoName:'Lethal Elixir',evoDesc:'Bigger flasks with deadly puddles'}
+ },
+ kind:{
+  moth:'Moon Moth',root:'Gnarled Root',shroom:'Carnivorous Mushroom',wisp:'Will-o\'-Wisp',stump:'Animated Stump',guardian:'Forest Guardian',
+  espanta:'Scarecrow',jabali:'Enraged Boar',gnomo:'Thieving Gnome',flor:'Carnivorous Flower',mariposa:'Titan Butterfly',conejo:'Rabid Rabbit',abeja:'Giant Bee',zorro:'Cunning Fox',babosa:'Dew Slug',rana:'Climbing Frog',
+  momia:'Bandaged Mummy',cobra:'Desert Cobra',escorpion:'Red Scorpion',chacal:'Golden Jackal',buitre:'Scavenger Vulture',escarabajo:'Armored Beetle',esqueleto_d:'Pharaoh Skeleton',espectro_a:'Sand Specter',cactus_v:'Furious Cactus',golem_a:'Sand Golem',
+  mono:'Howler Monkey',viborav:'Emerald Viper',arana_s:'Weaver Spider',ranav:'Poison Frog',jaguar:'Shadow Jaguar',murcielago_s:'Fruit Bat',tribal:'Tribal Warrior',carnivora:'Venus Flytrap',espiritu_s:'Forest Spirit',golem_m:'Moss Golem',
+  lobo:'Grey Wolf',buho:'Night Owl',zombi:'Forest Zombie',arana_f:'Cave Spider',murcielago_f:'Gloomy Bat',esqueleto_f:'Wandering Skeleton',fantasma:'Mist Phantom',bruja:'Swamp Witch',ent:'Young Ent',troll:'Thicket Troll',
+  jabali_rey:'Boar King',abeja_reina:'Queen Bee',zorro_fuego:'Fire Fox',espanta_m:'Cursed Scarecrow',momia_real:'Royal Mummy',cobra_real:'King Cobra',escorpion_g:'Emperor Scorpion',anubis:'Anubis Guardian',jaguar_n:'Black Jaguar',viborad:'Golden Viper',chaman:'Tribal Shaman',arana_r:'Spider Queen',huargo:'Spectral Warg',caballero:'Spectral Knight',bruja_a:'Ancestral Witch',ent_a:'Ancestral Ent',
+  fin_bosque:'Queen of Flowers',fin_desierto:'Eternal Pharaoh',fin_selva:'Feathered Serpent',fin_frondoso:'Primordial Warg'
+ },
+ finals:{
+  bosque:'Queen of Flowers',desierto:'Eternal Pharaoh',selva:'Feathered Serpent',frondoso:'Primordial Warg'
+ },
+ wx:{
+  brisa:{name:'Petal Breeze',desc:'You run faster'},luciernagas:{name:'Firefly Swarm',desc:'More light and +30% experience'},llovizna:{name:'Gentle Drizzle',desc:'You recover health little by little'},
+  arena:{name:'Sandstorm',desc:'Low visibility, wind and more enemies'},calor:{name:'Heat Wave',desc:'You move slower, but gain +35% experience'},helada:{name:'Frozen Night',desc:'Enemies move slower'},
+  lluvia:{name:'Torrential Rain',desc:'The ground turns to mud: you move slower'},niebla:{name:'Thick Fog',desc:'Low visibility, more enemies and +25% experience'},rugido:{name:'Jungle Roar',desc:'Enemies are enraged: they are faster'},
+  niebla_f:{name:'Forest Mist',desc:'Low visibility and +25% experience'},luna_roja:{name:'Blood Moon',desc:'Faster enemies, but double coins'},otono:{name:'Autumn Wind',desc:'Leaves push you to one side'}
+ },
+ achnames:{
+  bosque:['Quiet Stroll','Dawn in the Meadow','Meadow Without Rest','Relentless Meadow','Meadow Hunter','Guardian of the Meadow'],
+  desierto:['Sand Thirst','Dawn on the Dunes','Merciless Dunes','Relentless Sun','Dune Hunter','Guardian of the Sands'],
+  selva:['Among the Lianas','Dawn in the Jungle','Jungle Without Truce','Heart of the Jungle','Jungle Hunter','Guardian of the Jungle'],
+  frondoso:['Beneath the Canopy','Dawn in the Forest','Forest Without Truce','King of the Forest','Forest Hunter','Guardian of the Roots']
+ },
+ achText:{
+  play:['First Steps','Play your first run.'],brk100:['Pruner','Break 100 objects in total.'],coin500:['Full Pockets','Earn 500 coins in total.'],
+  lv15:['Stronger Every Time','Reach level 15 in a run.'],star5:['Star Collector','Earn 5 stars.'],star12:['Forest Legend','Earn all 12 stars.'],
+  eliteDesc:['Defeat {enemy} in {map}. {when}','Defeat {enemy} in {map}. {when}'],
+  when0:['Appears on any difficulty, late in the night.','Appears on any difficulty, late in the night.'],
+  when1:['Appears on Medium and Hard.','Appears on Medium and Hard.'],when2:['Only appears on Hard.','Only appears on Hard.'],
+  survive:['Survive 10:00 in {map} on Easy.','Survive 10:00 in {map} on Easy.'],
+  winDiff:['Defeat the final boss of {map} on {diff}.','Defeat the final boss of {map} on {diff}.'],
+  kills:['Defeat {n} enemies in {map}.','Defeat {n} enemies in {map}.'],
+  guardian:['Defeat a guardian in {map}.','Defeat a guardian in {map}.'],
+  finalDesc:['Final boss of {map}. Appears at {time}:00 and ends the night when defeated.','Final boss of {map}. Appears at {time}:00 and ends the night when defeated.']
+ }
+};
+const DATA_BASE={maps:{},diffs:{},chars:{},mdef:{},wdef:{},pdef:{},kind:{},finals:{},wx:{},mcats:[],achnames:{}};
+const ES_KIND={moth:'Polilla lunar',root:'Raíz retorcida',shroom:'Hongo carnívoro',wisp:'Fuego fatuo',stump:'Tocón animado',guardian:'Guardián del bosque'};
+let _dataLocalized=false;
+function localizeData(){
+ if(!_dataLocalized){
+  for(const m of MAPS)DATA_BASE.maps[m.id]={name:m.name,tag:m.tag,desc:m.desc};
+  for(const d of DIFFS)DATA_BASE.diffs[d.id]={name:d.name,rew:d.rew,info:d.info};
+  for(const c of CHARS)DATA_BASE.chars[c.id]={name:c.name,desc:c.desc,lore:c.lore,skill:c.skill};
+  for(const k in MDEF)DATA_BASE.mdef[k]={name:MDEF[k].name,desc:MDEF[k].desc};
+  for(const k in WDEF){const d=WDEF[k];DATA_BASE.wdef[k]={name:d.name,tag:d.tag,ups:d.ups.map(u=>u[0]),evoName:d.evo?d.evo.name:'',evoDesc:d.evo?d.evo.desc:''}}
+  for(const k in PDEF)DATA_BASE.pdef[k]={name:PDEF[k].name,desc:PDEF[k].desc};
+  for(const k in KIND)DATA_BASE.kind[k]=KIND[k].name;
+  for(const k in FINALS)DATA_BASE.finals[k]=FINALS[k].name;
+  for(const m in WXDEF)for(const d of WXDEF[m])DATA_BASE.wx[d.id]={name:d.name,desc:d.desc};
+  for(const c of MCATS)DATA_BASE.mcats.push(c[1]);
+  for(const m in ACH_NAMES)DATA_BASE.achnames[m]=ACH_NAMES[m].slice();
+  _dataLocalized=true;
+ }
+ const en=LANG==='en';
+ for(const m of MAPS){const b=DATA_BASE.maps[m.id],e=DATA_EN.maps[m.id];m.name=en?e.name:b.name;m.tag=en?e.tag:b.tag;m.desc=en?e.desc:b.desc}
+ for(const d of DIFFS){const b=DATA_BASE.diffs[d.id],e=DATA_EN.diffs[d.id];d.name=en?e.name:b.name;d.rew=en?e.rew:b.rew;d.info=en?e.info:b.info}
+ for(const c of CHARS){const b=DATA_BASE.chars[c.id],e=DATA_EN.chars[c.id];c.name=en?e.name:b.name;c.desc=en?e.desc:b.desc;c.lore=en?e.lore:b.lore;c.skill=en?e.skill:b.skill}
+ for(const k in MDEF){const b=DATA_BASE.mdef[k],e=DATA_EN.mdef[k];MDEF[k].name=en?e.name:b.name;MDEF[k].desc=en?e.desc:b.desc}
+ for(const k in WDEF){const b=DATA_BASE.wdef[k],e=DATA_EN.wdef[k];WDEF[k].name=en?e.name:b.name;WDEF[k].tag=en?e.tag:b.tag;for(let i=0;i<b.ups.length;i++)WDEF[k].ups[i][0]=en?e.ups[i]:b.ups[i];if(WDEF[k].evo){WDEF[k].evo.name=en?e.evoName:b.evoName;WDEF[k].evo.desc=en?e.evoDesc:b.evoDesc}}
+ for(const k in PDEF){const b=DATA_BASE.pdef[k],e=DATA_EN.pdef[k];PDEF[k].name=en?e.name:b.name;PDEF[k].desc=en?e.desc:b.desc}
+ for(const k in KIND){const esN=DATA_BASE.kind[k]||ES_KIND[k]||k;KIND[k].name=en?(DATA_EN.kind[k]||esN):esN}
+ for(const k in FINALS){const b=DATA_BASE.finals[k],e=DATA_EN.finals[k];FINALS[k].name=en?e:b}
+ for(const m in WXDEF)for(const d of WXDEF[m]){const b=DATA_BASE.wx[d.id],e=DATA_EN.wx[d.id];d.name=en?e.name:b.name;d.desc=en?e.desc:b.desc}
+ MCATS.forEach((c,i)=>{c[1]=en?DATA_EN.mcats[c[0]]:DATA_BASE.mcats[i]});
+ for(const m in ACH_NAMES)ACH_NAMES[m]=en?DATA_EN.achnames[m].slice():DATA_BASE.achnames[m].slice();
+ // Descripción de mapa + jefe final (se recalcula para no duplicar el sufijo)
+ for(const m of MAPS)if(FINALS[m.id])m.desc+=tf('map.bossFinal',{name:FINALS[m.id].name,time:m.bossT/60});
+}
+function applyStaticI18n(){
+ const g=id=>$(id);
+ if(g('game'))g('game').setAttribute('aria-label',t('canvas.aria'));
+ if(g('coverPlay'))g('coverPlay').setAttribute('aria-label',t('cover.playAria'));
+ if(g('coverShopBtn'))g('coverShopBtn').textContent=t('cover.shop');
+ if(g('coverCharBtn'))g('coverCharBtn').textContent=t('cover.chars');
+ if(g('coverCfgBtn'))g('coverCfgBtn').textContent=t('cover.cfg');
+ if(g('pauseEyebrow'))g('pauseEyebrow').textContent=t('pause.eyebrow');
+ if(g('pauseTitle'))g('pauseTitle').textContent=t('pause.title');
+ if(g('pauseDesc'))g('pauseDesc').textContent=t('pause.desc');
+ if(g('resumeBtn'))g('resumeBtn').textContent=t('pause.resume');
+ if(g('restartBtn'))g('restartBtn').textContent=t('pause.restart');
+ if(g('quitBtn'))g('quitBtn').textContent=t('pause.quit');
+ if(g('pauseHint'))g('pauseHint').textContent=t('pause.hint');
+ if(g('fsBtn'))g('fsBtn').textContent=isFull()?t('pause.exitFull'):t('pause.full');
+ if(g('sndBtn'))g('sndBtn').textContent=SFX.muted()?t('sound.off'):t('sound.on');
+ if(g('musicBtn'))g('musicBtn').textContent=SFX.music.on()?t('music.on'):t('music.off');
+ if(g('lvlHint'))g('lvlHint').textContent=t('lvl.hint');
+ if(g('skipBtn'))g('skipBtn').textContent=t('lvl.skip');
+ if(g('lvlEyebrow'))g('lvlEyebrow').textContent=t('lvl.eyebrow');
+ if(g('lvlSub'))g('lvlSub').textContent=t('lvl.sub');
+ if(g('tabMaps'))g('tabMaps').textContent=t('tabs.maps');
+ if(g('tabItems'))g('tabItems').textContent=t('tabs.items');
+ if(g('tabAch'))g('tabAch').textContent=t('tabs.ach');
+ if(g('mapBackBtn'))g('mapBackBtn').textContent=t('book.map.back');
+ if(g('mapNextBtn'))g('mapNextBtn').textContent=t('book.map.next');
+ if(g('startCharBtn'))g('startCharBtn').textContent=t('book.char.start');
+ if(g('backMenuBtn'))g('backMenuBtn').textContent=t('book.char.back');
+ if(g('shopBackBtn'))g('shopBackBtn').textContent=t('book.shop.back');
+ if(g('cfgBackBtn'))g('cfgBackBtn').textContent=t('book.cfg.back');
+ if(g('againBtn'))g('againBtn').textContent=t('book.end.again');
+ if(g('shopEndBtn'))g('shopEndBtn').textContent=t('book.end.shop');
+ if(g('endMenuBtn'))g('endMenuBtn').textContent=t('book.end.menu');
+ if(g('charEyebrow'))g('charEyebrow').textContent=t('book.char.eye');
+ if(g('charTitle'))g('charTitle').textContent=t('book.char.title');
+ if(g('shopEyebrow'))g('shopEyebrow').textContent=t('book.shop.eye');
+ if(g('shopTitle'))g('shopTitle').textContent=t('book.shop.title');
+ if(g('cfgEyebrow'))g('cfgEyebrow').textContent=t('book.cfg.eye');
+ if(g('cfgTitle'))g('cfgTitle').textContent=t('book.cfg.title');
+}
+function setLang(l){
+ LANG=l==='en'?'en':'es';CFG.lang=LANG;saveCfg();
+ localizeData();buildAchs();applyStaticI18n();
+ if(!$('cfgOverlay').classList.contains('hidden'))renderCfg();
+ else if(!$('shopOverlay').classList.contains('hidden'))renderShop();
+ else if(!$('mapOverlay').classList.contains('hidden'))renderMapCards();
+ else if(!$('charOverlay').classList.contains('hidden'))renderCharCards();
+ else if(!$('endOverlay').classList.contains('hidden'))renderEnd(state==='won');
+}
 const canvas=$('game'),ctx=canvas.getContext('2d');
 const view=document.createElement('canvas'),vc=view.getContext('2d');
 const lightC=document.createElement('canvas'),lc=lightC.getContext('2d');
@@ -1399,7 +1766,6 @@ const DIFFS=[
  {id:'dificil',name:'Difícil',hp:1.4,dmg:1.2,spawn:1.15,coin:1.6,xp:1.6,dark:.06,kw:{stump:1.5,root:1.3},rew:'Recompensas ×1,6',info:'+40% de vida, +20% de daño, más oscuridad y todas las élites: jefes menores por mapa.'}
 ];
 let selectedMap='bosque',selectedDiff='normal';
-for(const m of MAPS)if(FINALS[m.id])m.desc+=' Jefe final: '+FINALS[m.id].name+' a los '+(m.bossT/60)+':00.';
 const curMap=()=>MAPS.find(m=>m.id===selectedMap)||MAPS[0];
 const curDiff=()=>DIFFS.find(d=>d.id===selectedDiff)||DIFFS[0];
 // Objetos rompibles (según el mapa): se generan por zonas y dan experiencia al romperse.
@@ -1531,7 +1897,7 @@ player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:
 gear={w:[],p:[]};recalc();
 addWeapon(ch.weapon||'spark');
   enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];
-  {const MP=curMap(),bt=MP.bossT;events=[{t:120,f:()=>ringEvent(MP.rings[0],46)},{t:200,f:()=>spawnGuardian(900)},{t:360,f:()=>ringEvent(MP.rings[1],56)},{t:500,f:()=>spawnGuardian(1800)},{t:bt-30,f:()=>toast('Algo enorme se acerca…',FINALS[MP.id].name+' despierta en 30 s')},{t:bt,f:spawnFinal}];
+  {const MP=curMap(),bt=MP.bossT;events=[{t:120,f:()=>ringEvent(MP.rings[0],46)},{t:200,f:()=>spawnGuardian(900)},{t:360,f:()=>ringEvent(MP.rings[1],56)},{t:500,f:()=>spawnGuardian(1800)},{t:bt-30,f:()=>toast(t('toast.bossNear'),tf('toast.bossWake',{name:FINALS[MP.id].name}))},{t:bt,f:spawnFinal}];
   for(let i=1;i<=8;i++){const k=MP.rings[i%2],n=56+i*4;events.push({t:bt+i*150,f:()=>ringEvent(k,n)})}}
   
   fireflies=[];for(let i=0;i<28;i++)fireflies.push(newFly());
@@ -1543,7 +1909,7 @@ function pickKind(){const t=elapsed,kw1=curMap().kw,kw2=curDiff().kw,w=[['moth',
 function makeEnemy(kind,x,y){const K=KIND[kind],MP=curDiff(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1),vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0}}
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
 function spawnCluster(){if(enemies.length>=MAX_EN)return;const kind=pickKind(),[cx,cy]=ringPos(rand(12,36)),n=kind==='stump'?1+(Math.random()*2|0):KIND[kind].grp?KIND[kind].grp[0]+(Math.random()*(KIND[kind].grp[1]-KIND[kind].grp[0]+1)|0):3+(Math.random()*6|0);for(let i=0;i<n&&enemies.length<MAX_EN;i++)enemies.push(makeEnemy(kind,cx+rand(-14,14),cy+rand(-14,14)))}
-function ringEvent(kind,n){n=Math.min(n,Math.max(0,MAX_EN+20-enemies.length));const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU;enemies.push(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}toast('¡Te rodean!','Una horda cierra el círculo: '+KIND[kind].name);SFX.play('alarm')}
+function ringEvent(kind,n){n=Math.min(n,Math.max(0,MAX_EN+20-enemies.length));const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU;enemies.push(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}toast(t('toast.surrounded'),tf('toast.horde',{name:KIND[kind].name}));SFX.play('alarm')}
 const BBAR=$('bossBar'),BBN=$('bossName'),BBF=$('bossFill'),BBP=$('bossPct');let bbS='';
 function updBossBar(){const on=finalBoss&&!finalBoss.dead&&(state==='playing'||state==='paused'||state==='levelup');
   if(!on){if(bbS!==''){bbS='';BBAR.style.display='none'}return}
@@ -1586,7 +1952,7 @@ function updWeather(dt){
     if(WX.k>0||WX.flash>0){WX.k=0;WX.flash=0;Object.assign(WX,{pSpd:1,eSpd:1,spawn:1,xp:1,coin:1,regen:0,windX:0,dark:0,light:1,ta:0});wxTagS='';WXTAG.style.display='none'}
     return}
   const d=wx.d;wx.t-=dt;
-  if(wx.t<=0){toast('El clima se calma',d.name+' terminó');wx=null;wxNext=elapsed+rand(110,170);wxNeutral();return}
+  if(wx.t<=0){toast(t('toast.climateCalm'),tf('toast.climateEnd',{name:d.name}));wx=null;wxNext=elapsed+rand(110,170);wxNeutral();return}
   const k=Math.max(0,Math.min(1,(d.dur-wx.t)/2.5,wx.t/2.5)),L=(v,def)=>def+((v==null?def:v)-def)*k;
   WX.k=k;WX.pSpd=L(d.pSpd,1);WX.eSpd=L(d.eSpd,1);WX.spawn=L(d.spawn,1);WX.xp=L(d.xp,1);WX.coin=L(d.coin,1);WX.regen=L(d.regen,0);WX.windX=L(d.windX,0);WX.dark=L(d.dark,0);WX.light=L(d.light,1);WX.fx=d.fx;WX.tint=d.tint;WX.ta=d.ta*k;
   if(d.thunder){wxThunder-=dt;if(wxThunder<=0){wxThunder=rand(4,9);WX.flash=.45}}
@@ -1605,8 +1971,8 @@ function drawWeather(){
   if(WX.flash>0){vc.globalAlpha=Math.min(.55,WX.flash);vc.fillStyle='#e8f4ff';vc.fillRect(0,0,W,H)}
   vc.globalAlpha=1;
 }
-function spawnFinal(){const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);enemies.push(e);finalBoss=e;toast('¡'+F0.name+' ha despertado!','Derrotalo para terminar la noche');shake=Math.max(shake,8);SFX.play('boss')}
-function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp;const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];enemies.push(e);toast('Un guardián despierta','Derribalo: custodia un cofre');shake=Math.max(shake,3);SFX.play('boss')}
+function spawnFinal(){const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);enemies.push(e);finalBoss=e;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
+function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp;const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];enemies.push(e);toast(t('toast.guardian'),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
   const far=Math.hypot(W,H)*.85;
   for(const e of enemies){
@@ -1646,9 +2012,9 @@ function kill(e){
   e.dead=true;kills++;if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
-  if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.round(K.bonus*MM.luck);coins+=bn;shake=Math.max(shake,10);toast('¡Jefe final derrotado!',K.name+' · +'+bn+' monedas');winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
-  else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)pickups.push({type:'heal',x:e.x+rand(-10,10),y:e.y+rand(-10,10),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast('Guardián derribado','Abrí su cofre: puede hacer evolucionar un arma')}
-  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:Math.max(2,Math.round(K.dmg/2)),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast('Jefe derrotado',K.name+' · lluvia de monedas')}
+  if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.round(K.bonus*MM.luck);coins+=bn;shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
+  else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)pickups.push({type:'heal',x:e.x+rand(-10,10),y:e.y+rand(-10,10),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
+  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:Math.max(2,Math.round(K.dmg/2)),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
   else{dropGem(e.x,e.y,K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0})}
 }
 
@@ -1937,7 +2303,7 @@ function applyChoice(o){
   if(o.type==='w'){const w=getW(o.id);if(w){w.lv++;w.p=wparams(w)}else addWeapon(o.id)}
   else if(o.type==='p'){const p=getP(o.id);if(p)p.lv++;else{gear.p.push({id:o.id,lv:1});meta.found[o.id]=1;saveMeta()}recalc();if(o.id==='corazon'){player.maxHp+=20;heal(20)}}
   else if(o.type==='evo'){
-    const w=getW(o.id);w.evo=true;w.p=wparams(w);toast('¡Evolución!',WDEF[o.id].name+' se convirtió en '+WDEF[o.id].evo.name);
+    const w=getW(o.id);w.evo=true;w.p=wparams(w);toast(t('toast.evolution'),tf('toast.became',{from:WDEF[o.id].name,to:WDEF[o.id].evo.name}));
     shake=Math.max(shake,4);lvlFlash=1;SFX.play('evolve');
     for(let i=0;i<40;i++){const a=rand(0,TAU),s=rand(30,110);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.8),i%2?'#c49aff':'#ffe2a8',0,1)}
   }
@@ -1955,10 +2321,10 @@ function collect(p){
 function openPouch(p){
   SFX.play('chest');for(let i=0;i<14;i++)addP(p.x,p.y,rand(-45,45),rand(-70,-15),rand(.35,.65),i%2?'#a07e58':'#e0c27a',60,1);
   const r=Math.random();
-  if(r<.4){const n=8+(Math.random()*8|0);addCoins(n);toast('Bolsita de cuero','+'+n+' monedas')}
-  else if(r<.6){buffs.dmg=45;recalc();toast('Bolsita de cuero','+8% de daño durante 45 s')}
-  else if(r<.8){buffs.regen=12;toast('Bolsita de cuero','Recuperás vida poco a poco durante 12 s')}
-  else{buffs.spd=40;toast('Bolsita de cuero','+8% de velocidad durante 40 s')}
+  if(r<.4){const n=8+(Math.random()*8|0);addCoins(n);toast(t('toast.pouch'),tf('toast.pouchCoins',{n}))}
+  else if(r<.6){buffs.dmg=45;recalc();toast(t('toast.pouch'),t('toast.pouchDmg'))}
+  else if(r<.8){buffs.regen=12;toast(t('toast.pouch'),t('toast.pouchRegen'))}
+  else{buffs.spd=40;toast(t('toast.pouch'),t('toast.pouchSpd'))}
 }
 function updatePickups(dt){
   const mag=24*stats.magnet;
@@ -1984,11 +2350,11 @@ function updateFx(dt){
   if(toastClock>0){toastClock-=dt;if(toastClock<=0)TOAST.classList.remove('show')}
 }
 function hurtPlayer(d){
-  if(shieldLeft>0){shieldLeft--;player.inv=1.0;hurtFlash=.15;SFX.play('pick');toast('Escudo de luz','Absorbió el golpe'+(shieldLeft?' · te quedan '+shieldLeft:''));for(let i=0;i<12;i++)addP(player.x,player.y,rand(-60,60),rand(-60,60),rand(.25,.45),i%2?'#c49aff':'#f1ddff',0,1);return}
+  if(shieldLeft>0){shieldLeft--;player.inv=1.0;hurtFlash=.15;SFX.play('pick');toast(t('toast.shield'),t('toast.shieldAbsorb')+(shieldLeft?tf('toast.shieldLeft',{n:shieldLeft}):''));for(let i=0;i<12;i++)addP(player.x,player.y,rand(-60,60),rand(-60,60),rand(.25,.45),i%2?'#c49aff':'#f1ddff',0,1);return}
   d=Math.max(1,Math.round(d*MM.armor));player.hp-=d;SFX.play('hurt');player.inv=1.0+MM.inv;hurtFlash=.35;shake=Math.max(shake,3.5);
   for(let i=0;i<8;i++)addP(player.x,player.y,rand(-60,60),rand(-70,10),rand(.25,.45),'#ff5b6a',90,1);
   if(player.hp<=0){
-    if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast('¡Chispa de vida!','Volvés a la lucha con la mitad de tu vida');
+    if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast(t('toast.revive'),t('toast.reviveDesc'));
       rings.push({t:0,dur:.5,R:90,dmg:0,kb:160,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});return}
     player.hp=0;finish(false)}
 }
@@ -2096,9 +2462,10 @@ function drawHUD(){
   diamond(10,H-10,8,lvlFlash>0);text(String(level),10,H-12,F.hud,.5);
 }
 /* ================= Configuración (se guarda en el navegador) ================= */
-const CFG={sfx:1,mus:1,bright:50,shake:true,nums:true,flash:true,pauseBlur:true};
-try{Object.assign(CFG,JSON.parse(localStorage.getItem('sombras-cfg-v1')||'{}'))}catch(err){}
-const saveCfg=()=>{try{localStorage.setItem('sombras-cfg-v1',JSON.stringify(CFG))}catch(err){}};
+const CFG={lang:LANG,sfx:1,mus:1,bright:50,shake:true,nums:true,flash:true,pauseBlur:true};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}'))}catch(err){}
+CFG.lang=LANG;
+const saveCfg=()=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG))}catch(err){}};
 SFX.setVol(CFG.sfx,CFG.mus);
 function render(){
   if(!player)return;
@@ -2303,31 +2670,36 @@ const ACH_NAMES={
   frondoso:['Bajo la copa','Alba en el bosque','Bosque sin tregua','Rey del bosque','Cazador del bosque','Guardián de las raíces']
 };
 const KILLS_GOAL=[150,300,450,600],RES_ITEM=['orb','rayo','prisma','lente'],WIN_ITEM=['iman','espejo','obsidiana','ojo'];
-const ACHS=[
- {id:'a_play',name:'Primeros pasos',desc:'Jugá tu primera partida.',cond:()=>meta.stats.games>=1,prog:()=>[meta.stats.games,1]},
- {id:'a_brk100',name:'Podador',desc:'Rompé 100 objetos en total.',cond:()=>meta.stats.brk>=100,prog:()=>[meta.stats.brk,100]},
- {id:'a_coin500',name:'Bolsillos llenos',desc:'Ganá 500 monedas en total.',cond:()=>meta.stats.coins>=500,prog:()=>[meta.stats.coins,500]},
- {id:'a_lv15',name:'Cada vez más fuerte',desc:'Llegá al nivel 15 en una partida.',cond:()=>meta.stats.maxLv>=15,prog:()=>[meta.stats.maxLv,15]},
- {id:'a_star5',name:'Coleccionista de estrellas',desc:'Conseguí 5 estrellas.',cond:()=>starsN()>=5,prog:()=>[starsN(),5]},
- {id:'a_star12',name:'Leyenda del bosque',desc:'Conseguí las 12 estrellas.',cond:()=>starsN()>=12,prog:()=>[starsN(),12]}
+const ACHS_BASE=[
+ {id:'a_play',cond:()=>meta.stats.games>=1,prog:()=>[meta.stats.games,1]},
+ {id:'a_brk100',cond:()=>meta.stats.brk>=100,prog:()=>[meta.stats.brk,100]},
+ {id:'a_coin500',cond:()=>meta.stats.coins>=500,prog:()=>[meta.stats.coins,500]},
+ {id:'a_lv15',cond:()=>meta.stats.maxLv>=15,prog:()=>[meta.stats.maxLv,15]},
+ {id:'a_star5',cond:()=>starsN()>=5,prog:()=>[starsN(),5]},
+ {id:'a_star12',cond:()=>starsN()>=12,prog:()=>[starsN(),12]}
 ];
-MAPS.forEach(m=>{for(const [id,,,dif] of EXBY[m.id]||[]){const K=KIND[id];if(!K.jefe)continue;
-  const when=dif===2?'Solo aparece en Difícil.':dif===1?'Aparece en Media y Difícil.':'Aparece en cualquier dificultad, ya avanzada la noche.';
-  ACHS.push({id:'jf_'+id,map:m.id,name:K.name,desc:'Derrotá a '+K.name+' en '+m.name+'. '+when,coins:K.bounty,boss:1,cond:()=>(meta.bk[id]|0)>=1,prog:()=>[meta.bk[id]|0,1]})}});
-MAPS.forEach((m,i)=>{
-  const N=ACH_NAMES[m.id],kg=KILLS_GOAL[i],dn={normal:'Fácil',media:'Media',dificil:'Difícil'};
-  ACHS.push(
-   {id:m.id+'_res',map:m.id,name:N[0],desc:'Sobreviví 10:00 en '+m.name+' en Fácil.',reward:RES_ITEM[i],time:1,cond:()=>(meta.bd[m.id+':normal']|0)>=600,prog:()=>[meta.bd[m.id+':normal']|0,600]},
-   {id:m.id+'_win',map:m.id,name:N[1],desc:'Derrotá al jefe final de '+m.name+' en Fácil.',reward:WIN_ITEM[i],cond:()=>hasWon(m.id,'normal'),prog:()=>[hasWon(m.id,'normal')?1:0,1]},
-   {id:m.id+'_med',map:m.id,name:N[2],desc:'Derrotá al jefe final de '+m.name+' en Media.',cond:()=>hasWon(m.id,'media'),prog:()=>[hasWon(m.id,'media')?1:0,1]},
-   {id:m.id+'_hard',map:m.id,name:N[3],desc:'Derrotá al jefe final de '+m.name+' en Difícil.',cond:()=>hasWon(m.id,'dificil'),prog:()=>[hasWon(m.id,'dificil')?1:0,1]},
-   {id:m.id+'_kills',map:m.id,name:N[4],desc:'Derrotá '+kg+' enemigos en '+m.name+'.',cond:()=>msv(m.id,'kills')>=kg,prog:()=>[msv(m.id,'kills'),kg]},
-   {id:m.id+'_boss',map:m.id,name:N[5],desc:'Derrotá a un guardián en '+m.name+'.',coins:100,cond:()=>msv(m.id,'boss')>=1,prog:()=>[msv(m.id,'boss'),1]}
-  );
-});
-MAPS.forEach(m=>{const F0=FINALS[m.id],id=F0.id;ACHS.push({id:'jf_'+id,map:m.id,name:F0.name,desc:'Jefe final de '+m.name+'. Aparece a los '+(m.bossT/60)+':00 y al derrotarlo termina la noche.',coins:500,boss:1,cond:()=>(meta.bk[id]|0)>=1,prog:()=>[meta.bk[id]|0,1]})});
+let ACHS=[];
+function buildAchs(){
+ ACHS=ACHS_BASE.map(a=>({id:a.id,name:t('achname.'+a.id),desc:t('achdesc.'+a.id),cond:a.cond,prog:a.prog}));
+ MAPS.forEach(m=>{for(const [id,,,dif] of EXBY[m.id]||[]){const K=KIND[id];if(!K.jefe)continue;
+   const when=t('achdesc.when'+(dif===2?2:dif===1?1:0));
+   ACHS.push({id:'jf_'+id,map:m.id,name:K.name,desc:tf('achdesc.elite',{enemy:K.name,map:m.name,when}),coins:K.bounty,boss:1,cond:()=>(meta.bk[id]|0)>=1,prog:()=>[meta.bk[id]|0,1]})}});
+ MAPS.forEach((m,i)=>{
+   const N=ACH_NAMES[m.id],kg=KILLS_GOAL[i];
+   ACHS.push(
+    {id:m.id+'_res',map:m.id,name:N[0],desc:tf('achdesc.res',{map:m.name}),reward:RES_ITEM[i],time:1,cond:()=>(meta.bd[m.id+':normal']|0)>=600,prog:()=>[meta.bd[m.id+':normal']|0,600]},
+    {id:m.id+'_win',map:m.id,name:N[1],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[0].name}),reward:WIN_ITEM[i],cond:()=>hasWon(m.id,'normal'),prog:()=>[hasWon(m.id,'normal')?1:0,1]},
+    {id:m.id+'_med',map:m.id,name:N[2],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[1].name}),cond:()=>hasWon(m.id,'media'),prog:()=>[hasWon(m.id,'media')?1:0,1]},
+    {id:m.id+'_hard',map:m.id,name:N[3],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[2].name}),cond:()=>hasWon(m.id,'dificil'),prog:()=>[hasWon(m.id,'dificil')?1:0,1]},
+    {id:m.id+'_kills',map:m.id,name:N[4],desc:tf('achdesc.kills',{n:kg,map:m.name}),cond:()=>msv(m.id,'kills')>=kg,prog:()=>[msv(m.id,'kills'),kg]},
+    {id:m.id+'_boss',map:m.id,name:N[5],desc:tf('achdesc.boss',{map:m.name}),coins:100,cond:()=>msv(m.id,'boss')>=1,prog:()=>[msv(m.id,'boss'),1]}
+   );
+ });
+ MAPS.forEach(m=>{const F0=FINALS[m.id],id=F0.id;ACHS.push({id:'jf_'+id,map:m.id,name:F0.name,desc:tf('achdesc.final',{map:m.name,time:m.bossT/60}),coins:500,boss:1,cond:()=>(meta.bk[id]|0)>=1,prog:()=>[meta.bk[id]|0,1]})});
+}
+localizeData();buildAchs();
 const achName=id=>(ACHS.find(a=>a.id===id)||{}).name||id;
-function itemInfo(id){const w=WDEF[id];if(w)return{id,kind:'Arma',name:w.name,icon:w.icon,desc:w.tag};const q=PDEF[id];return{id,kind:'Mejora',name:q.name,icon:q.icon,desc:q.desc}}
+function itemInfo(id){const w=WDEF[id];if(w)return{id,kind:t('items.kind.weapon'),name:w.name,icon:w.icon,desc:w.tag};const q=PDEF[id];return{id,kind:t('items.kind.upgrade'),name:q.name,icon:q.icon,desc:q.desc}}
 const ALL_ITEMS=()=>[...Object.keys(WDEF),...Object.keys(PDEF)];
 const charOf=id=>CHARS.find(c=>c.weapon===id&&c.price);
 const isExcl=id=>!!(WDEF[id]&&WDEF[id].ex);
@@ -2335,27 +2707,27 @@ function isUnlocked(id){if(isExcl(id)){const c=charOf(id);return !!(c&&meta.char
 const itemMap=id=>{const u=ITEM_UNLOCK[id];const a=u&&ACHS.find(x=>x.id===u.ach);return a&&a.map}
 const unlockedIds=()=>ALL_ITEMS().filter(isUnlocked);
 const mapName=id=>(MAPS.find(m=>m.id===id)||{}).name||id;
-function unlockHint(id){if(isExcl(id)){const c=charOf(id);return 'Arma exclusiva: se desbloquea para todos al comprar a '+c.name+' en Personajes.'}const u=ITEM_UNLOCK[id];if(!u)return 'Objeto común: disponible desde el principio.';const a=ACHS.find(x=>x.id===u.ach);return 'Logro «'+a.name+'»: '+a.desc}
+function unlockHint(id){if(isExcl(id)){const c=charOf(id);return tf('items.exclusiveHint',{char:c.name})}const u=ITEM_UNLOCK[id];if(!u)return t('items.commonHint');const a=ACHS.find(x=>x.id===u.ach);return tf('items.achHint',{name:a.name,desc:a.desc})}
 let selectedItem='spark';
 function renderItemsTab(){
   const c=$('mapCards');c.innerHTML='';
   const tile=id=>{const it=itemInfo(id),un=isUnlocked(id),fd=!!meta.found[id],b=document.createElement('button');b.type='button';
     b.className='tile'+(un?'':' lock')+(id===selectedItem?' sel':'');
-    b.innerHTML='<span class="tic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:20px">🔒</span>')+'</span><span class="tnm">'+(un?it.name:'???')+'</span>'+(fd?'<span class="bdg" title="Encontrado">✓</span>':'');
+    b.innerHTML='<span class="tic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:20px">🔒</span>')+'</span><span class="tnm">'+(un?it.name:t('items.mysteryName'))+'</span>'+(fd?'<span class="bdg" title="'+t('items.foundBadge')+'">✓</span>':'');
     b.addEventListener('click',()=>{selectedItem=id;SFX.init();SFX.play('move');renderItemsTab()});return b};
   const sec=(title,ids)=>{const h=document.createElement('div');h.className='pg-cat';h.textContent=title;c.appendChild(h);const g=document.createElement('div');g.className='tiles';for(const id of ids)g.appendChild(tile(id));c.appendChild(g)};
   const all=ALL_ITEMS(),com=all.filter(id=>!ITEM_UNLOCK[id]&&!isExcl(id)),exc=all.filter(isExcl);
-  sec('Comunes · '+com.filter(id=>meta.found[id]).length+'/'+com.length+' encontrados',com);
-  for(const m of MAPS){const ids=all.filter(id=>itemMap(id)===m.id);sec(m.name+' · '+ids.filter(isUnlocked).length+'/'+ids.length+' desbloqueados',ids)}
-  sec('De personajes · '+exc.filter(isUnlocked).length+'/'+exc.length+' desbloqueados',exc);
+  sec(tf('items.common',{found:com.filter(id=>meta.found[id]).length,total:com.length}),com);
+  for(const m of MAPS){const ids=all.filter(id=>itemMap(id)===m.id);sec(tf('items.mapSection',{map:m.name,found:ids.filter(isUnlocked).length,total:ids.length}),ids)}
+  sec(tf('items.charExclusive',{found:exc.filter(isUnlocked).length,total:exc.length}),exc);
   const it=itemInfo(selectedItem),un=isUnlocked(selectedItem),u=ITEM_UNLOCK[selectedItem],dt=$('mapDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
   const fd=!!meta.found[selectedItem];
   let prog='';
-  dt.innerHTML='<div class="d-top"><span class="d-ic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:34px">🔒</span>')+'</span><div><div class="pg-eyebrow">'+it.kind+(un?(fd?' · Encontrado ✓':' · Desbloqueado, aún sin encontrar'):' · Bloqueado')+'</div><h2 class="d-name">'+(un?it.name:'???')+'</h2></div></div>'+
-    (un?'<p class="d-desc">'+it.desc+'</p>':'<p class="d-lore">Un objeto misterioso. Jugá para descubrir qué es.</p>')+
-    '<div class="d-sec"><h4>Cómo conseguirlo</h4><div style="font-size:13.5px">'+unlockHint(selectedItem)+'</div>'+prog+'</div>'+
-    (un&&WDEF[selectedItem]?'<div class="d-sec"><h4>Evolución</h4><div style="font-size:13px">'+WDEF[selectedItem].evo.name+' con '+PDEF[WDEF[selectedItem].evo.need].name+(isUnlocked(WDEF[selectedItem].evo.need)?'':' <i>(bloqueada)</i>')+'</div></div>':'')+
-    '<div class="d-sec"><h4>Aparece en las partidas</h4><div style="font-size:13px">'+(un?'Sí: puede salirte al subir de nivel.':'No, hasta que lo desbloquees.')+'</div></div>';
+  dt.innerHTML='<div class="d-top"><span class="d-ic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:34px">🔒</span>')+'</span><div><div class="pg-eyebrow">'+it.kind+(un?(fd?t('items.found'):t('items.unlockedNot')):t('items.locked'))+'</div><h2 class="d-name">'+(un?it.name:t('items.mysteryName'))+'</h2></div></div>'+
+    (un?'<p class="d-desc">'+it.desc+'</p>':'<p class="d-lore">'+t('items.mysteryLore')+'</p>')+
+    '<div class="d-sec"><h4>'+t('items.how')+'</h4><div style="font-size:13.5px">'+unlockHint(selectedItem)+'</div>'+prog+'</div>'+
+    (un&&WDEF[selectedItem]?'<div class="d-sec"><h4>'+t('items.evolution')+'</h4><div style="font-size:13px">'+tf('items.evoWith',{weapon:WDEF[selectedItem].evo.name,passive:PDEF[WDEF[selectedItem].evo.need].name})+(isUnlocked(WDEF[selectedItem].evo.need)?'':' <i>'+t('items.lockedTag')+'</i>')+'</div></div>':'')+
+    '<div class="d-sec"><h4>'+t('items.appears')+'</h4><div style="font-size:13px">'+(un?t('items.appearsYes'):t('items.appearsNo'))+'</div></div>';
 }
 const diffUnlocked=(mid,did)=>{const i=MAPS.findIndex(m=>m.id===mid);return i<=0||hasWon(MAPS[i-1].id,did)};
 const mapUnlocked=mid=>DIFFS.some(d=>diffUnlocked(mid,d.id));
@@ -2366,65 +2738,65 @@ function renderAchTab(){
   const c=$('mapCards');c.innerHTML='';
   const grp=(title,list)=>{const h=document.createElement('div');h.className='pg-cat';h.textContent=title+' · '+list.filter(a=>meta.ach[a.id]).length+'/'+list.length;c.appendChild(h);
     for(const a of list){const done=!!meta.ach[a.id],pr=a.prog(),b=document.createElement('button');b.type='button';b.className='crow mrow'+(a.id===selectedAch?' sel':'')+(done?'':' lockmap');
-      const fmtv=v=>a.time?fmt(Math.min(v,pr[1])):Math.min(v,pr[1]).toLocaleString('es');
-      b.innerHTML='<span class="mic" style="display:grid;place-items:center;font-size:22px;background:#1a1626">'+(done?'🏆':'🔒')+'</span><span><span class="cnm" style="font-size:15px">'+a.name+(a.reward?' <span class="star" title="Desbloquea un ítem">🎁</span>':'')+(a.coins?' <span class="star" title="Recompensa en monedas">+'+a.coins+'</span>':'')+'</span><br><span class="cds">'+a.desc+(done||pr[1]===1?'':' · '+fmtv(pr[0])+' / '+fmtv(pr[1]))+'</span></span>';
+      const fmtv=v=>a.time?fmt(Math.min(v,pr[1])):loc(Math.min(v,pr[1]));
+      b.innerHTML='<span class="mic" style="display:grid;place-items:center;font-size:22px;background:#1a1626">'+(done?'🏆':'🔒')+'</span><span><span class="cnm" style="font-size:15px">'+a.name+(a.reward?' <span class="star" title="'+t('ach.gift')+'">🎁</span>':'')+(a.coins?' <span class="star" title="'+t('ach.coinGift')+'">+'+a.coins+'</span>':'')+'</span><br><span class="cds">'+a.desc+(done||pr[1]===1?'':' · '+fmtv(pr[0])+' / '+fmtv(pr[1]))+'</span></span>';
       b.addEventListener('click',()=>{selectedAch=a.id;SFX.play('move');renderAchTab()});c.appendChild(b)}};
-  grp('Generales',ACHS.filter(a=>!a.map));
+  grp(t('ach.general'),ACHS.filter(a=>!a.map));
   for(const m of MAPS)grp(m.name+(mapUnlocked(m.id)?'':' 🔒'),ACHS.filter(a=>a.map===m.id));
   const a=ACHS.find(x=>x.id===selectedAch)||ACHS[0],done=!!meta.ach[a.id],pr=a.prog(),dt=$('mapDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
-  const fv=v=>a.time?fmt(Math.min(v,pr[1])):Math.min(v,pr[1]).toLocaleString('es'),pc=Math.round(Math.min(1,pr[0]/pr[1])*100),n=ACHS.filter(x=>meta.ach[x.id]).length,S=meta.stats;
-  const rw=a.reward?(()=>{const it=itemInfo(a.reward),un=isUnlocked(a.reward);return '<div class="d-sec"><h4>Recompensa</h4><div class="d-wp"><span class="d-ic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:22px">🔒</span>')+'</span><div><b>'+(un?it.name:'???')+'</b><br><span class="cds" style="font:italic 12.5px Georgia;color:var(--mut)">'+(un?'Ítem desbloqueado':'Se desbloquea al cumplir el logro')+'</span></div></div></div>'})():'';
-  const rc=a.coins?'<div class="d-sec"><h4>Recompensa</h4><div class="strow"><span>Monedas al cumplir el logro</span><b>+'+a.coins+'</b></div></div>':'';
-  dt.innerHTML='<div class="pg-eyebrow">'+(done?'Logro cumplido ✓':'Logro pendiente')+(a.map?' · '+mapName(a.map):' · General')+'</div><h2 class="d-name">'+a.name+'</h2><p class="d-desc">'+a.desc+'</p>'+
-    '<div class="srow" style="grid-template-columns:1fr 70px"><span class="sbar"><i style="width:'+(done?100:pc)+'%"></i></span><span class="sval">'+(done?'Listo':fv(pr[0])+' / '+fv(pr[1]))+'</span></div>'+rw+rc+
-    '<div class="d-sec"><h4>Tus números</h4>'+['Partidas jugadas|'+S.games,'Enemigos derrotados|'+S.kills.toLocaleString('es'),'Guardianes derrotados|'+S.boss,'Jefes derrotados|'+(S.jefes|0),'Objetos rotos|'+S.brk,'Monedas ganadas|'+S.coins.toLocaleString('es'),'Estrellas|'+starsN()+' / '+(MAPS.length*DIFFS.length)].map(x=>{const q=x.split('|');return '<div class="strow"><span>'+q[0]+'</span><b>'+q[1]+'</b></div>'}).join('')+'</div>';
+  const fv=v=>a.time?fmt(Math.min(v,pr[1])):loc(Math.min(v,pr[1])),pc=Math.round(Math.min(1,pr[0]/pr[1])*100),n=ACHS.filter(x=>meta.ach[x.id]).length,S=meta.stats;
+  const rw=a.reward?(()=>{const it=itemInfo(a.reward),un=isUnlocked(a.reward);return '<div class="d-sec"><h4>'+t('ach.reward')+'</h4><div class="d-wp"><span class="d-ic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:22px">🔒</span>')+'</span><div><b>'+(un?it.name:t('items.mysteryName'))+'</b><br><span class="cds" style="font:italic 12.5px Georgia;color:var(--mut)">'+(un?t('ach.itemUnlocked'):t('ach.itemUnlockHint'))+'</span></div></div></div>'})():'';
+  const rc=a.coins?'<div class="d-sec"><h4>'+t('ach.reward')+'</h4><div class="strow"><span>'+t('ach.coinsReward')+'</span><b>+'+a.coins+'</b></div></div>':'';
+  dt.innerHTML='<div class="pg-eyebrow">'+(done?t('ach.completed'):t('ach.pending'))+(a.map?' · '+mapName(a.map):' · '+t('ach.generalTag'))+'</div><h2 class="d-name">'+a.name+'</h2><p class="d-desc">'+a.desc+'</p>'+
+    '<div class="srow" style="grid-template-columns:1fr 70px"><span class="sbar"><i style="width:'+(done?100:pc)+'%"></i></span><span class="sval">'+(done?t('ach.done'):fv(pr[0])+' / '+fv(pr[1]))+'</span></div>'+rw+rc+
+    '<div class="d-sec"><h4>'+t('ach.yourNumbers')+'</h4>'+[t('ach.played')+'|'+S.games,t('ach.enemies')+'|'+loc(S.kills),t('ach.guardians')+'|'+S.boss,t('ach.bosses')+'|'+(S.jefes|0),t('ach.objects')+'|'+S.brk,t('ach.coins')+'|'+loc(S.coins),t('ach.stars')+'|'+starsN()+' / '+(MAPS.length*DIFFS.length)].map(x=>{const q=x.split('|');return '<div class="strow"><span>'+q[0]+'</span><b>'+q[1]+'</b></div>'}).join('')+'</div>';
 }
 let diffMsg='',selectedAch='a_play',mapTab='maps';
 const wonKey=(m,d)=>m+':'+d,hasWon=(m,d)=>!!(meta.wins&&meta.wins[wonKey(m,d)]);
 function renderMapCards(){
   evalAch();const c=$('mapCards');c.innerHTML='';applyMapBg();SFX.music.setTheme(selectedMap);
   $('tabMaps').classList.toggle('on',mapTab==='maps');$('tabItems').classList.toggle('on',mapTab==='items');$('tabAch').classList.toggle('on',mapTab==='ach');
-  $('mapEyebrow').textContent=mapTab==='maps'?'Elegí dónde luchar':mapTab==='items'?'Lo que descubriste':'Tus hazañas';$('mapTitle').textContent=mapTab==='maps'?'Mapas':mapTab==='items'?'Ítems':'Logros';
+  $('mapEyebrow').textContent=mapTab==='maps'?t('map.eye.maps'):mapTab==='items'?t('map.eye.items'):t('map.eye.ach');$('mapTitle').textContent=mapTab==='maps'?t('map.title.maps'):mapTab==='items'?t('map.title.items'):t('map.title.ach');
   if(mapTab==='items'){renderItemsTab();return}
   if(mapTab==='ach'){renderAchTab();return}
   fixSel();$('mapNextBtn').disabled=!diffUnlocked(selectedMap,selectedDiff);
   for(const m of MAPS){
     const b=document.createElement('button');b.type='button';b.className='crow mrow'+(m.id===selectedMap?' sel':'');
-    const nw=DIFFS.filter(x=>hasWon(m.id,x.id)).length,mu=mapUnlocked(m.id);if(!mu)b.classList.add('lockmap');b.innerHTML='<span class="mic"></span><span><span class="cnm">'+(mu?'':'🔒 ')+m.name+(nw?' <span class="star" title="Dificultades superadas">'+'★'.repeat(nw)+'</span>':'')+'</span><br><span class="cds">'+(mu?m.desc:'Superá '+prevMapName(m.id)+' para desbloquearlo.')+'</span></span>';
+    const nw=DIFFS.filter(x=>hasWon(m.id,x.id)).length,mu=mapUnlocked(m.id);if(!mu)b.classList.add('lockmap');b.innerHTML='<span class="mic"></span><span><span class="cnm">'+(mu?'':'🔒 ')+m.name+(nw?' <span class="star" title="'+t('map.starTitle')+'">'+'★'.repeat(nw)+'</span>':'')+'</span><br><span class="cds">'+(mu?m.desc:tf('map.lockedHint',{prev:prevMapName(m.id)}))+'</span></span>';
     b.querySelector('.mic').style.backgroundImage=sceneURL(m);
     b.addEventListener('click',()=>{selectedMap=m.id;diffMsg='';SFX.init();SFX.play('move');renderMapCards()});
     c.appendChild(b);
   }
   const m=curMap(),d=curDiff(),dt=$('mapDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
-  const nm={bushF:'arbustos',bushS:'arbustos',oak:'árboles',jtree:'árboles',palm:'palmeras',cactus:'cactus',rock:'rocas'};
-  const brk=m.brk.length?[...new Set(m.brk.map(k=>nm[k[0]]))].join(', ')+' (dan experiencia al romperlos)':'Este mapa no tiene objetos rompibles.';
-  dt.innerHTML='<div class="mprev"></div><div class="pg-eyebrow">'+(m.tag||('Mapa '+(MAPS.indexOf(m)+1)+' de '+MAPS.length))+'</div><h2 class="d-name">'+m.name+'</h2><p class="d-lore">'+m.desc+'</p>'+
-    '<div class="d-sec"><h4>Se pueden romper</h4><div style="font-size:13.5px">'+brk+'</div></div>'+
-    '<div class="d-sec"><h4>Ítems de este mapa</h4><div id="mapItems"></div></div>'+
-    '<div class="d-sec"><h4>Dificultad <span style="text-transform:none;letter-spacing:0;font:italic 11.5px Georgia;color:var(--mut)">· ★ = superada</span></h4><div class="dbtns" id="diffRow"></div><div class="cds" id="diffInfo" style="font:italic 13px Georgia;color:var(--mut)"></div></div>';
+  const nm={bushF:t('map.break.bushF'),bushS:t('map.break.bushS'),oak:t('map.break.oak'),jtree:t('map.break.jtree'),palm:t('map.break.palm'),cactus:t('map.break.cactus'),rock:t('map.break.rock')};
+  const brk=m.brk.length?[...new Set(m.brk.map(k=>nm[k[0]]))].join(', ')+t('map.breakSuffix'):t('map.breakNone');
+  dt.innerHTML='<div class="mprev"></div><div class="pg-eyebrow">'+(m.tag||tf('map.mapOf',{n:MAPS.indexOf(m)+1,total:MAPS.length}))+'</div><h2 class="d-name">'+m.name+'</h2><p class="d-lore">'+m.desc+'</p>'+
+    '<div class="d-sec"><h4>'+t('map.breakTitle')+'</h4><div style="font-size:13.5px">'+brk+'</div></div>'+
+    '<div class="d-sec"><h4>'+t('map.itemsTitle')+'</h4><div id="mapItems"></div></div>'+
+    '<div class="d-sec"><h4>'+t('map.diffTitle')+' <span style="text-transform:none;letter-spacing:0;font:italic 11.5px Georgia;color:var(--mut)">'+t('map.diffStarNote')+'</span></h4><div class="dbtns" id="diffRow"></div><div class="cds" id="diffInfo" style="font:italic 13px Georgia;color:var(--mut)"></div></div>';
   dt.querySelector('.mprev').style.backgroundImage=sceneURL(m);
-  const r=$('diffRow'),showInfo=()=>{const d=curDiff();$('diffInfo').textContent=diffMsg||(diffUnlocked(selectedMap,d.id)?d.info+' · '+d.rew:'Bloqueada: superá '+prevMapName(selectedMap)+' en '+d.name+' para desbloquearla.');for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
-  for(const x of DIFFS){const b=document.createElement('button');b.type='button';const un=diffUnlocked(selectedMap,x.id);b.className='dbtn'+(un?'':' lock');b.dataset.d=x.id;b.innerHTML=(un?'':'🔒 ')+x.name+(hasWon(selectedMap,x.id)?'<span class="star" title="¡Superada!">★</span>':'');b.addEventListener('click',()=>{if(un){selectedDiff=x.id;diffMsg='';showInfo();$('mapNextBtn').disabled=false}else{diffMsg='Bloqueada: superá '+prevMapName(selectedMap)+' en '+x.name+' para desbloquearla.';showInfo()}});r.appendChild(b)}
+  const r=$('diffRow'),showInfo=()=>{const d=curDiff();$('diffInfo').textContent=diffMsg||(diffUnlocked(selectedMap,d.id)?d.info+' · '+d.rew:tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:d.name}));for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
+  for(const x of DIFFS){const b=document.createElement('button');b.type='button';const un=diffUnlocked(selectedMap,x.id);b.className='dbtn'+(un?'':' lock');b.dataset.d=x.id;b.innerHTML=(un?'':'🔒 ')+x.name+(hasWon(selectedMap,x.id)?'<span class="star" title="'+t('map.wonTitle')+'">★</span>':'');b.addEventListener('click',()=>{if(un){selectedDiff=x.id;diffMsg='';showInfo();$('mapNextBtn').disabled=false}else{diffMsg=tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:x.name});showInfo()}});r.appendChild(b)}
   showInfo();
   const mi=$('mapItems');
   for(const id of ALL_ITEMS().filter(i=>itemMap(i)===m.id)){const it=itemInfo(id),un=isUnlocked(id),b=document.createElement('button');b.type='button';b.className='crow mi';
-    b.innerHTML='<span class="cic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:18px">🔒</span>')+'</span><span><span class="cnm" style="font-size:14px">'+(un?it.name:'???')+(meta.found[id]?' <span class="star">✓</span>':'')+'</span><br><span class="cds">'+(ACHS.find(x=>x.id===ITEM_UNLOCK[id].ach).desc)+(un?' · desbloqueado':'')+'</span></span>';
+    b.innerHTML='<span class="cic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:18px">🔒</span>')+'</span><span><span class="cnm" style="font-size:14px">'+(un?it.name:t('items.mysteryName'))+(meta.found[id]?' <span class="star">✓</span>':'')+'</span><br><span class="cds">'+(ACHS.find(x=>x.id===ITEM_UNLOCK[id].ach).desc)+(un?' · '+t('items.foundYield'):'')+'</span></span>';
     b.addEventListener('click',()=>{selectedItem=id;mapTab='items';SFX.play('move');renderMapCards()});mi.appendChild(b)}
 }
 function showMapSelect(){mapTab='maps';diffMsg='';hideOverlays();renderMapCards();$('mapOverlay').classList.remove('hidden');$('mapOverlay').scrollTop=0}
-function showCharSelect(){hideOverlays();if(charBack==='map')applyMapBg();else $('charOverlay').style.removeProperty('--mapbg');$('shopBtn').textContent='Mejoras · '+meta.bank+' monedas';const only=charBack==='cover';$('startCharBtn').style.display=only?'none':'';$('shopBtn').style.display=only?'none':'';$('charOverlay').classList.remove('hidden');renderCharCards();}
+function showCharSelect(){hideOverlays();if(charBack==='map')applyMapBg();else $('charOverlay').style.removeProperty('--mapbg');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});const only=charBack==='cover';$('startCharBtn').style.display=only?'none':'';$('shopBtn').style.display=only?'none':'';$('charOverlay').classList.remove('hidden');renderCharCards();}
 
 /* ================= Elección de mejora al subir de nivel ================= */
 const LV={ov:$('lvlOverlay'),cards:$('lvlCards'),eyebrow:$('lvlEyebrow'),title:$('lvlTitle'),sub:$('lvlSub'),reroll:$('rerollBtn'),skip:$('skipBtn')};
 let lvlSel=0,lvlLock=0;
 function cardInfo(o){
   if(o.type==='w'){const d=WDEF[o.id],w=getW(o.id),lv=w?w.lv:0;
-    return{icon:d.icon,name:d.name,tag:w?'Nivel '+(lv+1):'Nueva arma',tc:w?'':'new',desc:w?d.ups[lv-1][0]:d.tag,ev:'Evoluciona con '+PDEF[d.evo.need].name+' al nivel '+WMAX,lv,max:WMAX}}
+    return{icon:d.icon,name:d.name,tag:w?tf('level',{n:lv+1}):t('card.newWeapon'),tc:w?'':'new',desc:w?d.ups[lv-1][0]:d.tag,ev:tf('card.evolvesWith',{name:PDEF[d.evo.need].name,lv:WMAX}),lv,max:WMAX}}
   if(o.type==='p'){const d=PDEF[o.id],p=getP(o.id),lv=p?p.lv:0,ws=Object.keys(WDEF).filter(k=>WDEF[k].evo.need===o.id&&isUnlocked(k));
-    return{icon:d.icon,name:d.name,tag:p?'Nivel '+(lv+1):'Nuevo',tc:p?'':'new',desc:d.desc,ev:ws.length?'Hace evolucionar: '+ws.map(k=>WDEF[k].name).join(', '):'',lv,max:d.max}}
-  if(o.type==='evo'){const d=WDEF[o.id];return{icon:d.icon,name:d.evo.name,tag:'Evolución',tc:'evo',desc:d.evo.desc,ev:d.name+' + '+PDEF[d.evo.need].name,lv:0,max:0}}
-  if(o.type==='heal')return{icon:'berry',name:'Baya del bosque',tag:'Extra',tc:'',desc:'Recuperás 30 de vida',ev:'',lv:0,max:0};
-  return{icon:'coin',name:'Bolsa de monedas',tag:'Extra',tc:'',desc:'+10 monedas para barajar opciones',ev:'',lv:0,max:0};
+    return{icon:d.icon,name:d.name,tag:p?tf('level',{n:lv+1}):t('card.newPassive'),tc:p?'':'new',desc:d.desc,ev:ws.length?tf('card.makesEvolve',{list:ws.map(k=>WDEF[k].name).join(', ')}):'',lv,max:d.max}}
+  if(o.type==='evo'){const d=WDEF[o.id];return{icon:d.icon,name:d.evo.name,tag:t('card.evolution'),tc:'evo',desc:d.evo.desc,ev:d.name+' + '+PDEF[d.evo.need].name,lv:0,max:0}}
+  if(o.type==='heal')return{icon:'berry',name:t('card.berry'),tag:t('card.extra'),tc:'',desc:t('card.berryDesc'),ev:'',lv:0,max:0};
+  return{icon:'coin',name:t('card.goldBag'),tag:t('card.extra'),tc:'',desc:t('card.goldBagDesc'),ev:'',lv:0,max:0};
 }
 function cardHTML(o,i){
   const c=cardInfo(o);let pips='';
@@ -2438,13 +2810,13 @@ function openChoice(){
 }
 function showChoice(){
   const c=choice,evo=c.opts.some(o=>o.type==='evo');
-  LV.eyebrow.textContent=c.chest?'Botín del guardián':'¡Subiste de nivel!';
-  LV.title.textContent=c.chest?'Cofre del guardián':'Nivel '+(level-pendLv+1);
-  LV.sub.textContent=evo?'¡Un arma puede evolucionar!':c.chest?'El cofre te ofrece una mejora gratis':'Elegí una mejora para tu farol';
+  LV.eyebrow.textContent=c.chest?t('lvl.chestEyebrow'):t('lvl.eyebrow');
+  LV.title.textContent=c.chest?t('lvl.chestTitle'):tf('lvl.title',{n:level-pendLv+1});
+  LV.sub.textContent=evo?t('lvl.subEvo'):c.chest?t('lvl.subChest'):t('lvl.sub');
   LV.cards.innerHTML='';
   c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='evo'?' evo':'');b.innerHTML=cardHTML(o,i);
     b.addEventListener('click',()=>pick(i));b.addEventListener('mouseenter',()=>selCard(i,false));LV.cards.appendChild(b)});
-  LV.reroll.innerHTML=freeRerolls>0?'Barajar · gratis ('+freeRerolls+')':'Barajar · '+rerollCost+'<img class="coin-i" alt=" monedas" src="'+iconURL('coin')+'">';
+  LV.reroll.innerHTML=freeRerolls>0?tf('lvl.rerollFree',{n:freeRerolls}):tf('lvl.rerollCost',{n:rerollCost})+'<img class="coin-i" alt=" '+t('shop.coinsWord')+'" src="'+iconURL('coin')+'">';
   // Barajar no sirve si el cofre ofrece evoluciones (siempre saldrían las mismas).
   LV.reroll.disabled=(coins<rerollCost&&freeRerolls<=0)||(c.chest&&evo);
   LV.ov.classList.remove('hidden');
@@ -2477,7 +2849,7 @@ function renderCharCards(){
   const c=$('charCards');c.innerHTML='';
   for(const ch of CHARS){
     const b=document.createElement('button');b.type='button';b.className='crow'+(ch.id===selectedChar?' sel':'');
-    const own=!!meta.chars[ch.id];b.innerHTML='<span class="cic"></span><span><span class="cnm">'+(own?'':'🔒 ')+ch.name+'</span><br><span class="cds">'+(own?ch.desc:'Cuesta '+ch.price+' monedas')+'</span></span>';
+    const own=!!meta.chars[ch.id];b.innerHTML='<span class="cic"></span><span><span class="cnm">'+(own?'':'🔒 ')+ch.name+'</span><br><span class="cds">'+(own?ch.desc:tf('char.price',{n:ch.price}))+'</span></span>';
     const cv=spriteCanvas(ch.sprite[0],3);if(!own)cv.style.filter='brightness(.35) saturate(.4)';b.querySelector('.cic').appendChild(cv);
     b.addEventListener('click',()=>{selectedChar=ch.id;SFX.init();SFX.play('move');renderCharCards()});
     c.appendChild(b);
@@ -2490,37 +2862,39 @@ function renderCharCards(){
   const dt=$('charDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
   dt.innerHTML='<div class="d-top"><span class="d-big"></span><div><div class="pg-eyebrow">'+curMap().name+' · '+curDiff().name+'</div><h2 class="d-name">'+ch.name+'</h2></div></div>'+
     '<p class="d-lore">'+ch.lore+'</p>'+
-    bar('Vida',hp,hp,hp/120)+bar('Movimiento',spd,f1(spd),spd/14)+bar('Cadencia',rate,Math.round(10/cd),(10/cd)/22)+bar('Daño',dmg,dmg,dmg/16)+(reg>0?bar('Regeneración',reg,f1(reg*10),reg):'')+'<div class="cds" style="font:italic 11.5px Georgia;color:var(--mut);margin-top:3px">Cadencia: ataques cada 10 s · Regeneración: vida cada 10 s</div>'+
-    (upgraded?'<div class="cds" style="font:italic 12px Georgia;color:var(--mut);margin-top:2px">Incluye tus mejoras permanentes.</div>':'')+
-    '<div class="d-sec"><h4>Arma inicial</h4><div class="d-wp"><span class="d-ic"><img alt="" src="'+iconURL(W0.icon)+'"></span><div><b>'+W0.name+'</b><br><span class="cds" style="font:italic 12.5px Georgia;color:var(--mut)">'+W0.tag+'</span></div></div>'+
-    '<div style="font-size:12.5px;margin-top:5px">Evoluciona a <b>'+W0.evo.name+'</b> con <b>'+P0.name+'</b> al nivel '+WMAX+'.</div></div>'+
-    '<div class="d-sec"><h4>Habilidad</h4><div style="font-size:13.5px">'+ch.skill+'</div></div>'+
-    (ch.price&&!meta.chars[ch.id]?'<div class="d-sec"><button type="button" class="primary" id="buyCharBtn" style="width:100%"'+(meta.bank<ch.price?' disabled':'')+'>COMPRAR · '+ch.price+' monedas</button><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">Tenés '+meta.bank+' monedas.'+(meta.bank<ch.price?' Te faltan '+(ch.price-meta.bank)+'.':'')+'</div></div>':'');
+    bar(t('char.hp'),hp,hp,hp/120)+bar(t('char.move'),spd,f1(spd),spd/14)+bar(t('char.rate'),rate,Math.round(10/cd),(10/cd)/22)+bar(t('char.dmg'),dmg,dmg,dmg/16)+(reg>0?bar(t('char.regen'),reg,f1(reg*10),reg):'')+'<div class="cds" style="font:italic 11.5px Georgia;color:var(--mut);margin-top:3px">'+t('char.rateNote')+'</div>'+
+    (upgraded?'<div class="cds" style="font:italic 12px Georgia;color:var(--mut);margin-top:2px">'+t('char.includeMods')+'</div>':'')+
+    '<div class="d-sec"><h4>'+t('char.startWeapon')+'</h4><div class="d-wp"><span class="d-ic"><img alt="" src="'+iconURL(W0.icon)+'"></span><div><b>'+W0.name+'</b><br><span class="cds" style="font:italic 12.5px Georgia;color:var(--mut)">'+W0.tag+'</span></div></div>'+
+    '<div style="font-size:12.5px;margin-top:5px">'+tf('char.evolvesTo',{evo:'<b>'+W0.evo.name+'</b>',passive:'<b>'+P0.name+'</b>',lv:WMAX})+'</div></div>'+
+    '<div class="d-sec"><h4>'+t('char.skill')+'</h4><div style="font-size:13.5px">'+ch.skill+'</div></div>'+
+    (ch.price&&!meta.chars[ch.id]?'<div class="d-sec"><button type="button" class="primary" id="buyCharBtn" style="width:100%"'+(meta.bank<ch.price?' disabled':'')+'>'+tf('char.buy',{n:ch.price})+'</button><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+tf('char.have',{n:meta.bank})+(meta.bank<ch.price?tf('char.missing',{n:ch.price-meta.bank}):'')+'</div></div>':'');
   dt.querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
   const sb=$('startCharBtn');sb.disabled=!meta.chars[ch.id];
-  const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{if(meta.bank<ch.price||meta.chars[ch.id])return;meta.bank-=ch.price;meta.chars[ch.id]=1;saveMeta();SFX.init();SFX.play('win');$('shopBtn').textContent='Mejoras · '+meta.bank+' monedas';renderCharCards()};
+  const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{if(meta.bank<ch.price||meta.chars[ch.id])return;meta.bank-=ch.price;meta.chars[ch.id]=1;saveMeta();SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards()};
 }
 function startGame(){bankRun();resetGame();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
 function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
 function finish(won){
   state=won?'won':'gameover';recordRun(won);bankRun();SFX.play(won?'win':'lose');
+  renderEnd(won);UI.end.classList.remove('hidden');$('endOverlay').scrollTop=0;
+}
+function renderEnd(won){
   const ch=CHARS.find(c=>c.id===selectedChar)||CHARS[0],m=curMap(),d=curDiff();
   const row=(l,v)=>'<div class="strow"><span>'+l+'</span><b>'+v+'</b></div>';
   const gi=(k,n,lv)=>'<span><span class="d-ic"><img alt="" src="'+iconURL(k)+'"></span>'+n+(lv?'<br>'+lv:'')+'</span>';
-  const ws=gear.w.map(w=>{const D=WDEF[w.id];return gi(D.icon,w.evo?D.evo.name:D.name,w.evo?'Evolución':'Nv '+w.lv)}).join('');
-  const ps=gear.p.map(q=>{const D=PDEF[q.id];return gi(D.icon,D.name,'Nv '+q.lv)}).join('');
-  $('endLeft').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+(won?'Victoria':'Fin de partida')+'</div><div class="pg-title">'+m.name+' · '+d.name+'</div></div></div>'+
-    '<div class="end-big '+(won?'win':'lose')+'">'+(won?'¡Jefe final derrotado!':'La noche te alcanzó')+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> Dificultad superada: '+m.name+' · '+d.name+'</div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>¡Logro cumplido!</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>¡Ítem desbloqueado!</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b> ya puede aparecer en tus partidas.</div></div>':'')+
-    '<p class="d-lore">'+(won?'Cayó '+FINALS[m.id].name+' y las sombras se disiparon. Tu farol resistió toda la noche.':'Las sombras apagaron tu farol. Volvé a intentarlo: cada nivel te hace más fuerte.')+'</p>'+
-    '<div class="end-hero"><span class="d-big"></span><div><div class="pg-eyebrow">Tu personaje</div><h2 class="d-name">'+ch.name+'</h2><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">Nivel '+level+'</div></div></div>'+
-    '<div class="end-sum"><div>Sobreviviste<b>'+fmt(elapsed)+'</b></div><div>Enemigos derrotados<b>'+kills+'</b></div><div>Monedas ganadas<b>'+coins+'</b></div><div>Banco ahora<b>'+meta.bank+'</b></div></div>';
+  const ws=gear.w.map(w=>{const D=WDEF[w.id];return gi(D.icon,w.evo?D.evo.name:D.name,w.evo?t('card.evolution'):tf('levelShort',{n:w.lv}))}).join('');
+  const ps=gear.p.map(q=>{const D=PDEF[q.id];return gi(D.icon,D.name,tf('levelShort',{n:q.lv}))}).join('');
+  $('endLeft').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+(won?t('end.victory'):t('end.defeat'))+'</div><div class="pg-title">'+m.name+' · '+d.name+'</div></div></div>'+
+    '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
+    '<p class="d-lore">'+(won?tf('end.loreWin',{name:FINALS[m.id].name}):t('end.loreLose'))+'</p>'+
+    '<div class="end-hero"><span class="d-big"></span><div><div class="pg-eyebrow">'+t('end.yourChar')+'</div><h2 class="d-name">'+ch.name+'</h2><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">'+tf('level',{n:level})+'</div></div></div>'+
+    '<div class="end-sum"><div>'+t('end.survived')+'<b>'+fmt(elapsed)+'</b></div><div>'+t('end.enemies')+'<b>'+kills+'</b></div><div>'+t('end.coins')+'<b>'+coins+'</b></div><div>'+t('end.bank')+'<b>'+meta.bank+'</b></div></div>';
   $('endLeft').querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
-  $('endRight').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">Resumen de la partida</div><div class="pg-title">Estadísticas</div></div></div>'+
-    row('Tiempo sobrevivido',fmt(elapsed))+row('Enemigos derrotados',kills)+row('Guardianes derrotados',run.boss)+row('Jefes derrotados',run.jefes)+row('Objetos rotos',run.brk)+row('Daño total causado',Math.round(run.dmg).toLocaleString('es'))+row('Nivel alcanzado',level)+row('Monedas ganadas','+'+coins)+
-    '<div class="d-sec"><h4>Armas</h4><div class="gearrow">'+(ws||'—')+'</div></div>'+
-    (ps?'<div class="d-sec"><h4>Mejoras de la partida</h4><div class="gearrow">'+ps+'</div></div>':'');
+  $('endRight').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+t('end.summary')+'</div><div class="pg-title">'+t('end.stats')+'</div></div></div>'+
+    row(t('end.time'),fmt(elapsed))+row(t('end.enemies'),kills)+row(t('end.guardians'),run.boss)+row(t('end.bosses'),run.jefes)+row(t('end.objects'),run.brk)+row(t('end.damage'),loc(Math.round(run.dmg)))+row(t('end.levelReached'),level)+row(t('end.coins'),'+'+coins)+
+    '<div class="d-sec"><h4>'+t('end.weapons')+'</h4><div class="gearrow">'+(ws||t('end.none'))+'</div></div>'+
+    (ps?'<div class="d-sec"><h4>'+t('end.runUpgrades')+'</h4><div class="gearrow">'+ps+'</div></div>':'');
   $('endRight').style.animation='none';void $('endRight').offsetWidth;$('endRight').style.animation='';
-  UI.end.classList.remove('hidden');$('endOverlay').scrollTop=0;
 }
 function loop(now){
   // Nunca negativo: al reanudar desde un clic, "last" puede quedar apenas por delante del sello del cuadro.
@@ -2566,13 +2940,13 @@ $('coverOverlay').addEventListener('click',()=>{tryStartMusic();SFX.play('start'
 document.addEventListener('keydown',()=>{tryStartMusic();}, {capture:true, once:true});
 document.addEventListener('keydown',(e)=>{if(!$('coverOverlay').classList.contains('hidden')&&(e.key==='Enter'||e.key===' ')&&!(e.target&&e.target.tagName==='BUTTON')){SFX.init();showMapSelect();}}, {capture:true});
 let shopFrom='char';
-const f1=v=>String(+v.toFixed(1)).replace('.',',');
+const f1=v=>String(+v.toFixed(1)).replace('.',LANG==='en'?'.':',');
 const MEFF={
-  vida:l=>'+'+8*l+' de vida máxima',savia:l=>'+'+l+' de regeneración',armadura:l=>'-'+3*l+'% de daño recibido',resist:l=>'+'+f1(.1*l)+' s de invulnerabilidad',
-  escudo:l=>l+(l===1?' golpe absorbido':' golpes absorbidos')+' al empezar',jugosas:l=>'+'+20*l+'% de curación',sedbayas:l=>'+'+50*l+'% de bayas curativas',revive:l=>l?'Revivís 1 vez con 50% de vida':'—',
-  poder:l=>'+'+4*l+'% de daño',ritmo:l=>'+'+3*l+'% de velocidad de ataque',crit:l=>'+'+2*l+'% de crítico',letal:l=>'+'+8*l+'% de daño crítico',area:l=>'+'+4*l+'% de área',pspd:l=>'+'+4*l+'% de vel. de proyectiles',
-  paso:l=>'+'+3*l+'% de velocidad',iman:l=>'+'+12*l+'% de alcance',sabio:l=>'+'+6*l+'% de experiencia',semilla:l=>l?20*l+'% de la barra de XP al empezar':'—',skip:l=>'Saltar da '+(25+10*l)+'% de XP',mano:l=>l+(l===1?' barajada gratis':' barajadas gratis'),
-  avaricia:l=>'+'+8*l+'% de monedas',fortuna:l=>'+'+8*l+'% de monedas soltadas'
+  vida:l=>tf('meff.vida',{n:8*l}),savia:l=>tf('meff.savia',{n:l}),armadura:l=>tf('meff.armadura',{n:3*l}),resist:l=>tf('meff.resist',{n:f1(.1*l)}),
+  escudo:l=>tf(l===1?'meff.escudo1':'meff.escudoN',{n:l}),jugosas:l=>tf('meff.jugosas',{n:20*l}),sedbayas:l=>tf('meff.sedbayas',{n:50*l}),revive:l=>l?t('meff.revive'):t('meff.none'),
+  poder:l=>tf('meff.poder',{n:4*l}),ritmo:l=>tf('meff.ritmo',{n:3*l}),crit:l=>tf('meff.crit',{n:2*l}),letal:l=>tf('meff.letal',{n:8*l}),area:l=>tf('meff.area',{n:4*l}),pspd:l=>tf('meff.pspd',{n:4*l}),
+  paso:l=>tf('meff.paso',{n:3*l}),iman:l=>tf('meff.iman',{n:12*l}),sabio:l=>tf('meff.sabio',{n:6*l}),semilla:l=>l?tf('meff.semilla',{n:20*l}):t('meff.none'),skip:l=>tf('meff.skip',{n:25+10*l}),mano:l=>tf(l===1?'meff.mano1':'meff.manoN',{n:l}),
+  avaricia:l=>tf('meff.avaricia',{n:8*l}),fortuna:l=>tf('meff.fortuna',{n:8*l})
 };
 let selectedUp='vida';
 const tpips=(lv,max)=>'<span class="tp">'+Array.from({length:max},(_,k)=>'<i class="'+(k<lv?(lv>=max?'max':'on'):'')+'"></i>').join('')+'</span>';
@@ -2595,13 +2969,13 @@ function renderShop(){
   $('shopCards').parentNode.scrollTop=sv;
   const d=MDEF[selectedUp],lv=mlv(selectedUp),maxed=lv>=d.max,cost=maxed?0:mcost(selectedUp,lv),can=!maxed&&meta.bank>=cost,E=MEFF[selectedUp];
   const dt=$('shopDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
-  let rows='';for(let l=1;l<=d.max;l++)rows+='<tr class="'+(l<=lv?'own':l===lv+1?'nxt':'')+'"><td>Nivel '+l+(l<=lv?' ✓':'')+'</td><td>'+E(l)+'</td><td>'+mcost(selectedUp,l-1)+' monedas</td></tr>';
+  let rows='';for(let l=1;l<=d.max;l++)rows+='<tr class="'+(l<=lv?'own':l===lv+1?'nxt':'')+'"><td>'+tf('level',{n:l})+(l<=lv?' ✓':'')+'</td><td>'+E(l)+'</td><td>'+tf('shop.coins',{n:mcost(selectedUp,l-1)})+'</td></tr>';
   dt.innerHTML='<div class="d-top"><span class="d-ic"><img alt="" src="'+iconURL(d.icon)+'"></span><div><div class="pg-eyebrow">'+MCATS.find(c=>c[0]===d.cat)[1]+'</div><h2 class="d-name">'+d.name+'</h2></div></div>'+
     '<p class="d-desc">'+d.desc+'.</p>'+
-    '<div class="d-lv">Nivel <b>'+lv+' / '+d.max+'</b>'+tpips(lv,d.max)+'</div>'+
-    '<div class="d-eff"><div>Ahora<b>'+(lv?E(lv):'Sin comprar')+'</b></div><div>Siguiente nivel<b>'+(maxed?'Nivel máximo':E(lv+1))+'</b></div></div>'+
+    '<div class="d-lv">'+t('shop.levelBase')+' <b>'+lv+' / '+d.max+'</b>'+tpips(lv,d.max)+'</div>'+
+    '<div class="d-eff"><div>'+t('shop.now')+'<b>'+(lv?E(lv):t('shop.notBought'))+'</b></div><div>'+t('shop.next')+'<b>'+(maxed?t('shop.max'):E(lv+1))+'</b></div></div>'+
     '<table class="d-tab">'+rows+'</table>'+
-    '<button class="buy" id="buyBtn" '+(can?'':'disabled')+'>'+(maxed?'Nivel máximo ★':can?'Comprar · '+cost+' monedas':'Te faltan '+(cost-meta.bank)+' monedas')+'</button>';
+    '<button class="buy" id="buyBtn" '+(can?'':'disabled')+'>'+(maxed?t('shop.maxStar'):can?tf('shop.buy',{n:cost}):tf('shop.missing',{n:cost-meta.bank}))+'</button>';
   $('buyBtn').addEventListener('click',()=>{if(!can)return;meta.bank-=cost;meta.ups[selectedUp]=lv+1;saveMeta();SFX.init();SFX.play('pick');renderShop()});
 }
 function showShop(from){shopFrom=from;hideOverlays();renderShop();$('shopOverlay').classList.remove('hidden');$('shopOverlay').scrollTop=0}
@@ -2613,48 +2987,51 @@ $('coverCharBtn').addEventListener('click',e=>{e.stopPropagation();SFX.init();ch
 $('coverCfgBtn').addEventListener('click',e=>{e.stopPropagation();SFX.init();hideOverlays();$('cfgOverlay').classList.remove('hidden');$('cfgOverlay').scrollTop=0;renderCfg()});
 $('cfgBackBtn').addEventListener('click',()=>{hideOverlays();showCover()});
 
-function syncUI(){const sn='Sonido: '+(SFX.muted()?'no':'sí'),mu='Música: '+(SFX.music.on()?'sí':'no'),fs=isFull()?'Salir de pantalla completa':'Pantalla completa';
+function syncUI(){const sn=SFX.muted()?t('sound.off'):t('sound.on'),mu=SFX.music.on()?t('music.on'):t('music.off'),fs=isFull()?t('pause.exitFull'):t('pause.full');
   $('sndBtn').textContent=sn;$('musicBtn').textContent=mu;$('fsBtn').textContent=fs;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}
 let cfgReset=false;
 function renderCfg(){
   const L=$('cfgList'),keep=L.parentNode.scrollTop;
-  const tg=(id,on,txt)=>'<button type="button" class="tgl'+(on?' on':'')+'" id="'+id+'">'+(txt||(on?'Sí':'No'))+'</button>';
+  const tg=(id,on,txt)=>'<button type="button" class="tgl'+(on?' on':'')+'" id="'+id+'">'+(txt||(on?t('yes'):t('no')))+'</button>';
   const sl=(id,v)=>'<span><input type="range" min="0" max="100" step="5" id="'+id+'" value="'+v+'"><span class="pct" id="'+id+'V">'+v+'%</span></span>';
-  const row=(t,d,c)=>'<div class="cfgrow"><span>'+t+(d?'<small>'+d+'</small>':'')+'</span>'+c+'</div>';
-  L.innerHTML='<div class="cfgh" style="margin-top:2px">Sonido</div>'+
-    row('Sonido','Efectos del juego',tg('cfgSndBtn',!SFX.muted()))+
-    row('Música','La banda sonora',tg('cfgMusicBtn',SFX.music.on()))+
-    row('Volumen de música','',sl('cfgMus',Math.round(CFG.mus*100)))+
-    row('Volumen de efectos','',sl('cfgSfx',Math.round(CFG.sfx*100)))+
-    '<div class="cfgh">Pantalla</div>'+
-    row('Pantalla completa','',tg('cfgFsBtn',isFull(),isFull()?'Salir':'Activar'))+
-    row('Brillo de la noche','Más alto, menos oscuro',sl('cfgBri',CFG.bright))+
-    '<div class="cfgh">Juego</div>'+
-    row('Números de daño','Cifras flotantes al golpear',tg('cfgNums',CFG.nums))+
-    row('Sacudida de pantalla','Al recibir golpes y evolucionar',tg('cfgShake',CFG.shake))+
-    row('Destello al ser golpeado','Borde rojo de la pantalla',tg('cfgFlash',CFG.flash))+
-    row('Pausar al salir de la pestaña','Pausa solo si perdés el foco',tg('cfgPause',CFG.pauseBlur));
+  const row=(l,d,c)=>'<div class="cfgrow"><span>'+l+(d?'<small>'+d+'</small>':'')+'</span>'+c+'</div>';
+  L.innerHTML='<div class="cfgh" style="margin-top:2px">'+t('cfg.soundHead')+'</div>'+
+    row(t('cfg.sound'),t('cfg.soundDesc'),tg('cfgSndBtn',!SFX.muted()))+
+    row(t('cfg.music'),t('cfg.musicDesc'),tg('cfgMusicBtn',SFX.music.on()))+
+    row(t('cfg.musicVol'),'',sl('cfgMus',Math.round(CFG.mus*100)))+
+    row(t('cfg.sfxVol'),'',sl('cfgSfx',Math.round(CFG.sfx*100)))+
+    '<div class="cfgh">'+t('cfg.screenHead')+'</div>'+
+    row(t('cfg.fullscreen'),'',tg('cfgFsBtn',isFull(),isFull()?t('cfg.fullExit'):t('cfg.fullOn')))+
+    row(t('cfg.bright'),t('cfg.brightDesc'),sl('cfgBri',CFG.bright))+
+    '<div class="cfgh">'+t('cfg.gameHead')+'</div>'+
+    row(t('cfg.nums'),t('cfg.numsDesc'),tg('cfgNums',CFG.nums))+
+    row(t('cfg.shake'),t('cfg.shakeDesc'),tg('cfgShake',CFG.shake))+
+    row(t('cfg.flash'),t('cfg.flashDesc'),tg('cfgFlash',CFG.flash))+
+    row(t('cfg.pause'),t('cfg.pauseDesc'),tg('cfgPause',CFG.pauseBlur))+
+    row(t('cfg.language'),t('cfg.languageDesc'),'<span><button type="button" class="tgl'+(LANG==='es'?' on':'')+'" id="cfgLangEs">Español</button><button type="button" class="tgl'+(LANG==='en'?' on':'')+'" id="cfgLangEn" style="margin-left:6px">English</button></span>');
   L.parentNode.scrollTop=keep;
   $('cfgSndBtn').onclick=toggleSound;$('cfgMusicBtn').onclick=toggleMusic;$('cfgFsBtn').onclick=toggleFull;
   const flip=(id,k)=>{$(id).onclick=()=>{CFG[k]=!CFG[k];saveCfg();SFX.init();SFX.play('pick');renderCfg()}};
   flip('cfgNums','nums');flip('cfgShake','shake');flip('cfgFlash','flash');flip('cfgPause','pauseBlur');
+  $('cfgLangEs').onclick=()=>{if(LANG!=='es'){SFX.init();SFX.play('pick');setLang('es')}};
+  $('cfgLangEn').onclick=()=>{if(LANG!=='en'){SFX.init();SFX.play('pick');setLang('en')}};
   const sld=(id,fn)=>{const e=$(id);e.oninput=()=>{$(id+'V').textContent=e.value+'%';fn(+e.value);saveCfg()}};
   sld('cfgMus',v=>{CFG.mus=v/100;SFX.setVol(CFG.sfx,CFG.mus)});
   sld('cfgSfx',v=>{CFG.sfx=v/100;SFX.setVol(CFG.sfx,CFG.mus)});$('cfgSfx').onchange=()=>{SFX.init();SFX.play('pick')};
   sld('cfgBri',v=>{CFG.bright=v});
-  $('cfgSide').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">Para recordar</div><div class="pg-title">Controles</div></div></div>'+
-    row('Moverte','',' <span><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> o flechas</span>')+
-    row('Pausa','',' <span><span class="kbd">P</span><span class="kbd">Esc</span></span>')+
-    row('Sonido / Música','',' <span><span class="kbd">M</span><span class="kbd">N</span></span>')+
-    row('Pantalla completa','',' <span><span class="kbd">F</span></span>')+
-    row('Elegir mejora','',' <span><span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> o <span class="kbd">Enter</span></span>')+
-    '<div class="cfgh">Tu progreso</div>'+
-    row('Monedas en el banco','',' <b style="font:700 16px Georgia">'+meta.bank+'</b>')+
-    row('Mejoras compradas','',' <b style="font:700 16px Georgia">'+Object.values(meta.ups).reduce((a,b)=>a+(b||0),0)+'</b>')+
-    '<div class="cfgrow"><span>Borrar progreso<small>Quita monedas, mejoras, estrellas, logros e ítems</small></span><button type="button" class="tgl dng" id="cfgWipe">'+(cfgReset?'¿Seguro? Confirmar':'Borrar')+'</button></div>'+
-    '<div class="cfgh">Ajustes</div><div class="cfgrow"><span>Restablecer ajustes<small>Vuelve todo a lo original</small></span><button type="button" class="tgl" id="cfgDef">Restablecer</button></div>';
+  $('cfgSide').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+t('cfg.remember')+'</div><div class="pg-title">'+t('cfg.controls')+'</div></div></div>'+
+    row(t('cfg.move'),'',' <span><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> '+t('cfg.keysArrows')+'</span>')+
+    row(t('cfg.pauseKey'),'',' <span><span class="kbd">P</span><span class="kbd">Esc</span></span>')+
+    row(t('cfg.soundMusicKey'),'',' <span><span class="kbd">M</span><span class="kbd">N</span></span>')+
+    row(t('cfg.fullKey'),'',' <span><span class="kbd">F</span></span>')+
+    row(t('cfg.choose'),'',' <span><span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> '+t('cfg.or')+' <span class="kbd">Enter</span></span>')+
+    '<div class="cfgh">'+t('cfg.progress')+'</div>'+
+    row(t('cfg.bank'),'',' <b style="font:700 16px Georgia">'+meta.bank+'</b>')+
+    row(t('cfg.bought'),'',' <b style="font:700 16px Georgia">'+Object.values(meta.ups).reduce((a,b)=>a+(b||0),0)+'</b>')+
+    '<div class="cfgrow"><span>'+t('cfg.wipe')+'<small>'+t('cfg.wipeDesc')+'</small></span><button type="button" class="tgl dng" id="cfgWipe">'+(cfgReset?t('cfg.wipeConfirm'):t('cfg.wipeBtn'))+'</button></div>'+
+    '<div class="cfgh">'+t('cfg.settingsHead')+'</div><div class="cfgrow"><span>'+t('cfg.reset')+'<small>'+t('cfg.resetDesc')+'</small></span><button type="button" class="tgl" id="cfgDef">'+t('cfg.resetBtn')+'</button></div>';
   $('cfgWipe').onclick=()=>{if(!cfgReset){cfgReset=true;renderCfg();setTimeout(()=>{if(cfgReset){cfgReset=false;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}},4000);return}cfgReset=false;Object.assign(meta,freshMeta());selectedChar='farolera';saveMeta();SFX.play('pick');renderCfg()};
-  $('cfgDef').onclick=()=>{Object.assign(CFG,{sfx:1,mus:1,bright:50,shake:true,nums:true,flash:true,pauseBlur:true});saveCfg();SFX.setVol(1,1);renderCfg()};
+  $('cfgDef').onclick=()=>{Object.assign(CFG,{lang:LANG,sfx:1,mus:1,bright:50,shake:true,nums:true,flash:true,pauseBlur:true});saveCfg();SFX.setVol(1,1);renderCfg()};
 }
 $('shopBackBtn').addEventListener('click',()=>{if(shopFrom==='cover'){hideOverlays();showCover()}else if(shopFrom==='end'){hideOverlays();UI.end.classList.remove('hidden')}else showCharSelect()});
 $('backMenuBtn').addEventListener('click',()=>{if(charBack==='map')showMapSelect();else{hideOverlays();showCover()}});
@@ -2666,9 +3043,9 @@ $('againBtn').addEventListener('click',startGame);$('endMenuBtn').addEventListen
 $('resumeBtn').addEventListener('click',pauseGame);$('fsBtn').addEventListener('click',toggleFull);
 $('quitBtn').addEventListener('click',()=>{ bankRun();resetGame(); hideOverlays(); showCover(); state='cover'; });
 function toggleSound(){const m=SFX.toggle();syncUI();if(!m)SFX.play('pick')}
-$('sndBtn').addEventListener('click',toggleSound);$('sndBtn').textContent='Sonido: '+(SFX.muted()?'no':'sí');
+$('sndBtn').addEventListener('click',toggleSound);$('sndBtn').textContent=SFX.muted()?t('sound.off'):t('sound.on');
 function toggleMusic(){const on=SFX.music.toggle();syncUI();if(!on){SFX.music.stop();musicPlaying=false;}else{SFX.init();SFX.music.start();musicPlaying=true;}}
-$('musicBtn').addEventListener('click',toggleMusic);$('musicBtn').textContent='Música: '+(SFX.music.on()?'sí':'no');
+$('musicBtn').addEventListener('click',toggleMusic);$('musicBtn').textContent=SFX.music.on()?t('music.on'):t('music.off');
 // El navegador solo deja sonar audio después de una interacción: se habilita con el primer toque o tecla.
 ['pointerdown','pointerup','keydown'].forEach(ev=>addEventListener(ev,()=>SFX.init(),{capture:true}));
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat)return;if(k==='f')toggleFull();else if(k==='m')toggleSound();else if(k==='n')toggleMusic()});
@@ -2678,6 +3055,7 @@ document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat)
   if(!isFull()&&state==='playing'&&!FS.leaving)pauseGame();FS.leaving=false;
 }));
 let rzQ=0;const rzS=()=>{if(rzQ)return;rzQ=requestAnimationFrame(()=>{rzQ=0;resize()})};new ResizeObserver(rzS).observe(canvas);addEventListener('resize',rzS);resize();
+localizeData();buildAchs();applyStaticI18n();
 resetGame();state='cover';
 // Autoplay: se enciende la música al cargar (con el flag de autoplay del launcher se desbloquea en Chrome).
 SFX.init();try{if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true}}catch(e){}
