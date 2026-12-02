@@ -335,7 +335,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 </main>
 <script>
 (()=>{'use strict';
-const TAU=Math.PI*2,DURATION=1800,MAX_EN=650,CELL=16,CH=256;
+const TAU=Math.PI*2,DURATION=1800,MAX_EN=650,CELL=16,CH=256,ENEMY_DAMAGE_MULTIPLIER=3;
 const $=id=>document.getElementById(id);
 
 /* ================= i18n: sistema centralizado de traducciones (ES/EN) ================= */
@@ -1909,7 +1909,7 @@ function newFly(){return{x:player.x+rand(-W/2,W/2),y:player.y+rand(-H/2,H/2),t:r
 
 /* ---------- Enemigos ---------- */
 function pickKind(){const t=elapsed,kw1=curMap().kw,kw2=curDiff().kw,w=[['moth',t<120?55:34],['root',30],['shroom',t>60?24:6],['wisp',t>180?20:3],['stump',t>240?(t>500?10:6):0]];for(const k of w)k[1]*=(kw1[k[0]]||1)*(kw2[k[0]]||1)*((curMap().bk&&curMap().bk[k[0]]!=null)?curMap().bk[k[0]]:.4);const ex=EXBY[curMap().id],di=DIFFS.indexOf(curDiff());if(ex)for(const [id,wt,t0,dif] of ex)if(t>=t0&&dif<=di)w.push([id,wt*(1+Math.min(t,600)/600)*(kw2[id]||1)*(dif?1+Math.min(t,600)/300:1)]);let tot=0;for(const k of w)tot+=k[1];let r=Math.random()*tot;for(const k of w)if((r-=k[1])<=0)return k[0];return 'moth'}
-function makeEnemy(kind,x,y){const K=KIND[kind],MP=curDiff(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1),vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0}}
+function makeEnemy(kind,x,y){const K=KIND[kind],MP=curDiff(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1),vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg*ENEMY_DAMAGE_MULTIPLIER,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0}}
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
 function spawnCluster(){if(enemies.length>=MAX_EN)return;const kind=pickKind(),[cx,cy]=ringPos(rand(12,36)),n=kind==='stump'?1+(Math.random()*2|0):KIND[kind].grp?KIND[kind].grp[0]+(Math.random()*(KIND[kind].grp[1]-KIND[kind].grp[0]+1)|0):3+(Math.random()*6|0);for(let i=0;i<n&&enemies.length<MAX_EN;i++)enemies.push(makeEnemy(kind,cx+rand(-14,14),cy+rand(-14,14)))}
 function ringEvent(kind,n){n=Math.min(n,Math.max(0,MAX_EN+20-enemies.length));const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU;enemies.push(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}toast(t('toast.surrounded'),tf('toast.horde',{name:KIND[kind].name}));SFX.play('alarm')}
