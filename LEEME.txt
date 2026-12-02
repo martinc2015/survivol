@@ -1,0 +1,7 @@
+SOMBRAS DEL BOSQUE - Version 1.1
+
+Como jugar:
+1. Descomprime toda la carpeta (no saques index.html solo: necesita la carpeta img).
+2. Abre index.html con Chrome, Edge o Firefox (doble clic).
+
+index-test.html es una version de prueba con todo desbloqueado y guardado aparte.
