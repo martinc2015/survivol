@@ -1,0 +1,6 @@
+﻿# Playwright / Node
+node_modules/
+_pw-report/
+test-results/
+playwright-report/
+blob-report/
