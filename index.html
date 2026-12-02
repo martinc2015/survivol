@@ -2997,7 +2997,9 @@ function renderCfg(){
   const tg=(id,on,txt)=>'<button type="button" class="tgl'+(on?' on':'')+'" id="'+id+'">'+(txt||(on?t('yes'):t('no')))+'</button>';
   const sl=(id,v)=>'<span><input type="range" min="0" max="100" step="5" id="'+id+'" value="'+v+'"><span class="pct" id="'+id+'V">'+v+'%</span></span>';
   const row=(l,d,c)=>'<div class="cfgrow"><span>'+l+(d?'<small>'+d+'</small>':'')+'</span>'+c+'</div>';
-  L.innerHTML='<div class="cfgh" style="margin-top:2px">'+t('cfg.soundHead')+'</div>'+
+  L.innerHTML='<div class="cfgh" style="margin-top:2px">'+t('cfg.language')+'</div>'+
+    row(t('cfg.language'),t('cfg.languageDesc'),'<span><button type="button" class="tgl'+(LANG==='es'?' on':'')+'" id="cfgLangEs">Español</button><button type="button" class="tgl'+(LANG==='en'?' on':'')+'" id="cfgLangEn" style="margin-left:6px">English</button></span>')+
+    '<div class="cfgh">'+t('cfg.soundHead')+'</div>'+
     row(t('cfg.sound'),t('cfg.soundDesc'),tg('cfgSndBtn',!SFX.muted()))+
     row(t('cfg.music'),t('cfg.musicDesc'),tg('cfgMusicBtn',SFX.music.on()))+
     row(t('cfg.musicVol'),'',sl('cfgMus',Math.round(CFG.mus*100)))+
@@ -3009,8 +3011,7 @@ function renderCfg(){
     row(t('cfg.nums'),t('cfg.numsDesc'),tg('cfgNums',CFG.nums))+
     row(t('cfg.shake'),t('cfg.shakeDesc'),tg('cfgShake',CFG.shake))+
     row(t('cfg.flash'),t('cfg.flashDesc'),tg('cfgFlash',CFG.flash))+
-    row(t('cfg.pause'),t('cfg.pauseDesc'),tg('cfgPause',CFG.pauseBlur))+
-    row(t('cfg.language'),t('cfg.languageDesc'),'<span><button type="button" class="tgl'+(LANG==='es'?' on':'')+'" id="cfgLangEs">Español</button><button type="button" class="tgl'+(LANG==='en'?' on':'')+'" id="cfgLangEn" style="margin-left:6px">English</button></span>');
+    row(t('cfg.pause'),t('cfg.pauseDesc'),tg('cfgPause',CFG.pauseBlur));
   L.parentNode.scrollTop=keep;
   $('cfgSndBtn').onclick=toggleSound;$('cfgMusicBtn').onclick=toggleMusic;$('cfgFsBtn').onclick=toggleFull;
   const flip=(id,k)=>{$(id).onclick=()=>{CFG[k]=!CFG[k];saveCfg();SFX.init();SFX.play('pick');renderCfg()}};
