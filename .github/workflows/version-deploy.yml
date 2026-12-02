@@ -36,9 +36,18 @@ jobs:
           echo "Calculated version: $VERSION"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Insert version into index.html
+      - name: Calculate publish date (Córdoba, Argentina)
+        id: pubdate
         run: |
-          sed -i "s/ver: [0-9.]*/ver: ${{ steps.version.outputs.version }}/" index.html
+          # Fecha/hora de ejecución del despliegue (no del commit), zona Córdoba AR
+          PUBDATE=$(TZ='America/Argentina/Cordoba' date '+%d/%m/%Y - %H:%M hs')
+          echo "Publish date: $PUBDATE"
+          echo "pubdate=$PUBDATE" >> $GITHUB_OUTPUT
+
+      - name: Insert version and publish date into index.html
+        run: |
+          sed -i "s|VER: [0-9.]*|VER: ${{ steps.version.outputs.version }}|" index.html
+          sed -i "s|Publicado: [^<]*|Publicado: ${{ steps.pubdate.outputs.pubdate }}|" index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

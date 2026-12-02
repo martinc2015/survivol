@@ -40,8 +40,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 .cbtn:hover{filter:brightness(1.15)}
 .cbtn:active{transform:translateY(2px)}
 .cbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.cover-version{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(12px,2.5vh,22px);font:800 clamp(14px,1.2vw,15px) 'Trebuchet MS',Verdana,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffd45a;text-align:center;white-space:nowrap;opacity:1;text-shadow:0 1px 2px #000c,0 0 10px #ff9b3d55;pointer-events:none}
-#coverPlay{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);width:min(34vw,420px);aspect-ratio:2172/724;height:auto;background:transparent url('2.png') center/contain no-repeat;border:none;cursor:pointer;padding:0;color:transparent;font-size:0;line-height:0;overflow:hidden}
+.cover-version{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(10px,2.2vh,20px);font:800 clamp(12px,1.4vw,15px) 'Trebuchet MS',Verdana,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd45a;text-align:center;white-space:normal;max-width:min(94vw,560px);line-height:1.45;opacity:1;text-shadow:0 1px 2px #000c,0 0 10px #ff9b3d55;pointer-events:none}
+#coverPlay{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);width:min(34vw,420px);aspect-ratio:2172/724;height:auto;background:transparent url('2.png') center/contain no-repeat;border:none;cursor:pointer;padding:0;color:transparent;font-size:0;line-height:0;overflow:hidden}
 #coverPlay:focus-visible{outline:3px solid #ffd45a;outline-offset:4px;border-radius:8px}
 .modal{position:relative;width:min(470px,100%);padding:26px 26px 22px;text-align:center;background:linear-gradient(170deg,#191830f2,#0c0c17f7);border:1px solid var(--bronze);box-shadow:0 0 0 3px #06070d,0 0 0 4px var(--line),0 26px 80px #000e}
 .modal::before,.modal::after{content:'';position:absolute;left:calc(50% - 4px);width:7px;height:7px;background:var(--amber);transform:rotate(45deg);box-shadow:0 0 10px #ff9b3d}
@@ -311,7 +311,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('1.png') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">ver: 1.000</div>
+<div class="cover-version">VER: 1.000 | Publicado: --/--/---- - --:-- hs</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
