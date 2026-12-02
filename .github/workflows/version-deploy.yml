@@ -1,0 +1,53 @@
+name: Version and Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  version-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculate game version
+        id: version
+        run: |
+          # Commit de referencia: f35c521 = versión 1.000
+          # Cada commit posterior suma 0.001
+          COMMITS_AFTER=$(git rev-list --count f35c521..HEAD)
+          VERSION=$(awk -v n="$COMMITS_AFTER" 'BEGIN { printf "%.3f", 1.000 + n * 0.001 }')
+          echo "Commits after f35c521: $COMMITS_AFTER"
+          echo "Calculated version: $VERSION"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Insert version into index.html
+        run: |
+          sed -i "s/ver: [0-9.]*/ver: ${{ steps.version.outputs.version }}/" index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
