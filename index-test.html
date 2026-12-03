@@ -5085,7 +5085,13 @@ if(new URLSearchParams(location.search).get('test')==='1'){
     forceLevelUp(){if(player){xp=xpNeed;gainXp(0)}},
     setInvincible(on){if(player)player._testInv=!!on},
     killAll(){for(const e of enemies){e.dead=true;e.hp=0}enemies.length=0},
-    getW(){return W},getH(){return H},getPX(){return PX},getCam(){return {fx:camFX,fy:camFY}}
+    getW(){return W},getH(){return H},getPX(){return PX},getCam(){return {fx:camFX,fy:camFY}},
+    // Lectura de la versión fusionada (v1.370): selección, habilidad, combo, táctil, colisiones y balance.
+    get map(){return selectedMap},get diff(){return selectedDiff},get char(){return selectedChar},
+    get mapIds(){return MAPS.map(m=>m.id)},get diffIds(){return DIFFS.map(d=>d.id)},get charIds(){return CHARS.map(c=>c.id)},
+    get skillCd(){return skillCd},get combo(){return combo},get coarse(){return COARSE},get mapTier(){return mapTier()},
+    get balance(){return {COIN_RATE,XP_RATE,MAP_STEP,FINAL_HP_MUL,ENEMY_DAMAGE_MULTIPLIER,RUN_STIPEND,MAP_COIN_STEP}},
+    playerInSolid(){return !!player&&solidAt(player.x,player.y,-1)}
   };
 }
 document.addEventListener('keydown',e=>{
