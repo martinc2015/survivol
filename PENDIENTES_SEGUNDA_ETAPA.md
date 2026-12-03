@@ -1,39 +1,50 @@
-# Pendientes para la segunda etapa (post-merge A + B v1.370)
+# Segunda etapa: estado de los pendientes (post-merge A + B v1.370)
 
-Rama de integración: `merge/a-b-v1.370`. Por decisión del equipo, en el merge **no se corrigió ningún bug**
-ni se tocó el balance de v1.370. Esta lista queda para la próxima etapa.
+Rama de trabajo: `etapa2/correcciones-musica` (respaldo del punto de partida: `respaldo/pre-etapa2-8a92f35`).
+El balance de v1.370 (monedas, XP, jefes, dificultad, precios y recompensas) no se modificó.
 
-## Bugs heredados de v1.370 (B)
-1. **Las zonas nunca se activan**: `zoneScan()` está definida pero no se llama en ningún lado, por eso
-   claro/arena/veneno/sombra no aparecen en partida.
-2. **Zona de veneno**: si se activaran, `zoneTick` llama a `finish(false)` directo y se salta escudo y resurrección.
-3. **Personajes de Pesadilla sin habilidad propia**: `SKILLS` no tiene entrada para los 6 personajes nuevos;
-   `curSkill()` usa la de la Farolera.
-4. **Elixir del mercader**: cobra aunque `buildChoices` no devuelva mejoras para aplicar.
-5. **Errata en climas**: `fav` incluye `cr_serpiente`, que no existe (el id es `cr_viborita`).
-6. **HUD angosto (W<260)**: el número de combo se superpone a los contadores de muertes y monedas.
-7. **`sprName`** depende de que `IMG` (declarado más abajo) ya exista; hoy no falla porque solo se usa en partida.
-8. **`PWM`** (máscara de agua del puerto) no se limpia en `resetGame`; retiene memoria entre partidas.
-9. **`index-test.html`**: el desbloqueo de prueba recorre `CHARS` antes de que se agreguen los 6 personajes de
-   Pesadilla, así que aparecen bloqueados en modo test. Las pruebas automáticas los desbloquean por el guardado.
-10. **`index-test.html`**: el cartel "MODO TEST" tapa parcialmente el botón de habilidad (solo en la página de prueba).
+## Corregido en la segunda etapa
+| # | Problema | Dónde (index.html) |
+|---|----------|--------------------|
+| 1 | Mercader inaccesible (fuera del carril de la Carretera, dentro de paredes de la Cárcel) | `merchSpot()` nuevo, usado por `spawnMerchant()`: misma elipse 120×90, celda libre y alcanzable (BFS de 6 px con el radio del jugador y el carril), 30 intentos y ubicación alternativa segura |
+| 2 | Los 6 personajes de Pesadilla usaban la habilidad de la Farolera | `SKILLS`: circe, cazador, preso, valentina, capitan, minero |
+| 3 | Las zonas nunca se activaban | `zoneTick()` llama a `zoneScan()` solo al cambiar de chunk (`zoneKey`) |
+| 4 | El veneno llamaba a `finish(false)` y se salteaba escudo/revivir | `poisonHurt()`: respeta modo prueba, invulnerabilidad; el golpe letal pasa por `hurtPlayer()` (escudo → revivir → derrota) |
+| 5 | El elixir cobraba aunque no tuviera efecto | `elixirCan()`, `shopCan()`, `SHOP[].can`, `shopBuy()` (cobra solo si la compra se completa), `openShop()` y `shopCard()` |
+| 6 | Errata `cr_serpiente` | `NWX` → `cr_viborita` |
+| 7 | Combo encima de los contadores en HUD angosto | `drawHudExtras()` (W < 260: el combo baja a y = 44) |
+| 8 | `PWM` no se limpiaba | `resetGame()` → `PWM.clear()` |
+| 9 | Cartel MODO TEST sobre el botón de habilidad | `index-test.html`: el cartel pasa a la izquierda, centrado en vertical |
+| 10 | Caídas de FPS contadas dos veces | `updateFpsHud()` solo muestra; `noteFps()` acumula |
+| 11 | `gLights` nuevo en cada cuadro | `addLight()` + `gLPool`: se reutilizan el array y sus entradas |
+| 12 | HUD temblando con la cámara subpíxel | HUD y joystick en un lienzo propio (`hudCv`) sin desplazamiento; `toView()` sin `camFX/camFY` |
+| 13 | Recorte de props con W/H | `render()`: props con `ox+W+1` / `oy+H+1` (la vista mide W+1×H+1). Enemigos y chunks ya eran correctos |
 
-## Pendientes de la parte de A (rendimiento)
-1. **FPS**: `noteFps` y `updateFpsHud` actualizan las mismas estadísticas; los "drops" se cuentan dos veces.
-2. **`gLights`** se sigue creando como array nuevo en cada cuadro.
-3. **HUD con cámara subpíxel**: el HUD se dibuja en el mismo búfer que se desplaza, así que puede moverse hasta
-   1 píxel de juego; con la escala mayor de móvil (PX ≥ 3) es más visible. Opción: dibujar el HUD en una capa aparte.
-4. **Código nuevo de B sin `compact()`**: `eshots` (filter por cuadro), arrays temporales en `guardianAI` y `poiTick`.
-5. **Picos al generar chunks** del puerto (`portMask`/`portDraw`) y del laberinto: medir en equipos reales.
+Además, el claro curativo (zona `claro`) respeta el modificador "Sin curación" y las mejoras de curación,
+igual que las bayas y manantiales.
+
+## Música del primer mapa
+- `audio/music1.mp3` (MP3 externo, ruta relativa). Reemplaza solo el ambiente del Bosque (`THEMES.bosque.file`).
+- La Carretera, que copiaba la base musical del Bosque, conserva su música sintetizada.
+- Un solo `<audio>` en loop, enrutado por WebAudio con su propia ganancia (con `file://` usa el volumen del
+  elemento). Respeta volumen de música, silencio (M), interruptor de música (N) y el autoplay del navegador.
+- Se pausa en pausa y en la pestaña oculta, y se reanuda al volver. Se detiene y rebobina al terminar la partida,
+  al ir al menú y al cambiar a otro mapa. El secuenciador no suena mientras el tema activo es el MP3.
+
+## Siguen pendientes
+1. **`sprName`** depende de que `IMG` (declarado más abajo) ya exista; hoy no falla porque solo se usa en partida.
+2. **`index-test.html`**: los 6 personajes de Pesadilla siguen bloqueados en modo test (el desbloqueo recorre
+   `CHARS` antes de que se agreguen). Las pruebas los desbloquean por el guardado.
+3. **Rendimiento de B**: `eshots` (filter por cuadro), arrays temporales en `guardianAI` y `poiTick`, picos al
+   generar chunks del puerto y del laberinto. Medir en equipos reales (60/120/144 Hz).
+4. **Poción del mercader**: se puede comprar con la vida llena (no se tocó: no era parte del pedido).
+5. **Zonas en Pesadillas**: v1.370 les asigna zonas (`Object.assign(ZONE_K, …)`); en la Carretera algunas quedan
+   fuera del carril y en la Cárcel pueden caer sobre muros (solo efecto visual o inaccesible, no bloquean).
+6. **Artefacto de Pages**: publica `qa-evidence/` (~194 MB), tests, informes y `index-test.html`.
 
 ## Decisiones abiertas
-- **Versión**: el HTML dice `VER: 1.370`, pero el workflow de GitHub Pages la reemplaza al publicar por
-  1.000 + 0,001 × commits desde `f35c521` (~1.02). Hay que unificar el esquema antes de publicar.
-- **Botón FPS en celular vertical**: con el ancho interno < 190 px se oculta para no pisar la barra de vida
-  (diseño angosto de B). En horizontal y escritorio se ve.
-- **Balance de v1.370** (monedas ×0,1, XP ×0,3, vida de personajes ~½, jefe final ×2, Pesadillas ×1,9 a ×3,3):
-  se mantuvo tal cual; confirmar con el equipo.
-- **Rendimiento real** (60/120/144 Hz) no se midió: las pruebas corren en Chromium sin pantalla.
+- **Versión**: el HTML dice `VER: 1.370`; el workflow la reemplaza al publicar (1.000 + 0,001 × commits desde `f35c521`).
+- **Botón FPS en celular vertical**: oculto con ancho interno < 190 px.
 
 ## Cómo correr las pruebas
 ```
@@ -41,3 +52,4 @@ npm install
 npx playwright install chromium
 npm test
 ```
+`tests/merge-validation.spec.js` (60, merge A+B) y `tests/etapa2.spec.js` (segunda etapa).
