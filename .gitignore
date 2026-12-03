@@ -4,3 +4,7 @@ _pw-report/
 test-results/
 playwright-report/
 blob-report/
+
+# Archivos comprimidos de respaldo locales
+survivol.rar
+*.rar
