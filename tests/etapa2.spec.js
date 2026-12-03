@@ -5,6 +5,7 @@ const { test, expect } = require('@playwright/test');
 const MAPS = ['bosque', 'desierto', 'selva', 'frondoso', 'encantado', 'ciudad', 'carcel', 'carretera', 'puerto', 'mina'];
 const NIGHTMARE_CHARS = { circe: 16, cazador: 12, preso: 15, valentina: 12, capitan: 18, minero: 17 }; // id -> enfriamiento
 const MUSIC = 'audio/music1.mp3';
+const MUSIC2 = 'audio/music2.mp3';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function watchErrors(page) {
@@ -497,7 +498,7 @@ test.describe('Música MP3 del primer mapa', () => {
   });
 
   test('las otras músicas y los efectos mantienen su volumen original', async ({ page }) => {
-    await startRun(page, { map: 'desierto' });
+    await startRun(page, { map: 'selva' });
     await userGesture(page);
     await wait(300);
     const m = await T(page, 'T.music');
@@ -512,19 +513,19 @@ test.describe('Música MP3 del primer mapa', () => {
     await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 10000 });
     await T(page, 'T.finishRun(true)');
     await T(page, "T.musicTheme('menu')");
-    await T(page, "T.newRun('desierto')"); await T(page, "T.musicTheme('desierto')");
+    await T(page, "T.newRun('selva')"); await T(page, "T.musicTheme('selva')");
     const s0 = (await T(page, 'T.music')).synthSteps; await wait(700);
     const m = await T(page, 'T.music');
-    expect(m.theme).toBe('desierto'); expect(m.file).toBe(null);
+    expect(m.theme).toBe('selva'); expect(m.file).toBe(null);
     expect(m.paused, 'el MP3 queda detenido').toBe(true);
     expect(m.time).toBeLessThan(0.05);
-    expect(m.synthSteps, 'la música del desierto suena').toBeGreaterThan(s0);
+    expect(m.synthSteps, 'la música de la selva suena').toBeGreaterThan(s0);
   });
 
   test('las pistas anteriores siguen sonando en los demás mapas y en el menú', async ({ page }) => {
     await startRun(page, { map: 'desierto' });
     await userGesture(page);
-    for (const id of ['menu', ...MAPS.filter(m => m !== 'bosque')]) {
+    for (const id of ['menu', ...MAPS.filter(m => m !== 'bosque' && m !== 'desierto')]) {
       await T(page, `T.musicTheme(${JSON.stringify(id)})`);
       const s0 = (await T(page, 'T.music')).synthSteps; await wait(450);
       const m = await T(page, 'T.music');
@@ -554,6 +555,117 @@ test.describe('Música MP3 del primer mapa', () => {
     const abs = await page.evaluate(() => new URL('audio/music1.mp3', location.href).pathname);
     expect(abs).toBe('/survivol/audio/music1.mp3');
     expect(failed).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Música MP3 del segundo mapa', () => {
+  test('el archivo existe como MP3 externo y está referenciado en ambas páginas', async ({ request }) => {
+    const r = await request.get('/' + MUSIC2);
+    expect(r.status()).toBe(200);
+    expect(r.headers()['content-type']).toContain('audio/mpeg');
+    const body = await r.body();
+    expect(body.length).toBeGreaterThan(100000);
+    expect(body.slice(0, 3).toString()).toBe('ID3');
+    for (const f of ['/index.html', '/index-test.html']) {
+      const html = await (await request.get(f)).text();
+      expect(html).toContain("file:'" + MUSIC2 + "'");
+    }
+  });
+
+  test('desierto: arranca solo, en loop y sin el secuenciador encima', async ({ page }) => {
+    const errors = watchErrors(page);
+    await startRun(page, { map: 'desierto' });
+    await userGesture(page);
+    await page.waitForFunction(() => { const m = window.__svTest.music; return !m.paused && m.time > 0.2; }, null, { timeout: 10000 });
+    const m1 = await T(page, 'T.music');
+    expect(m1.theme).toBe('desierto');
+    expect(m1.file).toBe(MUSIC2);
+    expect(m1.src).toBe(MUSIC2);
+    expect(m1.loop).toBe(true);
+    expect(m1.created).toBe(1);
+    expect(m1.error).toBe(0);
+    expect(m1.duration).toBeGreaterThan(5);
+    expect(m1.paused).toBe(false);
+    expect(m1.routed).toBe(true);
+    await wait(800);
+    const m2 = await T(page, 'T.music');
+    expect(m2.time).toBeGreaterThan(m1.time);
+    expect(m2.synthSteps, 'el secuenciador no toca mientras suena el MP3').toBe(m1.synthSteps);
+    expect(m2.created).toBe(1);
+    expect(m2.plays, 'no se vuelve a llamar a play mientras suena').toBe(m1.plays);
+    expect(errors).toEqual([]);
+  });
+
+  test('desierto: respeta volumen, silencio, pausa y final de partida', async ({ page }) => {
+    await startRun(page, { map: 'desierto' });
+    await userGesture(page);
+    await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 10000 });
+    // Sin fileVol propio: usa el volumen de música configurado (0,75 por defecto).
+    let m = await T(page, 'T.music');
+    expect(m.fileVol).toBe(null);
+    expect(m.target).toBeCloseTo(0.75);
+    await T(page, 'T.setMusicVol(0.4)'); await wait(100);
+    expect((await T(page, 'T.music')).target).toBeCloseTo(0.75 * 0.4);
+    await T(page, 'T.setMusicVol(1)'); await wait(100);
+    expect((await T(page, 'T.music')).target).toBeCloseTo(0.75);
+    // Silencio general (M): pausa el MP3.
+    await page.keyboard.press('m'); await wait(150);
+    m = await T(page, 'T.music');
+    expect(m.muted).toBe(true); expect(m.paused).toBe(true);
+    await page.keyboard.press('m');
+    await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 5000 });
+    // Pausa del juego (P): pausa y reanuda el MP3.
+    await page.keyboard.press('p'); await wait(150);
+    expect((await T(page, 'T.music')).paused).toBe(true);
+    await page.keyboard.press('p');
+    await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 5000 });
+    // Final de partida: se detiene y rebobina.
+    await T(page, 'T.finishRun(false)'); await wait(200);
+    m = await T(page, 'T.music');
+    expect(m.paused).toBe(true);
+    expect(m.time).toBeLessThan(0.05);
+  });
+});
+
+test.describe('Desbloqueo del segundo mapa', () => {
+  test('se desbloquea al terminar la primera partida, aunque se pierda, y queda guardado', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/index.html?test=1');
+    await page.waitForFunction(() => !!window.__svTest);
+    await click(page, '#coverPlay');
+    await expect(page.locator('#mapOverlay')).toBeVisible();
+    const cards = page.locator('#mapCards .mrow');
+    const desierto = cards.nth(1), selva = cards.nth(2);
+    expect(await desierto.getAttribute('class'), 'antes de jugar está bloqueado').toContain('lockmap');
+    expect(await selva.getAttribute('class')).toContain('lockmap');
+    // Primera partida en el Bosque, perdiendo.
+    await cards.nth(0).click();
+    await click(page, '#diffRow [data-d="normal"]');
+    await click(page, '#mapNextBtn');
+    await expect(page.locator('#charOverlay')).toBeVisible();
+    await click(page, '#charCards .crow', 0);
+    await click(page, '#startCharBtn');
+    await page.waitForFunction(() => window.__svTest.state === 'playing');
+    await T(page, 'T.finishRun(false)');
+    await page.waitForFunction(() => window.__svTest.state === 'gameover');
+    // Recarga: el desbloqueo es permanente (guardado en localStorage).
+    await page.reload();
+    await page.waitForFunction(() => !!window.__svTest);
+    await click(page, '#coverPlay');
+    await expect(page.locator('#mapOverlay')).toBeVisible();
+    expect(await desierto.getAttribute('class'), 'tras terminar el primero queda desbloqueado').not.toContain('lockmap');
+    expect(await selva.getAttribute('class'), 'el tercero sigue bloqueado').toContain('lockmap');
+    // El segundo mapa se puede jugar en cualquiera de las tres dificultades.
+    await desierto.click();
+    expect(await page.locator('#diffRow .dbtn.lock').count()).toBe(0);
+    expect(await page.locator('#mapNextBtn').isEnabled()).toBe(true);
+    await click(page, '#mapNextBtn');
+    await expect(page.locator('#charOverlay')).toBeVisible();
+    await click(page, '#charCards .crow', 0);
+    await click(page, '#startCharBtn');
+    await page.waitForFunction(() => window.__svTest.state === 'playing');
+    expect(await T(page, 'T.map')).toBe('desierto');
     expect(errors).toEqual([]);
   });
 });

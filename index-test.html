@@ -2250,6 +2250,9 @@ const SFX=(()=>{
   for(const k of Object.keys(THEMES))if(THEMES[k].custom)THEMES[k].lead=genLead(THEMES[k]);
   // Música 1: ambiente del primer mapa (bosque) desde un MP3 externo, ruta relativa (local y GitHub Pages).
   THEMES.bosque=Object.assign({},THEMES.bosque,{file:'audio/music1.mp3',fileVol:.5}); // al 50 % del volumen de música
+  // Música 2: ambiente del segundo mapa (desierto). Se copia el tema para que los mapas de Pesadilla que
+  // usan la base musical del desierto (Ciudad Muerta, Mina) conserven su música sintetizada.
+  THEMES.desierto=Object.assign({},THEMES.desierto,{file:'audio/music2.mp3'});
   function mStepTheme(T,s,t){
     const bar=(s>>4)&7,st=s&15,L=M.lvl,root=T.roots[bar],third=T.thirds[bar],sd=stepDur(L),B=M.bus,c={st,L,root,sd,t,B};
     T.bass(c);T.perc(c);

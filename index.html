@@ -2249,6 +2249,9 @@ const SFX=(()=>{
   for(const k of Object.keys(THEMES))if(THEMES[k].custom)THEMES[k].lead=genLead(THEMES[k]);
   // Música 1: ambiente del primer mapa (bosque) desde un MP3 externo, ruta relativa (local y GitHub Pages).
   THEMES.bosque=Object.assign({},THEMES.bosque,{file:'audio/music1.mp3',fileVol:.5}); // al 50 % del volumen de música
+  // Música 2: ambiente del segundo mapa (desierto). Se copia el tema para que los mapas de Pesadilla que
+  // usan la base musical del desierto (Ciudad Muerta, Mina) conserven su música sintetizada.
+  THEMES.desierto=Object.assign({},THEMES.desierto,{file:'audio/music2.mp3'});
   function mStepTheme(T,s,t){
     const bar=(s>>4)&7,st=s&15,L=M.lvl,root=T.roots[bar],third=T.thirds[bar],sd=stepDur(L),B=M.bus,c={st,L,root,sd,t,B};
     T.bass(c);T.perc(c);
@@ -4987,7 +4990,12 @@ function renderItemsTab(){
     (un&&WDEF[selectedItem]?'<div class="d-sec"><h4>'+t('items.evolution')+'</h4><div style="font-size:13px">'+tf('items.evoWith',{weapon:WDEF[selectedItem].evo.name,passive:PDEF[WDEF[selectedItem].evo.need].name})+(isUnlocked(WDEF[selectedItem].evo.need)?'':' <i>'+t('items.lockedTag')+'</i>')+'</div></div>':'')+
     '<div class="d-sec"><h4>'+t('items.appears')+'</h4><div style="font-size:13px">'+(un?t('items.appearsYes'):t('items.appearsNo'))+'</div></div>';
 }
-const diffUnlocked=(mid,did)=>{const mm=MAPS.find(x=>x.id===mid);if(mm&&mm.group==='pesadilla')return hasWon('frondoso',did);const i=MAPS.findIndex(m=>m.id===mid);return i<=0||hasWon(MAPS[i-1].id,did)};
+const hasPlayed=mid=>meta.best[mid]!=null;
+const diffUnlocked=(mid,did)=>{const mm=MAPS.find(x=>x.id===mid);if(mm&&mm.group==='pesadilla')return hasWon('frondoso',did);const i=MAPS.findIndex(m=>m.id===mid);
+  // El segundo mapa se desbloquea con solo terminar una partida en el primero, se gane o se pierda:
+  // recordRun guarda meta.best (y lo persiste) para cualquier partida finalizada.
+  if(i===1&&hasPlayed(MAPS[0].id))return true;
+  return i<=0||hasWon(MAPS[i-1].id,did)};
 const mapUnlocked=mid=>DIFFS.some(d=>diffUnlocked(mid,d.id));
 const prevMapName=mid=>{const mm=MAPS.find(x=>x.id===mid);if(mm&&mm.group==='pesadilla')return MAPS.find(x=>x.id==='frondoso').name;const i=MAPS.findIndex(m=>m.id===mid);return i>0?MAPS[i-1].name:''};
 function fixSel(){if(!diffUnlocked(selectedMap,selectedDiff)){const d=DIFFS.find(x=>diffUnlocked(selectedMap,x.id));if(d)selectedDiff=d.id}}
