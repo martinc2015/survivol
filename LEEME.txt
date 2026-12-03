@@ -1,7 +1,16 @@
-SOMBRAS DEL BOSQUE - Version 1.1
+SOMBRAS DEL BOSQUE - Version 1.2 (build 1.370)
 
 Como jugar:
-1. Descomprime toda la carpeta (no saques index.html solo: necesita la carpeta img).
+1. Descomprime toda la carpeta (no saques index.html solo: necesita la carpeta img y las imagenes 1.png y 2.png).
 2. Abre index.html con Chrome, Edge o Firefox (doble clic).
 
-index-test.html es una version de prueba con todo desbloqueado y guardado aparte.
+index-test.html es una version de prueba con todo desbloqueado, monedas de sobra y guardado aparte
+(no toca tu progreso de index.html). Usala para probar los mapas de Pesadilla directamente.
+
+Que probar:
+- Pesadillas (6 mapas nuevos): se abren al vencer Bosque Frondoso en la misma dificultad.
+- Colisiones: casas, arboles, rocas y muros son solidos; los arbustos se atraviesan; el agua no se pisa.
+- Prision de Hierro: laberinto de celdas. Ruta del Bosque: carril de izquierda a derecha con obstaculos.
+- Ciudad Muerta: calles y cruces. Puerto del Faro: mar, barcos en el agua y naufragios en tierra.
+- Personajes especiales: se desbloquean al ganar cada Pesadilla.
+Si algo falla, anota el mapa, el personaje y el minuto.
