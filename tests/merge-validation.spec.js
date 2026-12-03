@@ -53,11 +53,12 @@ async function hold(page, key, ms) {
   await page.keyboard.down(key); await wait(ms); await page.keyboard.up(key);
 }
 
-/** Convierte coordenadas de la vista interna (con cámara subpíxel) a coordenadas de pantalla. */
+/** Convierte coordenadas del HUD (botones/joystick) a coordenadas de pantalla.
+ *  Desde la segunda etapa el HUD se dibuja en su propio lienzo, sin el desplazamiento subpíxel de la cámara. */
 async function viewToScreen(page, vx, vy) {
   return page.evaluate(([vx, vy]) => {
-    const c = document.getElementById('game'), r = c.getBoundingClientRect(), T = window.__svTest, cam = T.getCam(), PX = T.getPX();
-    return { x: r.left + (vx - cam.fx) * r.width * PX / c.width, y: r.top + (vy - cam.fy) * r.height * PX / c.height };
+    const c = document.getElementById('game'), r = c.getBoundingClientRect(), PX = window.__svTest.getPX();
+    return { x: r.left + vx * r.width * PX / c.width, y: r.top + vy * r.height * PX / c.height };
   }, [vx, vy]);
 }
 
