@@ -300,6 +300,48 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 #wxTag{position:absolute;left:14px;bottom:52px;z-index:3;pointer-events:none;display:none;padding:6px 12px 7px;font:700 12px Georgia,'Times New Roman',serif;letter-spacing:.14em;text-transform:uppercase;color:#ffd980;background:linear-gradient(#171629f0,#0c0c17f0);border:2px solid #d9a03a;box-shadow:0 0 0 2px #07040c,0 0 16px #ff9b3d33}
 #wxTag i{display:inline-block;width:8px;height:8px;margin-right:9px;background:#ffcf5a;transform:rotate(45deg);box-shadow:0 0 0 2px #07040c}
 #wxTag b{margin-left:10px;color:#fff3dc;font-weight:700}
+/* ===== RESPONSIVE MÓVIL (exclusivo <= 760px) ===== */
+@media(max-width:760px){
+  .overlay{padding:10px 8px}
+  #coverPlay{top:56%;width:min(80vw,400px)}
+  .cover-menu{top:calc((100vh - var(--ih))/2 + var(--ih)*0.86)}
+  .cbtn{width:var(--bw);--bw:min(calc(var(--iw)*.19),44vw);font-size:max(12px,calc(var(--bw)*.085))}
+  .cover-version{font:800 clamp(13px,3.2vw,16px) 'Trebuchet MS',Verdana,sans-serif;bottom:clamp(6px,2vh,14px)}
+  #bossBar{bottom:64px;width:min(400px,88vw)}
+  #bossBar .bn{font-size:12.5px;letter-spacing:.16em}
+  #wxTag{bottom:64px;left:10px}
+  #toast{top:70px}
+  .modal{padding:18px 14px 14px;width:min(430px,100%)}
+  .book{width:100%;min-height:0;padding:8px;margin-top:0}
+  .book-actions{margin:10px 0 auto!important;gap:6px}
+  .book-actions button{padding:10px 14px;min-width:104px;font-size:12px}
+  .card{grid-template-columns:40px 1fr;gap:10px;padding:8px 30px 8px 8px}
+  .card .ic{width:40px;height:40px}.card .ic img{width:34px;height:34px}
+  .crow{grid-template-columns:52px 1fr;gap:8px;padding:6px 7px}
+  .crow .cic{width:52px;height:52px}.crow .cic img{width:42px;height:42px}
+  .tile .tic{width:34px;height:34px}.tile .tic img{width:28px;height:28px}
+  .d-ic{width:56px;height:56px}.d-ic img{width:46px;height:46px}
+  .d-big{width:84px;height:84px}
+  .d-name{font-size:19px}.pg-title{font-size:18px}
+  .d-eff{grid-template-columns:1fr}
+  .end-sum{grid-template-columns:1fr}
+  .gearrow .d-ic{width:32px;height:32px}.gearrow .d-ic img{width:26px;height:26px}
+  .tabs{right:-6px;top:56px}
+  .dbtn{min-width:0}
+  .cfgrow input[type=range]{width:120px}
+  .keys{display:none}
+  .hint{font-size:11px;line-height:1.5}
+  h1{font-size:clamp(24px,7vw,34px)}
+}
+@media(max-width:480px){
+  .cover-menu .cbtn{--bw:min(48vw,160px)}
+  .crow .cnm{font-size:14px}.crow .cds{font-size:11px}.tile .tnm{font-size:10px}.dbtn{flex-basis:calc(50% - 3px)}
+}
+@media(max-width:820px){
+  #coverPlay{top:56%;width:min(76vw,420px)}
+  .cover-menu{top:calc((100vh - var(--ih))/2 + var(--ih)*0.86)}
+  .cbtn{width:var(--bw);--bw:min(calc(var(--iw)*.19),44vw);font-size:max(12px,calc(var(--bw)*.085))}
+}
 </style>
 </head>
 <body>
@@ -762,7 +804,7 @@ function mapSprite(s,fn){return{base:fn(s.base),em:s.em?fn(s.em):null,white:fn(s
 function flipSprite(s){const o=mapSprite(s,c=>{const n=mk(c.width,c.height),g=n.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return n});o.w=s.w;o.h=s.h;return o}
 function scaleSprite(s,k){const o=mapSprite(s,c=>{const n=mk(c.width*k,c.height*k),g=n.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,n.width,n.height);return n});o.w=s.w*k;o.h=s.h*k;return o}
 const sp=(rows,o,all)=>sprite(rows,o?Object.assign({},PAL,o):PAL,!!all);
-function drawSpr(s,x,y){vc.drawImage(s.base,x,y);if(s.em)vc.drawImage(s.em,x,y)}
+function drawSpr(s,x,y,v){v=v||1;if(v>1){const w=s.w*v,h=s.h*v;vc.drawImage(s.base,x-w/2,y-h/2,w,h);if(s.em)vc.drawImage(s.em,x-w/2,y-h/2,w,h)}else{vc.drawImage(s.base,x,y);if(s.em)vc.drawImage(s.em,x,y)}}
 function addOutline(c){const g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h).data;const op=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>0;g.fillStyle=PAL.K;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!op(x,y)&&(op(x-1,y)||op(x+1,y)||op(x,y-1)||op(x,y+1)))g.fillRect(x,y,1,1);return c}
 
 // La farolera: capucha, bufanda y farol en la mano.
@@ -2405,12 +2447,15 @@ function drawLights(L,dark){
   vc.imageSmoothingEnabled=true;vc.drawImage(lightC,0,0,lightC.width/s,lightC.height/s);vc.imageSmoothingEnabled=false;
 }
 function drawFog(ox,oy){for(const [k,sx,sy,al] of [[.9,7,2,.55],[1.1,-4,3,.4]]){const fx=((ox*k+clock*sx)%256+256)%256,fy=((oy*k+clock*sy)%256+256)%256;vc.globalAlpha=al;for(let y=-fy;y<H;y+=256)for(let x=-fx;x<W;x+=256)vc.drawImage(FOG,Math.round(x),Math.round(y))}vc.globalAlpha=1}
+// Escala visual exclusiva para móviles (<= 760px): factor de dibujo solo, colisiones/physics intactas.
+function mobVis(){return typeof window!=='undefined'&&window.innerWidth<=760?1.5:1}
 function drawPlayer(ox,oy){
   const spr=CHARS.find(c=>c.id===selectedChar);const arr=player.face<0?spr.spritel:spr.sprite;const f=player.moving?((player.walk*7)|0)&1:0,s=arr[f],bob=player.moving&&f?-1:0;
   const x=Math.round(player.x-ox-s.w/2),y=Math.round(player.y-oy-s.h/2+bob);
   player.spr=s;player.dx=x;player.dy=y;
   if(player.inv>0&&hurtFlash>0&&((player.inv*18)|0)&1)vc.globalAlpha=.45;
-  vc.drawImage(hurtFlash>.22?s.white:s.base,x,y);vc.globalAlpha=1;
+  const vs=mobVis(),pw=s.w*vs,ph=s.h*vs;
+  vc.drawImage(hurtFlash>.22?s.white:s.base,x+(s.w-pw)/2,y+(s.h-ph)/2,pw,ph);vc.globalAlpha=1;
 }
 function frame(x,y,w,h){vc.fillStyle='#6b5232';vc.fillRect(x-2,y-2,w+4,h+4);vc.fillStyle=PAL.K;vc.fillRect(x-1,y-1,w+2,h+2);vc.fillStyle='#ffcf5a';vc.fillRect(x-2,y-2,1,1);vc.fillRect(x+w+1,y-2,1,1);vc.fillRect(x-2,y+h+1,1,1);vc.fillRect(x+w+1,y+h+1,1,1)}
 function fillBar(x,y,w,h,f,top,mid,bot,back,seg){vc.fillStyle=back;vc.fillRect(x,y,w,h);const fw=Math.round(w*clamp(f,0,1));if(fw>0){vc.fillStyle=mid;vc.fillRect(x,y,fw,h);vc.fillStyle=top;vc.fillRect(x,y,fw,1);if(h>2){vc.fillStyle=bot;vc.fillRect(x,y+h-1,fw,1)}}if(seg){vc.fillStyle='rgba(11,12,20,.6)';for(let s=x+seg;s<x+w;s+=seg)vc.fillRect(s,y,1,h)}}
@@ -2491,7 +2536,7 @@ function render(){
     e.vis=!(x>W||y>H||x+fr.w<0||y+fr.h<0);if(!e.vis)continue;
     e.fr=fr;e.dx=x;e.dy=y;e.sy=e.y+fr.h/2;list.push(e);
     const sh=e.boss?SH.xl:e.r>=9?SH.l:SH.m,air=m==='fly'||m==='float'?3:0;
-    vc.drawImage(sh,Math.round(e.x-ox-sh.width/2),Math.round(e.y-oy+fr.h/2-sh.height+1+air));
+    const vs=mobVis(),sw=sh.width*vs,shh=sh.height*vs;vc.drawImage(sh,Math.round(e.x-ox-sw/2),Math.round(e.y-oy+fr.h/2-shh+1+air),sw,shh);
   }
   for(const p of props){p.sy=p.y;list.push(p);const sh=p.ptype==='pine'?SH.p:SH.m;vc.drawImage(sh,Math.round(p.x-ox-sh.width/2),Math.round(p.y-oy-sh.height+2))}
   const spr2=CHARS.find(c=>c.id===selectedChar);const hs=spr2.sprite[0];vc.drawImage(SH.m,Math.round(player.x-ox-SH.m.width/2),Math.round(player.y-oy+hs.h/2-SH.m.height+1));
@@ -2503,7 +2548,7 @@ function render(){
     if(o===player)drawPlayer(ox,oy);
     else if(o.ptype){const s=o.spr;o.dx=Math.round(o.x-ox-s.w/2);o.dy=Math.round(o.y-oy-s.h+1);vc.drawImage(s.base,o.dx,o.dy)}
     else if(o.brk)vc.drawImage(o.flash>0?o.spr.white:o.spr.base,o.dx+(o.flash>0?(Math.random()*3|0)-1:0),o.dy);
-    else vc.drawImage(o.flash>0?o.fr.white:o.fr.base,o.dx,o.dy);
+    else{const vs=mobVis(),fw=o.fr.w*vs,fh=o.fr.h*vs;vc.drawImage(o.flash>0?o.fr.white:o.fr.base,Math.round(o.dx+(o.fr.w-fw)/2),Math.round(o.dy+(o.fr.h-fh)/2),fw,fh)}
   }
   drawFog(ox,oy);
   {const MP=curMap();if(MP.tintA){vc.globalAlpha=MP.tintA;vc.fillStyle=MP.tint;vc.fillRect(0,0,W,H);vc.globalAlpha=1}}
@@ -2535,12 +2580,12 @@ function render(){
   for(const q of glows){const s=MINI[q.v];drawSpr(s,Math.round(q.x-ox-s.w/2),Math.round(q.y-oy-s.h+1))}
   for(const p of props)if(p.spr.em)vc.drawImage(p.spr.em,p.dx,p.dy);
   for(const o of list)if(o.K&&o.fr.em)vc.drawImage(o.fr.em,o.dx,o.dy);
-  if(player.spr.em)vc.drawImage(player.spr.em,player.dx,player.dy);
+  if(player.spr.em){const vs=mobVis(),pw2=player.spr.w*vs,ph2=player.spr.h*vs;vc.drawImage(player.spr.em,player.dx+(player.spr.w-pw2)/2,player.dy+(player.spr.h-ph2)/2,pw2,ph2);}
   // Recompensas
   for(const p of pickups){
     const x=Math.round(p.x-ox),y=Math.round(p.y-oy+Math.sin(p.t*4));if(x<-8||y<-8||x>W+8||y>H+8)continue;
     const s=p.type==='gem'?(p.v>=20?GEM.l:p.v>=5?GEM.v:GEM.s):p.type==='coin'?ICON.coin:p.type==='chest'?ICON.chest:p.type==='pouch'?ICON.pouch:ICON.berry;
-    drawSpr(s,x-(s.w>>1),y-(s.h>>1));
+    drawSpr(s,x-(s.w>>1),y-(s.h>>1),mobVis());
     if(((p.t*1.3)%2)<.1){vc.fillStyle='#ffffff';vc.fillRect(x,y-(s.h>>1)-1,1,1)}
   }
   // Chispas, pulsos y polillas
