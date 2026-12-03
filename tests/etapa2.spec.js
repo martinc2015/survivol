@@ -390,7 +390,7 @@ test.describe('Música MP3 del primer mapa', () => {
     expect(m2.time).toBeGreaterThan(m1.time);
     expect(m2.synthSteps, 'el secuenciador no toca mientras suena el MP3').toBe(m1.synthSteps);
     expect(m2.created).toBe(1);
-    expect(m2.plays).toBe(1);
+    expect(m2.plays, 'no se vuelve a llamar a play mientras suena').toBe(m1.plays);
     expect(errors).toEqual([]);
   });
 
@@ -398,12 +398,18 @@ test.describe('Música MP3 del primer mapa', () => {
     await startRun(page, { map: 'bosque' });
     await userGesture(page);
     await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 10000 });
-    expect((await T(page, 'T.music')).target).toBeCloseTo(0.75);
+    // El MP3 suena al 50 % del volumen de música (antes 0,75 con volumen 100 %; ahora 0,375).
+    let v = await T(page, 'T.music');
+    expect(v.fileVol).toBe(0.5);
+    expect(v.target).toBeCloseTo(0.375);
+    await page.waitForFunction(() => Math.abs(window.__svTest.music.gain - 0.375) < 0.01, null, { timeout: 3000 });
+    // El control de volumen de Configuración sigue mandando, siempre con el factor 0,5 (aplicado una sola vez).
     await T(page, 'T.setMusicVol(0.4)'); await wait(100);
-    expect((await T(page, 'T.music')).target).toBeCloseTo(0.3);
+    expect((await T(page, 'T.music')).target).toBeCloseTo(0.75 * 0.4 * 0.5);
     await T(page, 'T.setMusicVol(0)'); await wait(100);
     expect((await T(page, 'T.music')).target).toBe(0);
     await T(page, 'T.setMusicVol(1)'); await wait(100);
+    expect((await T(page, 'T.music')).target).toBeCloseTo(0.375);
     // Silencio general (M): pausa el MP3 sin perder la posición.
     await page.keyboard.press('m'); await wait(150);
     let m = await T(page, 'T.music');
@@ -445,6 +451,59 @@ test.describe('Música MP3 del primer mapa', () => {
     await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 5000 });
     m = await T(page, 'T.music');
     expect(m.created).toBe(1);
+  });
+
+  test('bucle real: al terminar vuelve al inicio solo, dos ciclos seguidos, sin reproductores nuevos', async ({ page }) => {
+    const errors = watchErrors(page);
+    await startRun(page, { map: 'bosque' });
+    await userGesture(page);
+    await page.waitForFunction(() => { const m = window.__svTest.music; return !m.paused && m.time > 0.3; }, null, { timeout: 10000 });
+    const base = await T(page, 'T.music');
+    expect(base.duration).toBeGreaterThan(30);
+    // La pista se reproduce entera, acelerada ×16 (91 s ≈ 6 s por vuelta), y debe volver sola al principio
+    // al menos dos veces: sin clics, sin nuevas llamadas a play, sin reproductores nuevos y sin quedar en pausa.
+    await T(page, 'T.musicRate(16)');
+    let last = (await T(page, 'T.music')).time, wraps = 0;
+    const t0 = Date.now();
+    while (wraps < 2 && Date.now() - t0 < 40000) {
+      await wait(100);
+      const m = await T(page, 'T.music');
+      expect(m.paused, 'nunca queda en pausa').toBe(false);
+      if (m.time + 5 < last) {
+        wraps++;
+        expect(m.time, `vuelta ${wraps}: arranca desde el principio`).toBeLessThan(5);
+        expect(m.created, `vuelta ${wraps}: un solo reproductor`).toBe(1);
+        expect(m.plays, `vuelta ${wraps}: no hizo falta volver a darle play`).toBe(base.plays);
+        expect(m.ended, `vuelta ${wraps}: el elemento repite solo (sin evento ended)`).toBe(0);
+      }
+      last = m.time;
+    }
+    expect(wraps, 'dos ciclos completos seguidos').toBe(2);
+    await T(page, 'T.musicRate(1)');
+    const t1 = (await T(page, 'T.music')).time; await wait(400);
+    expect((await T(page, 'T.music')).time).toBeGreaterThan(t1);
+    expect(errors).toEqual([]);
+  });
+
+  test('cada partida en el Bosque arranca la pista desde el principio', async ({ page }) => {
+    await startRun(page, { map: 'bosque' });
+    await userGesture(page);
+    await page.waitForFunction(() => window.__svTest.music.time > 1.5, null, { timeout: 10000 });
+    await T(page, "T.newRun('bosque')");
+    await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 5000 });
+    const m = await T(page, 'T.music');
+    expect(m.time).toBeLessThan(1);
+    expect(m.created).toBe(1);
+  });
+
+  test('las otras músicas y los efectos mantienen su volumen original', async ({ page }) => {
+    await startRun(page, { map: 'desierto' });
+    await userGesture(page);
+    await wait(300);
+    const m = await T(page, 'T.music');
+    expect(m.fileVol).toBe(null);
+    expect(m.busTarget, 'música sintetizada: 0,75 × volumen de música').toBeCloseTo(0.75);
+    expect(m.sfxVol, 'efectos: volumen de efectos sin cambios').toBe(1);
   });
 
   test('cambio de mapa: se detiene el MP3 y suena la música propia del otro mapa', async ({ page }) => {

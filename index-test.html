@@ -2163,11 +2163,14 @@ const SFX=(()=>{
   // Un único elemento <audio> en loop. Suena solo si: el tema activo tiene archivo, la música está encendida,
   // no hay silencio general, el navegador ya habilitó el audio (AudioContext 'running' tras un gesto),
   // la pestaña está visible y el juego no está en pausa ni en la pantalla final (hold).
-  const FM={el:null,g:null,routed:false,url:null,created:0,plays:0,pend:false,blockT:0,target:-1};
-  function fileTarget(duck){return M.on&&!muted?Math.min(1,MVOL*duck):0}
+  const FM={el:null,g:null,routed:false,url:null,created:0,plays:0,ended:0,pend:false,blockT:0,target:-1};
+  // Volumen del MP3 = volumen de música (Configuración) × atenuación de pausa/mejora × factor propio del tema (fileVol).
+  // Es el único lugar donde se calcula: la ganancia de WebAudio (o el volumen del elemento con file://) recibe este valor.
+  function fileTarget(duck){const k=M.th&&M.th.fileVol!=null?M.th.fileVol:1;return M.on&&!muted?Math.min(1,MVOL*duck*k):0}
   function fileEnsure(url){
     if(FM.el){if(FM.url!==url){FM.el.pause();FM.url=url;FM.el.src=url;FM.el.load()}return}
     const el=new Audio();el.loop=true;el.preload='auto';el.src=url;FM.el=el;FM.url=url;FM.created++;
+    el.addEventListener('ended',()=>{FM.ended++;try{el.currentTime=0}catch(err){}el.play().catch(()=>{})});
     // Por WebAudio cuando se puede (volumen suave y sin pasar por el compresor de efectos); con file:// el
     // navegador no deja leer el audio desde WebAudio, así que ahí se usa el volumen del propio elemento.
     if(ac&&location.protocol!=='file:'){try{FM.g=ac.createGain();FM.g.gain.value=0;ac.createMediaElementSource(el).connect(FM.g);FM.g.connect(ac.destination);FM.routed=true}catch(err){FM.g=null;FM.routed=false}}
@@ -2246,7 +2249,7 @@ const SFX=(()=>{
   Object.assign(THEMES,{encantado:Object.assign({},THEMES.selva,{seed:61,bpm:[92,106]}),ciudad:Object.assign({},THEMES.desierto,{seed:73,bpm:[100,116]}),carcel:Object.assign({},THEMES.frondoso,{seed:83,bpm:[90,102]}),carretera:Object.assign({},THEMES.bosque,{seed:97,bpm:[124,138]}),puerto:Object.assign({},THEMES.selva,{seed:109,bpm:[86,98]}),mina:Object.assign({},THEMES.desierto,{seed:121,bpm:[82,94]})});
   for(const k of Object.keys(THEMES))if(THEMES[k].custom)THEMES[k].lead=genLead(THEMES[k]);
   // Música 1: ambiente del primer mapa (bosque) desde un MP3 externo, ruta relativa (local y GitHub Pages).
-  THEMES.bosque=Object.assign({},THEMES.bosque,{file:'audio/music1.mp3'});
+  THEMES.bosque=Object.assign({},THEMES.bosque,{file:'audio/music1.mp3',fileVol:.5}); // al 50 % del volumen de música
   function mStepTheme(T,s,t){
     const bar=(s>>4)&7,st=s&15,L=M.lvl,root=T.roots[bar],third=T.thirds[bar],sd=stepDur(L),B=M.bus,c={st,L,root,sd,t,B};
     T.bass(c);T.perc(c);
@@ -2296,7 +2299,9 @@ const SFX=(()=>{
       info(){const e=FM.el;return{theme:M.thId,file:M.th&&M.th.file||null,playing:M.playing,on:M.on,muted,synthSteps:M.synthSteps,ac:ac?ac.state:null,
         created:FM.created,plays:FM.plays,routed:FM.routed,target:FM.target,src:e?e.getAttribute('src'):null,paused:e?e.paused:true,loop:e?e.loop:false,
         time:e?e.currentTime:0,duration:e?e.duration:0,ready:e?e.readyState:0,error:e&&e.error?e.error.code:0,elVolume:e?e.volume:0,
-        gain:FM.g?FM.g.gain.value:null,audioEls:document.querySelectorAll('audio').length}},
+        gain:FM.g?FM.g.gain.value:null,audioEls:document.querySelectorAll('audio').length,ended:FM.ended,busTarget:M.target,sfxVol:muted?0:VOL,
+        fileVol:M.th&&M.th.fileVol!=null?M.th.fileVol:null}},
+      seekFile(t){if(FM.el)FM.el.currentTime=t},rateFile(r){if(FM.el)FM.el.playbackRate=r},
       update:mUpdate,
       on:()=>M.on,
       toggle(){M.on=!M.on;try{localStorage.setItem('sombras-musica',M.on?'1':'0')}catch(err){}return M.on}
@@ -5134,7 +5139,7 @@ function renderCharCards(){
   const sb=$('startCharBtn');sb.disabled=!meta.chars[ch.id];
   const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{if(meta.bank<ch.price||meta.chars[ch.id])return;meta.bank-=ch.price;meta.chars[ch.id]=1;saveMeta();SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards()};
 }
-function startGame(){fpsVis=false;FPS_HUD.style.display='none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;bankRun();resetGame();applyMods();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
+function startGame(){fpsVis=false;FPS_HUD.style.display='none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;bankRun();resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
 function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
 function finish(won){endRecords();SFX.music.rewind();
   if(player&&!runRec){const f=won?1:Math.min(1,elapsed/curMap().bossT);coins+=Math.round(RUN_STIPEND*mapCoinMul()*f)}
@@ -5217,7 +5222,7 @@ if(new URLSearchParams(location.search).get('test')==='1'){
     hudSnap(){const d=hudC.getImageData(0,0,hudCv.width,hudCv.height).data,o=[];for(let i=3;i<d.length;i+=4)o.push(d[i]>0?1:0);return{w:hudCv.width,h:hudCv.height,a:o}},
     rollShop(){merch={x:player.x,y:player.y,t:75,st:0,dw:0};openShop();const ids=choice.opts.map(o=>o.id);closeShop();merch=null;return ids},
     newRun(map){selectedMap=map;startGame();if(player)player._testInv=true},
-    setMusicVol(v){CFG.mus=v;SFX.setVol(CFG.sfx,CFG.mus)},musicTheme(id){SFX.music.setTheme(id)}
+    setMusicVol(v){CFG.mus=v;SFX.setVol(CFG.sfx,CFG.mus)},musicTheme(id){SFX.music.setTheme(id)},musicSeek(t){SFX.music.seekFile(t)},musicRate(r){SFX.music.rateFile(r)}
   };
 }
 document.addEventListener('keydown',e=>{
