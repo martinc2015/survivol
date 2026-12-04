@@ -1,0 +1,23 @@
+const { chromium, openDeep } = require('./helpers');
+(async () => {
+  const browser = await chromium.launch();
+  const h = await openDeep(browser); const page = h.page;
+  const st = async (tag) => ({ tag, map: await page.evaluate(() => window.__svTest.map), music: await page.evaluate(() => { const m = window.__svTest.music; return { theme: m.theme, file: m.file, src: m.src, ac: m.ac, on: m.on, paused: m.paused, time: m.time, plays: m.plays, created: m.created } }), fs: await page.evaluate(() => !!document.fullscreenElement) });
+  console.log(JSON.stringify(await st('boot')));
+  await page.click('#coverPlay'); await page.waitForSelector('#mapOverlay:not(.hidden)'); await page.waitForTimeout(800);
+  console.log(JSON.stringify(await st('map')));
+  await page.click('#mapNextBtn'); await page.waitForSelector('#charOverlay:not(.hidden)');
+  await page.click('#startCharBtn'); await page.waitForTimeout(1200);
+  console.log(JSON.stringify(await st('playing')));
+  await page.keyboard.press('p'); await page.waitForTimeout(300); await page.click('#quitBtn'); await page.waitForTimeout(400);
+  console.log(JSON.stringify(await st('quit')));
+  await page.click('#coverPlay'); await page.waitForSelector('#mapOverlay:not(.hidden)'); await page.waitForTimeout(800);
+  await page.locator('#mapCards .mrow').nth(1).click(); await page.waitForTimeout(400);
+  console.log(JSON.stringify(await st('select-desierto')));
+  await page.click('#mapNextBtn'); await page.waitForSelector('#charOverlay:not(.hidden)'); await page.waitForTimeout(300);
+  console.log(JSON.stringify(await st('char')));
+  await page.click('#startCharBtn'); await page.waitForTimeout(1500);
+  console.log(JSON.stringify(await st('playing-desierto')));
+  console.log('errors', h.errors);
+  await h.ctx.close(); await browser.close();
+})();
