@@ -562,7 +562,18 @@ const TR={
  'achdesc.final':['Jefe final de {map}. Aparece a los {time}:00 y al derrotarlo termina la noche.','Final boss of {map}. Appears at {time}:00 and ends the night when defeated.'],
  // Claves de apoyo usadas por varios paneles
  'char.shopBtn':['Mejoras · {n} monedas','Upgrades · {n} coins'],'items.foundYield':['desbloqueado','unlocked'],
- 'shop.coinsWord':['monedas','coins'],'shop.levelBase':['Nivel','Level']
+ 'shop.coinsWord':['monedas','coins'],'shop.levelBase':['Nivel','Level'],
+ 'mmus.title':['Música de fondo','Background music'],'mmus.fixed':['🔒 Música fijada: {name}','🔒 Locked music: {name}'],
+ 'mmus.none':['Este mapa usa su música original.','This map uses its original music.'],
+ 'mmus.once':['Se sube al repositorio y queda fijada: después no se puede cambiar.','It is uploaded to the repository and locked: it cannot be changed later.'],
+ 'mmus.up':['Subir MP3','Upload MP3'],'mmus.busy':['Subiendo…','Uploading…'],
+ 'mmus.tokenPh':['Token de GitHub','GitHub token'],'mmus.tokenSave':['Guardar token','Save token'],'mmus.tokenForget':['Olvidar token','Forget token'],
+ 'mmus.tokenNote':['Pegá un token con permiso de escritura en el repo. Se guarda solo en este navegador.','Paste a token with write access to the repo. It is stored only in this browser.'],
+ 'mmus.bad':['El archivo tiene que ser un MP3.','The file must be an MP3.'],
+ 'mmus.exists':['Este mapa ya tiene música fijada en el repositorio.','This map already has locked music in the repository.'],
+ 'mmus.auth':['El token no es válido o no tiene permiso de escritura.','The token is invalid or lacks write access.'],
+ 'mmus.err':['No se pudo subir: {msg}','Upload failed: {msg}'],
+ 'mmus.done':['Subida. En unos minutos queda publicada para todos.','Uploaded. It will be live for everyone in a few minutes.']
 };
 // t(key) devuelve el texto en el idioma activo; tf(key, vars) reemplaza los {marcadores}.
 function t(key){const e=TR[key];return e?(LANG==='en'?e[1]:e[0]):key}
@@ -5079,6 +5090,7 @@ function renderMapCards(){
   const nm={bushF:t('map.break.bushF'),bushS:t('map.break.bushS'),oak:t('map.break.oak'),jtree:t('map.break.jtree'),palm:t('map.break.palm'),cactus:t('map.break.cactus'),rock:t('map.break.rock')};
   const brk=m.brk.length?[...new Set(m.brk.map(k=>nm[k[0]]))].join(', ')+t('map.breakSuffix'):t('map.breakNone');
   dt.innerHTML='<div class="mprev"></div><div class="pg-eyebrow">'+(m.tag||tf('map.mapOf',{n:MAPS.indexOf(m)+1,total:MAPS.length}))+'</div><h2 class="d-name">'+m.name+'</h2><p class="d-lore">'+m.desc+'</p>'+
+    (MAPS.indexOf(m)>=2&&(MMUS.fixed[m.id]||MMUS.admin)?'<div class="d-sec"><h4>'+t('mmus.title')+'</h4><div id="mapMusic"></div></div>':'')+
     '<div class="d-sec"><h4>'+t('map.breakTitle')+'</h4><div style="font-size:13.5px">'+brk+'</div></div>'+
     '<div class="d-sec"><h4>'+t('map.itemsTitle')+'</h4><div id="mapItems"></div></div>'+
     '<div class="d-sec"><h4>'+t('map.diffTitle')+' <span style="text-transform:none;letter-spacing:0;font:italic 11.5px Georgia;color:var(--mut)">'+t('map.diffStarNote')+'</span></h4><div class="dbtns" id="diffRow"></div><div class="cds" id="diffInfo" style="font:italic 13px Georgia;color:var(--mut)"></div></div>'+
@@ -5086,7 +5098,7 @@ function renderMapCards(){
   dt.querySelector('.mprev').style.backgroundImage=sceneURL(m);
   const r=$('diffRow'),showInfo=()=>{const d=curDiff();$('diffInfo').textContent=diffMsg||(diffUnlocked(selectedMap,d.id)?d.info+' · '+d.rew:tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:d.name}));for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
   for(const x of DIFFS){const b=document.createElement('button');b.type='button';const un=diffUnlocked(selectedMap,x.id);b.className='dbtn'+(un?'':' lock');b.dataset.d=x.id;b.innerHTML=(un?'':'🔒 ')+x.name+(hasWon(selectedMap,x.id)?'<span class="star" title="'+t('map.wonTitle')+'">★</span>':'');b.addEventListener('click',()=>{if(un){selectedDiff=x.id;diffMsg='';showInfo();$('mapNextBtn').disabled=false}else{diffMsg=tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:x.name});showInfo()}});r.appendChild(b)}
-  showInfo();buildModRow();
+  showInfo();buildModRow();renderMapMusic(m);
   const mi=$('mapItems');
   for(const id of ALL_ITEMS().filter(i=>itemMap(i)===m.id)){const it=itemInfo(id),un=isUnlocked(id),b=document.createElement('button');b.type='button';b.className='crow mi';
     b.innerHTML='<span class="cic">'+(un?'<img alt="" src="'+iconURL(it.icon)+'">':'<span style="font-size:18px">🔒</span>')+'</span><span><span class="cnm" style="font-size:14px">'+(un?it.name:t('items.mysteryName'))+(meta.found[id]?' <span class="star">✓</span>':'')+'</span><br><span class="cds">'+(ACHS.find(x=>x.id===ITEM_UNLOCK[id].ach).desc)+(un?' · '+t('items.foundYield'):'')+'</span></span>';
@@ -5453,11 +5465,61 @@ let rzQ=0;const rzS=()=>{if(rzQ)return;rzQ=requestAnimationFrame(()=>{rzQ=0;resi
 localizeData();buildAchs();applyStaticI18n();
 resetGame();state='cover';
 // Autoplay: se enciende la música al cargar (con el flag de autoplay del launcher se desbloquea en Chrome).
-// Música por mapa del 3.º en adelante: si el repo trae audio/<id del mapa>.mp3 (ej. audio/selva.mp3),
-// ese mapa usa siempre ese archivo; si no existe, conserva su música sintetizada. Con file:// no se puede
-// comprobar si el archivo existe, así que ahí se mantiene la sintetizada.
-if(location.protocol!=='file:')for(const m of MAPS.slice(2)){const url='audio/'+m.id+'.mp3';
-  fetch(url,{method:'HEAD',cache:'no-cache'}).then(r=>{const ct=r.headers.get('content-type')||'';if(r.ok&&!/html/i.test(ct))SFX.music.setFile(m.id,url)}).catch(()=>{})}
+/* ---------- Música por mapa (del 3.º en adelante): audio/<id del mapa>.mp3 en el repositorio ----------
+   Si el archivo existe, ese mapa usa siempre esa música. El dueño puede subirla desde el juego abriéndolo con
+   ?admin=1 y un token de GitHub (queda solo en su navegador): se sube con la API de GitHub sin 'sha', así que
+   si el archivo ya existe la API la rechaza y la música queda fijada para siempre. */
+const MMUS={repo:'martinc2015/survivol',branch:'main',fixed:{},busy:false,msg:'',tk:'sombras-gh-token',
+  admin:new URLSearchParams(location.search).get('admin')==='1'};
+const mmusToken=()=>{try{return localStorage.getItem(MMUS.tk)||''}catch(err){return ''}};
+const mmusPath=id=>'audio/'+id+'.mp3';
+function mmusRefresh(){if(!$('mapOverlay').classList.contains('hidden')&&mapTab==='maps')renderMapCards()}
+function mmusFix(id,url){MMUS.fixed[id]=true;SFX.music.setFile(id,url||mmusPath(id))}
+function mmusDetect(){
+  for(const m of MAPS.slice(2)){const url=mmusPath(m.id);
+    if(location.protocol!=='file:')fetch(url,{method:'HEAD',cache:'no-cache'}).then(r=>{const ct=r.headers.get('content-type')||'';
+      if(r.ok&&!/html/i.test(ct)){const was=MMUS.fixed[m.id];mmusFix(m.id,url);if(!was)mmusRefresh()}}).catch(()=>{});
+    // En modo dueño también se pregunta al repositorio: GitHub Pages tarda unos minutos en publicar una subida nueva.
+    const tok=mmusToken();if(MMUS.admin&&tok)fetch('https://api.github.com/repos/'+MMUS.repo+'/contents/'+url+'?ref='+MMUS.branch,
+      {headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},cache:'no-cache'}).then(r=>{if(r.ok&&!MMUS.fixed[m.id]){MMUS.fixed[m.id]=true;mmusRefresh()}}).catch(()=>{})}
+}
+function mmusUpload(m,file){
+  if(MMUS.fixed[m.id]||MMUS.busy)return;
+  if(!(/\.mp3$/i.test(file.name)||file.type==='audio/mpeg')){MMUS.msg=t('mmus.bad');renderMapMusic(m);return}
+  MMUS.busy=true;MMUS.msg=t('mmus.busy');renderMapMusic(m);
+  const rd=new FileReader();
+  rd.onerror=()=>{MMUS.busy=false;MMUS.msg=tf('mmus.err',{msg:'lectura'});renderMapMusic(m)};
+  rd.onload=()=>{const b64=String(rd.result).split(',')[1]||'';
+    fetch('https://api.github.com/repos/'+MMUS.repo+'/contents/'+mmusPath(m.id),{method:'PUT',
+      headers:{Authorization:'Bearer '+mmusToken(),Accept:'application/vnd.github+json','Content-Type':'application/json'},
+      body:JSON.stringify({message:'Música fijada para el mapa '+m.name+' ('+mmusPath(m.id)+')',content:b64,branch:MMUS.branch})})
+    .then(r=>r.json().catch(()=>({})).then(j=>{MMUS.busy=false;
+      if(r.ok){MMUS.msg=t('mmus.done');mmusFix(m.id,URL.createObjectURL(file))}
+      else if(r.status===422||r.status===409){MMUS.msg=t('mmus.exists');MMUS.fixed[m.id]=true}
+      else if(r.status===401||r.status===403||r.status===404)MMUS.msg=t('mmus.auth');
+      else MMUS.msg=tf('mmus.err',{msg:j.message||r.status});
+      renderMapCards()}))
+    .catch(e=>{MMUS.busy=false;MMUS.msg=tf('mmus.err',{msg:e.message});renderMapMusic(m)})};
+  rd.readAsDataURL(file);
+}
+function renderMapMusic(m){
+  const box=$('mapMusic');if(!box||!m)return;const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const note=s=>'<div class="cds" style="font:italic 12px Georgia;color:var(--mut);margin-top:6px">'+s+'</div>';
+  if(MMUS.fixed[m.id]){box.innerHTML='<div style="font-size:13.5px">'+tf('mmus.fixed',{name:'<b>'+mmusPath(m.id)+'</b>'})+'</div>'+(MMUS.msg&&MMUS.admin?note(E(MMUS.msg)):'');return}
+  const tok=mmusToken();
+  if(!tok){box.innerHTML='<div style="font-size:13.5px;margin-bottom:6px">'+t('mmus.none')+'</div>'+
+      '<div class="dbtns"><input type="password" id="mmusTok" autocomplete="off" placeholder="'+t('mmus.tokenPh')+'" style="flex:2;min-width:0;padding:8px;font:13px monospace;border:2px solid #b99c6a;background:#fffaf0"><button type="button" class="dbtn" id="mmusTokSave">'+t('mmus.tokenSave')+'</button></div>'+
+      note(MMUS.msg?E(MMUS.msg):t('mmus.tokenNote'));
+    $('mmusTokSave').onclick=()=>{const v=$('mmusTok').value.trim();if(!v)return;try{localStorage.setItem(MMUS.tk,v)}catch(err){}MMUS.msg='';mmusDetect();renderMapMusic(m)};return}
+  box.innerHTML='<div style="font-size:13.5px;margin-bottom:6px">'+t('mmus.none')+'</div>'+
+    '<div class="dbtns"><button type="button" class="dbtn" id="mmusUp"'+(MMUS.busy?' disabled':'')+'>'+(MMUS.busy?t('mmus.busy'):t('mmus.up'))+'</button><button type="button" class="dbtn" id="mmusTokDel">'+t('mmus.tokenForget')+'</button></div>'+
+    '<input type="file" id="mmusFile" accept=".mp3,audio/mpeg" style="display:none">'+note(MMUS.msg?E(MMUS.msg):t('mmus.once'));
+  const inp=$('mmusFile');
+  $('mmusUp').onclick=()=>{SFX.init();inp.click()};
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)mmusUpload(m,f)};
+  $('mmusTokDel').onclick=()=>{try{localStorage.removeItem(MMUS.tk)}catch(err){}MMUS.msg='';renderMapMusic(m)};
+}
+mmusDetect();
 SFX.init();try{if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true}}catch(e){}
 requestAnimationFrame(t=>{last=t;loop(t)});
 })();
