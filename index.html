@@ -3115,7 +3115,7 @@ let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patc
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
 let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0;
 let keys=Object.create(null),joy=null,joyId=null,UIS=3;
-const COARSE=matchMedia('(pointer:coarse)').matches,JR=()=>COARSE?Math.max(14,Math.min(34,Math.round(46/UIS))):18; // radio del joystick (~46 px de pantalla en táctil)
+const COARSE=matchMedia('(pointer:coarse)').matches,JR=()=>COARSE?Math.max(16,Math.min(38,Math.round(54/UIS))):18; // radio del joystick (~54 px de pantalla en táctil)
 const grid=new Map();
 let gList=[],gProps=[],gGlows=[],gLights=[],gLPool=[];
 // Luces del cuadro: gLights y sus entradas [x,y,radio,intensidad] se reutilizan (sin crear arrays por cuadro).
@@ -3750,11 +3750,11 @@ function drawHudExtras(){
   if(combo>=3){const rx=W-6,y0=W<260?44:24;text(String(combo),rx,y0,F.big,1);vc.fillStyle='#000';vc.fillRect(rx-40,y0+12,40,3);vc.fillStyle='#ff9a3a';vc.fillRect(rx-39,y0+13,Math.round(38*Math.max(0,comboT/4)),1);
     text('+'+Math.round((comboMul()-1)*100)+'%',rx,y0+17,F.hud,1)}
   if(poiAm){const k=Math.min(1,poiAm.t/22),w=64,x=((W-w)>>1),y=H-18;vc.fillStyle='#000';vc.fillRect(x-1,y-1,w+2,6);vc.fillStyle='#3a2a10';vc.fillRect(x,y,w,4);vc.fillStyle='#ffcf5a';vc.fillRect(x,y,Math.round(w*k),4);vc.fillStyle='#fff0b0';vc.fillRect(x,y,Math.round(w*k),1)}
-  if(!BTN.skill)BTN.skill={x:0,y:0,w:15,h:15,hover:false,on:true};
+  if(!BTN.skill)BTN.skill={x:0,y:0,w:COARSE?20:15,h:COARSE?20:15,hover:false,on:true};
   const b=BTN.skill,S=curSkill(),ic=ICON[S.ic];b.x=W-6-b.w;b.y=H-b.h-14;
   vc.fillStyle=skillCd>0?'#4a3a22':'#ffcf5a';vc.fillRect(b.x,b.y,b.w,b.h);vc.fillStyle='#0d0d18';vc.fillRect(b.x+1,b.y+1,b.w-2,b.h-2);
   if(ic)drawSpr(ic,b.x+((b.w-ic.w)>>1),b.y+((b.h-ic.h)>>1));
-  if(skillCd>0){vc.fillStyle='rgba(0,0,0,.65)';const hh=Math.round((b.h-2)*Math.min(1,skillCd/skillMax));vc.fillRect(b.x+1,b.y+1,b.w-2,hh);text(String(Math.ceil(skillCd)),b.x+b.w/2,b.y+5,F.hud,.5)}
+  if(skillCd>0){vc.fillStyle='rgba(0,0,0,.65)';const hh=Math.round((b.h-2)*Math.min(1,skillCd/skillMax));vc.fillRect(b.x+1,b.y+1,b.w-2,hh);text(String(Math.ceil(skillCd)),b.x+b.w/2,b.y+Math.floor(b.h/2)-2,F.hud,.5)}
   else{vc.fillStyle='#ffe2a8';vc.fillRect(b.x+3,b.y+b.h+2,b.w-6,2)}
 }
 function extraTick(dt){
@@ -4242,20 +4242,22 @@ function fillBar(x,y,w,h,f,top,mid,bot,back,seg){vc.fillStyle=back;vc.fillRect(x
 function diamond(cx,cy,r,hl){const rows=(rr,col)=>{vc.fillStyle=col;for(let i=-rr;i<=rr;i++){const w=rr-Math.abs(i);vc.fillRect(cx-w,cy+i,w*2+1,1)}};rows(r,'#6b5232');rows(r-1,PAL.K);rows(r-2,hl?'#1f5a50':'#16142a');vc.fillStyle='#ffcf5a';vc.fillRect(cx,cy-r,1,1);vc.fillRect(cx,cy+r,1,1)}
 // Botones pixel del HUD: pausa y pantalla completa.
 const BTN={pause:{x:0,y:4,w:13,h:13,hover:false,on:true},full:{x:0,y:4,w:13,h:13,hover:false,on:true},snd:{x:0,y:4,w:13,h:13,hover:false,on:true},fps:{x:0,y:4,w:19,h:13,hover:false,on:true}};
-const inBtn=(b,x,y)=>{if(!b.on)return false;const px=COARSE?1:0,pt=COARSE?4:0,pb=COARSE?Math.max(4,Math.ceil(40/UIS-b.h-4)):0;return x>=b.x-px&&x<b.x+b.w+px&&y>=b.y-pt&&y<b.y+b.h+pb};
+if(COARSE){BTN.pause.w=BTN.pause.h=BTN.full.w=BTN.full.h=BTN.snd.w=BTN.snd.h=16;BTN.fps.w=22;BTN.fps.h=16;}
+const inBtn=(b,x,y)=>{if(!b.on)return false;const px=COARSE?2:0,pt=COARSE?5:0,pb=COARSE?Math.max(6,Math.ceil(44/UIS-b.h-4)):0;return x>=b.x-px&&x<b.x+b.w+px&&y>=b.y-pt&&y<b.y+b.h+pb};
 function drawBtn(b,icon){
   const {x,y,w,h}=b;vc.fillStyle=b.hover?'#c8913f':'#6b5232';vc.fillRect(x,y,w,h);vc.fillStyle='#0d0d18';vc.fillRect(x+1,y+1,w-2,h-2);
-  vc.fillStyle=b.hover?'#ffe2a8':'#e6e2c0';const a=x+3,t=y+3,c=x+w-4,d=y+h-4;
-  if(icon==='pause'){vc.fillRect(x+4,y+3,2,7);vc.fillRect(x+7,y+3,2,7)}
+  vc.fillStyle=b.hover?'#ffe2a8':'#e6e2c0';const ox=Math.floor((w-(icon==='fps'?19:13))/2),oy=Math.floor((h-13)/2);
+  const a=x+3+ox,t=y+3+oy,c=x+w-4-ox,d=y+h-4-oy;
+  if(icon==='pause'){vc.fillRect(x+4+ox,y+3+oy,2,7);vc.fillRect(x+7+ox,y+3+oy,2,7)}
   else if(icon==='full'){vc.fillRect(a,t,3,1);vc.fillRect(a,t,1,3);vc.fillRect(c-2,t,3,1);vc.fillRect(c,t,1,3);vc.fillRect(a,d,3,1);vc.fillRect(a,d-2,1,3);vc.fillRect(c-2,d,3,1);vc.fillRect(c,d-2,1,3)}
   else if(icon==='snd'||icon==='mute'){
-    vc.fillRect(x+2,y+5,2,3);vc.fillRect(x+4,y+4,1,5);vc.fillRect(x+5,y+3,1,7);
-    if(icon==='snd'){vc.fillRect(x+7,y+5,1,3);vc.fillRect(x+9,y+4,1,1);vc.fillRect(x+10,y+5,1,3);vc.fillRect(x+9,y+8,1,1)}
-    else{vc.fillStyle=b.hover?'#ffe2a8':'#ff8a96';vc.fillRect(x+7,y+4,1,1);vc.fillRect(x+9,y+4,1,1);vc.fillRect(x+8,y+5,1,1);vc.fillRect(x+7,y+6,1,1);vc.fillRect(x+9,y+6,1,1)}
+    vc.fillRect(x+2+ox,y+5+oy,2,3);vc.fillRect(x+4+ox,y+4+oy,1,5);vc.fillRect(x+5+ox,y+3+oy,1,7);
+    if(icon==='snd'){vc.fillRect(x+7+ox,y+5+oy,1,3);vc.fillRect(x+9+ox,y+4+oy,1,1);vc.fillRect(x+10+ox,y+5+oy,1,3);vc.fillRect(x+9+ox,y+8+oy,1,1)}
+    else{vc.fillStyle=b.hover?'#ffe2a8':'#ff8a96';vc.fillRect(x+7+ox,y+4+oy,1,1);vc.fillRect(x+9+ox,y+4+oy,1,1);vc.fillRect(x+8+ox,y+5+oy,1,1);vc.fillRect(x+7+ox,y+6+oy,1,1);vc.fillRect(x+9+ox,y+6+oy,1,1)}
   }
   else if(icon==='fps'){
     const on=fpsVis;vc.fillStyle=on?(b.hover?'#ffe2a8':'#7fe29a'):(b.hover?'#ffe2a8':'#e6e2c0');
-    const gx=x+3,gy=y+4; // 3x5 glyphs: F P S
+    const gx=x+3+Math.floor((w-17)/2),gy=y+4+oy; // 3x5 glyphs: F P S (ancho total 11px)
     const G={F:[1,1,1,1,0,0,1,1,1,1,0,0,1,0,0],P:[1,1,1,1,0,1,1,1,1,1,0,0,1,0,0],S:[1,1,1,1,0,0,1,1,1,0,0,1,1,1,1]};
     let cx2=gx;for(const ch of 'FPS'){const g=G[ch];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++)if(g[r*3+c2])vc.fillRect(cx2+c2,gy+r,1,1);cx2+=4}
   }
@@ -4286,11 +4288,12 @@ function drawHUD(){
   updBossBar();
   if(finalBoss&&!finalBoss.dead){
     const sx2=finalBoss.x-Math.round(player.x-W/2),sy2=finalBoss.y-Math.round(player.y-H/2);if(sx2<4||sx2>W-4||sy2<4||sy2>H-4){const ang=Math.atan2(sy2-H/2,sx2-W/2),ax=Math.round(W/2+Math.cos(ang)*(Math.min(W,H)/2-14)),ay=Math.round(H/2+Math.sin(ang)*(Math.min(W,H)/2-14));diamond(ax,ay,4,true)}}
-  BTN.full.on=!!FS.req;BTN.full.x=W-6-BTN.full.w;BTN.pause.x=BTN.full.on?BTN.full.x-BTN.pause.w-3:W-6-BTN.pause.w;
+  const bgap=COARSE?4:3;
+  BTN.full.on=!!FS.req;BTN.full.x=W-6-BTN.full.w;BTN.pause.x=BTN.full.on?BTN.full.x-BTN.pause.w-bgap:W-6-BTN.pause.w;
   drawBtn(BTN.pause,'pause');if(BTN.full.on)drawBtn(BTN.full,isFull()?'shrink':'full');
-  BTN.snd.x=BTN.pause.x-BTN.snd.w-3;drawBtn(BTN.snd,SFX.muted()?'mute':'snd');
+  BTN.snd.x=BTN.pause.x-BTN.snd.w-bgap;drawBtn(BTN.snd,SFX.muted()?'mute':'snd');
   // Botón FPS (diagnóstico): oculto en pantallas muy angostas (NAR) para no pisar la barra de vida.
-  BTN.fps.on=!NAR;if(BTN.fps.on){BTN.fps.x=BTN.snd.x-BTN.fps.w-3;drawBtn(BTN.fps,'fps')}
+  BTN.fps.on=!NAR;if(BTN.fps.on){BTN.fps.x=BTN.snd.x-BTN.fps.w-bgap;drawBtn(BTN.fps,'fps')}
   // En pantallas angostas (celular vertical) los contadores bajan debajo de los botones para no pisar el reloj.
   const NARROW=W<260,rx=NARROW?W-6:(BTN.fps.on?BTN.fps.x:BTN.snd.x)-6,ky=NARROW?22:6,cy2=NARROW?32:16;
   const ks=String(kills);text(ks,rx,ky,F.hud,1);drawSpr(ICON.skull,rx-textW(ks,F.hud)-10,ky-1);
