@@ -739,7 +739,7 @@ function localizeData(){
 function applyStaticI18n(){
  const g=id=>$(id);
  if(g('game'))g('game').setAttribute('aria-label',t('canvas.aria'));
- if(g('coverPlay'))g('coverPlay').setAttribute('aria-label',t('cover.playAria'));
+ if(g('coverPlay')){const b=g('coverPlay');b.setAttribute('aria-label',t('cover.playAria'));b.style.backgroundImage=(LANG==='en')?"url('2-en.png')":"url('2.png')";}
  if(g('coverShopBtn'))g('coverShopBtn').textContent=t('cover.shop');
  if(g('coverCharBtn'))g('coverCharBtn').textContent=t('cover.chars');
  if(g('coverCfgBtn'))g('coverCfgBtn').textContent=t('cover.cfg');
