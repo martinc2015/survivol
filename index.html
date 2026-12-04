@@ -3170,7 +3170,8 @@ function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-
 let lastChar='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0;
 function grantAch(a){meta.ach[a.id]=1;if(a.coins)meta.bank+=a.coins}
 function recordRun(won){
-  if(runRec||!player)return;runRec=true;const prev=unlockedIds();
+  if(runRec||!player)return;
+  runRec=true;const prev=unlockedIds();
   meta.best[selectedMap]=Math.max(meta.best[selectedMap]|0,Math.floor(elapsed));
   if(won){meta.wins[wonKey(selectedMap,selectedDiff)]=1;const mp=MAPS.find(x=>x.id===selectedMap);if(mp&&mp.unlock&&mp.unlock.char&&!meta.chars[mp.unlock.char]){meta.chars[mp.unlock.char]=1;lastChar=mp.unlock.char}}
   meta.bd[wonKey(selectedMap,selectedDiff)]=Math.max(meta.bd[wonKey(selectedMap,selectedDiff)]|0,Math.floor(elapsed));
@@ -3179,7 +3180,12 @@ function recordRun(won){
   lastAch=[];for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id)}
   lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);saveMeta();
 }
-function bankRun(){recordRun(false);if(runBanked||!player)return 0;runBanked=true;const g=coins-bankedPart;meta.bank+=g;bankedPart=coins;saveMeta();return g}
+function bankRun(){if(runBanked||!player)return 0;runBanked=true;const g=coins-bankedPart;meta.bank+=g;bankedPart=coins;saveMeta();return g}
+function settleRun(won){
+  // Registra la partida (si hubo gameplay real) y luego deposita las monedas. Una sola vez por partida.
+  if(!runRec&&player&&((state==='playing'||state==='paused'||state==='levelup'||state==='won'||state==='gameover')&&elapsed>=1||won))recordRun(!!won);
+  return bankRun();
+}
 function savePartial(){if(!player||runBanked||(state!=='playing'&&state!=='paused'&&state!=='levelup'))return;const d=coins-bankedPart;if(d>0){meta.bank+=d;bankedPart=coins}evalAch();saveMeta()}
 addEventListener('pagehide',savePartial);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePartial()});
 const xpFor=l=>Math.floor((5+l*3.2+l*l*.28)*1.4);
@@ -3231,11 +3237,11 @@ function pickRoster(){
 }
 // Hordas que cierran el círculo: la clase de enemigo cambia en cada partida.
 function hordeKind(avoid){const MP=curMap(),c=[...MP.rings];for(const id of ROSTER){const x=EXBY[MP.id].find(q=>q[0]===id),K=KIND[id];if(x&&x[2]<=170&&K.grp&&K.grp[1]>=3)c.push(id,id)}const f=c.filter(id=>id!==avoid);return f[(Math.random()*f.length)|0]}
-function quietRing(kind,n){if(!KIND[kind])return;n=Math.min(n,Math.max(0,MAX_EN+20-enemies.length));const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU+rand(-.05,.05);enemies.push(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}}
+function quietRing(kind,n){if(!KIND[kind])return;n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU+rand(-.05,.05);pushEnemy(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}}
 // Rasgos al morir
 function deathTrait(e){const tr=e.tr;if(!tr)return;
-  if(tr==='split'&&!e.kid){for(let i=0;i<2;i++){const c=makeEnemy(e.kind,e.x+rand(-5,5),e.y+rand(-5,5));c.kid=true;c.hp=c.maxHp=e.maxHp*.35;c.r=Math.max(3,e.r-1);c.dmg=e.dmg*.7;enemies.push(c)}}
-  else if(tr==='brood'&&e.K.brood){const k=e.K.brood[0],n=e.K.brood[1];if(KIND[k])for(let i=0;i<n;i++)enemies.push(makeEnemy(k,e.x+rand(-7,7),e.y+rand(-7,7)))}
+  if(tr==='split'&&!e.kid){for(let i=0;i<2;i++){if(enemies.length>=MAX_EN)break;const c=makeEnemy(e.kind,e.x+rand(-5,5),e.y+rand(-5,5));c.kid=true;c.hp=c.maxHp=e.maxHp*.35;c.r=Math.max(3,e.r-1);c.dmg=e.dmg*.7;pushEnemy(c)}}
+  else if(tr==='brood'&&e.K.brood){const k=e.K.brood[0],n=e.K.brood[1];if(KIND[k])for(let i=0;i<n&&enemies.length<MAX_EN;i++)pushEnemy(makeEnemy(k,e.x+rand(-7,7),e.y+rand(-7,7)))}
   else if(tr==='volatile'){for(let i=0;i<14;i++){const a=rand(0,TAU),sp=rand(25,70);addP(e.x,e.y,Math.cos(a)*sp,Math.sin(a)*sp,rand(.25,.5),i%2?'#ffd060':e.K.col[0],0,1)}if(Math.hypot(player.x-e.x,player.y-e.y)<26&&player.inv<=0)hurtPlayer(e.dmg*.8)}}
 // Disparos enemigos
 function updateEShots(dt){
@@ -3245,8 +3251,24 @@ function tierIdx(){const m=MAPS.find(x=>x.id===selectedMap);return m&&m.tierIdx!
 function mapTier(){return Math.pow(MAP_STEP,tierIdx())}
 function makeEnemy(kind,x,y){const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp),vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg*ENEMY_DAMAGE_MULTIPLIER*tier,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}}
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
-function spawnCluster(){if(enemies.length>=MAX_EN)return;const kind=pickKind(),[cx,cy]=ringPos(rand(12,36)),n=kind==='stump'?1+(Math.random()*2|0):KIND[kind].grp?KIND[kind].grp[0]+(Math.random()*(KIND[kind].grp[1]-KIND[kind].grp[0]+1)|0):3+(Math.random()*6|0);for(let i=0;i<n&&enemies.length<MAX_EN;i++)enemies.push(makeEnemy(kind,cx+rand(-14,14),cy+rand(-14,14)))}
-function ringEvent(kind,n){n=Math.min(n,Math.max(0,MAX_EN+20-enemies.length));const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU;enemies.push(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}toast(t('toast.surrounded'),tf('toast.horde',{name:KIND[kind].name}));SFX.play('alarm')}
+function enemyRoom(){return Math.max(0,MAX_EN-enemies.length)}
+function pushEnemy(e){
+  if(!e)return null;
+  if(enemies.length>=MAX_EN)return null;
+  enemies.push(e);return e;
+}
+function pushEnemyCritical(e){
+  // Jefes/guardianes/minijefes son necesarios para la progresión. Si no hay hueco, libera 1 enemigo normal lejano.
+  if(!e)return null;
+  if(enemies.length>=MAX_EN){
+    let idx=-1,best=-1;
+    for(let i=0;i<enemies.length;i++){const en=enemies[i];if(en.dead||en.boss||en.K.final)continue;const d=(en.x-player.x)**2+(en.y-player.y)**2;if(d>best){best=d;idx=i}}
+    if(idx>=0)enemies.splice(idx,1); else return null;
+  }
+  enemies.push(e);return e;
+}
+function spawnCluster(){if(enemies.length>=MAX_EN)return;const kind=pickKind(),[cx,cy]=ringPos(rand(12,36)),n=kind==='stump'?1+(Math.random()*2|0):KIND[kind].grp?KIND[kind].grp[0]+(Math.random()*(KIND[kind].grp[1]-KIND[kind].grp[0]+1)|0):3+(Math.random()*6|0);for(let i=0;i<n&&enemies.length<MAX_EN;i++)pushEnemy(makeEnemy(kind,cx+rand(-14,14),cy+rand(-14,14)))}
+function ringEvent(kind,n){n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU;pushEnemy(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}toast(t('toast.surrounded'),tf('toast.horde',{name:KIND[kind].name}));SFX.play('alarm')}
 const BBAR=$('bossBar'),BBN=$('bossName'),BBF=$('bossFill'),BBP=$('bossPct');let bbS='';
 function updBossBar(){const on=finalBoss&&!finalBoss.dead&&(state==='playing'||state==='paused'||state==='levelup');
   if(!on){if(bbS!==''){bbS='';BBAR.style.display='none'}return}
@@ -3434,7 +3456,7 @@ function guardianAI(e,dt,d,dx,dy){
     const T=(e.pts[P]===undefined?rand(1,2.5):e.pts[P])-dt;e.pts[P]=T;
     if(P==='nova'){if(T<=0&&d<260){e.pts[P]=3.2;e.flash=.12;SFX.play('boom');for(let i=0;i<14;i++)sh(i/14*TAU+e.t,62)}}
     else if(P==='fan'){if(T<=0&&d<260){e.pts[P]=2.3;e.flash=.1;const a0=Math.atan2(dy,dx);for(let i=-2;i<=2;i++)sh(a0+i*.3,88)}}
-    else if(P==='summon'){if(T<=0&&d<300&&enemies.length<MAX_EN){e.pts[P]=6;e.flash=.15;const k=hordeKind();for(let i=0;i<4;i++)enemies.push(makeEnemy(k,e.x+rand(-14,14),e.y+rand(-14,14)))}}
+    else if(P==='summon'){if(T<=0&&d<300&&enemies.length<MAX_EN){e.pts[P]=6;e.flash=.15;const k=hordeKind();for(let i=0;i<4&&enemies.length<MAX_EN;i++)pushEnemy(makeEnemy(k,e.x+rand(-14,14),e.y+rand(-14,14)))}}
     else if(P==='charge'){
       if(e.cs>0){e.cs-=dt;e.flash=.05;if(e.cs<=0){const a=Math.atan2(dy,dx);e.cx=Math.cos(a);e.cy=Math.sin(a);e.dd=.55}}
       else if(e.dd>0){e.dd-=dt;e.x+=e.cx*230*dt;e.y+=e.cy*230*dt;if(e.dd<=0)e.pts[P]=4}
@@ -3538,7 +3560,7 @@ for(const [id,map,arch,nm,pal,hp,sp,dmg,pats] of MINIS){
   (MINI_BY[map]=MINI_BY[map]||[]).push({id,pats});
 }
 function spawnMini(){
-  const L=MINI_BY[curMap().id];if(!L)return;const q=L[(Math.random()*L.length)|0],[x,y]=ringPos(30),e=makeEnemy(q.id,x,y);e.pats=q.pats;enemies.push(e);
+  const L=MINI_BY[curMap().id];if(!L)return;const q=L[(Math.random()*L.length)|0],[x,y]=ringPos(30),e=makeEnemy(q.id,x,y);e.pats=q.pats;if(!pushEnemyCritical(e))return;
   toast(tf('mini.toast',{name:e.K.name}),q.pats.map(p=>t('gp.'+p)).join(' · '));shake=Math.max(shake,3);SFX.play('boss');
 }
 function addMinis(ev,bt){
@@ -3754,8 +3776,8 @@ Object.assign(TR,{
  'mod.endlessT':['Sin fin','Endless'],'mod.endlessD':['No hay jefe final: aguantá todo lo que puedas','There is no final boss: survive as long as you can'],
  'mod.dailyT':['Desafío del día','Daily challenge'],'mod.dailyDone':['+15 monedas por completarlo','+15 coins for completing it'],
  'mod.record':['Récord','Best'],'mod.dailyInfo':['Hoy: {a} + {b}','Today: {a} + {b}']});
-function spawnFinal(){const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);enemies.push(e);finalBoss=e;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
-function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];enemies.push(e);toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
+function spawnFinal(){const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!pushEnemyCritical(e))return;finalBoss=e;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
+function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];if(!pushEnemyCritical(e))return;toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
   const far=Math.hypot(W,H)*.85;
   for(const e of enemies){
@@ -3775,7 +3797,7 @@ function updateEnemies(dt){
       else if(tr==='shoot'){e.trT-=dt;if(e.trT<=0&&d<150&&d>24){e.trT=rand(2.4,3.6);e.flash=.08;eshots.push({x:e.x,y:e.y-2,vx:dx/d*70,vy:dy/d*70,life:3.2,dmg:e.dmg*.55,col:e.K.shot||'#ffd060'})}}
     }
     if(e.pat||e.pats)guardianAI(e,dt,d,dx,dy);
-    if(e.K.final){e.sumT=(e.sumT===undefined?5:e.sumT)-dt;if(e.sumT<=0){const rage=e.hp<e.maxHp*.5;e.sumT=rage?7:11;for(let i=0;i<(rage?7:5);i++){const a=rand(0,TAU);if(enemies.length<MAX_EN+60)enemies.push(makeEnemy(e.K.minion,e.x+Math.cos(a)*26,e.y+Math.sin(a)*26))}SFX.play('alarm')}}
+    if(e.K.final){e.sumT=(e.sumT===undefined?5:e.sumT)-dt;if(e.sumT<=0){const rage=e.hp<e.maxHp*.5;e.sumT=rage?7:11;for(let i=0;i<(rage?7:5)&&enemies.length<MAX_EN;i++){const a=rand(0,TAU);pushEnemy(makeEnemy(e.K.minion,e.x+Math.cos(a)*26,e.y+Math.sin(a)*26))}SFX.play('alarm')}}
     const damp=Math.pow(.004,dt);e.kx*=damp;e.ky*=damp;
   }
 }
@@ -4064,7 +4086,13 @@ function weapons(dt){
 
 /* ---------- Recompensas y niveles ---------- */
 function dropGem(x,y,v){
-  if(pickups.length>320){let best=null,bd=28*28;for(const p of pickups){if(p.type!=='gem'||p.pull)continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p}}if(best){best.v+=v;return}}
+  if(pickups.length>=320){
+    let best=null,bd=28*28;
+    for(const p of pickups){if(p.type!=='gem'||p.pull)continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p}}
+    if(!best){let bd2=Infinity;for(const p of pickups){if(p.type!=='gem')continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<bd2){bd2=d;best=p}}}
+    if(!best){for(const p of pickups){if(p.type==='gem'){best=p;break}}}
+    if(best){best.v+=v;return}
+  }
   pickups.push({type:'gem',x,y,v,t:rand(0,9),pull:false,sp:0});
 }
 function heal(n){n=Math.round(n*MM.healAmt*MOD.heal);const before=player.hp;player.hp=Math.min(player.maxHp,player.hp+n);const got=Math.round(player.hp-before);if(got>0)addNum(player.x,player.y-14,'+'+got,'heal')}
@@ -5144,7 +5172,7 @@ function renderCharCards(){
   const sb=$('startCharBtn');sb.disabled=!meta.chars[ch.id];
   const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{if(meta.bank<ch.price||meta.chars[ch.id])return;meta.bank-=ch.price;meta.chars[ch.id]=1;saveMeta();SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards()};
 }
-function startGame(){fpsVis=false;FPS_HUD.style.display='none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;bankRun();resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
+function startGame(){fpsVis=false;FPS_HUD.style.display='none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
 function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
 function finish(won){endRecords();SFX.music.rewind();
   if(player&&!runRec){const f=won?1:Math.min(1,elapsed/curMap().bossT);coins+=Math.round(RUN_STIPEND*mapCoinMul()*f)}
@@ -5372,7 +5400,7 @@ $('mapBackBtn').addEventListener('click',()=>{hideOverlays();showCover()});
 $('startCharBtn').addEventListener('click',()=>{if(!meta.chars[selectedChar])return;SFX.init();goFull();startGame();SFX.play('start')});
 $('againBtn').addEventListener('click',startGame);$('endMenuBtn').addEventListener('click',()=>{resetGame();hideOverlays();showCover();state='cover'});$('restartBtn').addEventListener('click',startGame);
 $('resumeBtn').addEventListener('click',pauseGame);$('fsBtn').addEventListener('click',toggleFull);
-$('quitBtn').addEventListener('click',()=>{ bankRun();resetGame(); hideOverlays(); showCover(); state='cover'; });
+$('quitBtn').addEventListener('click',()=>{ settleRun(false); resetGame(); hideOverlays(); showCover(); state='cover'; });
 function toggleSound(){const m=SFX.toggle();syncUI();if(!m)SFX.play('pick')}
 $('sndBtn').addEventListener('click',toggleSound);$('sndBtn').textContent=SFX.muted()?t('sound.off'):t('sound.on');
 function toggleMusic(){const on=SFX.music.toggle();syncUI();if(!on){SFX.music.stop();musicPlaying=false;}else{SFX.init();SFX.music.start();musicPlaying=true;}}
