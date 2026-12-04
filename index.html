@@ -529,6 +529,7 @@ const TR={
  'toast.pouchSpd':['+8% de velocidad durante 40 s','+8% speed for 40 s'],
  'toast.shield':['Escudo de luz','Light shield'],'toast.shieldAbsorb':['Absorbió el golpe','Absorbed the hit'],'toast.shieldLeft':[' · te quedan {n}',' · {n} left'],
  'toast.revive':['¡Chispa de vida!','Spark of life!'],'toast.reviveDesc':['Volvés a la lucha con la mitad de tu vida','You return to the fight with half your health'],
+ 'toast.saveErr':['No se pudo guardar','Could not save'],'toast.saveErrDesc':['El progreso no se guardó en este dispositivo. Revisá el almacenamiento del navegador (modo privado o sin espacio) e intentá de nuevo.','Progress was not saved on this device. Check browser storage (private mode or low space) and try again.'],
  // Efectos de las mejoras permanentes (tienda)
  'meff.vida':['+{n} de vida máxima','+{n} max health'],'meff.savia':['+{n} de regeneración','+{n} regeneration'],
  'meff.armadura':['-{n}% de daño recibido','-{n}% damage taken'],'meff.resist':['+{n} s de invulnerabilidad','+{n} s invulnerability'],
@@ -3155,7 +3156,7 @@ const MDEF={
 const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
 try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
-const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(err){}};
+const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
 const mlv=id=>Math.min(MDEF[id].max,meta.ups[id]|0);
 const mcost=(id,lv)=>Math.round(MDEF[id].base*(1+lv*.9));
 function metaMods(){return{hp:8*mlv('vida'),spd:1+.03*mlv('paso'),dmg:1+.04*mlv('poder'),rate:1+.03*mlv('ritmo'),mag:1+.12*mlv('iman'),xp:1+.06*mlv('sabio'),coin:1+.08*mlv('avaricia'),regen:.1*mlv('savia'),revive:mlv('revive')>0,
@@ -5173,7 +5174,18 @@ function renderCharCards(){
     (ch.unlockMap&&!meta.chars[ch.id]?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+tf('char.unlockMapLong',{map:mapName(ch.unlockMap)})+'</div></div>':'')+(ch.price&&!meta.chars[ch.id]?'<div class="d-sec"><button type="button" class="primary" id="buyCharBtn" style="width:100%"'+(meta.bank<ch.price?' disabled':'')+'>'+tf('char.buy',{n:ch.price})+'</button><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+tf('char.have',{n:meta.bank})+(meta.bank<ch.price?tf('char.missing',{n:ch.price-meta.bank}):'')+'</div></div>':'');
   dt.querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
   const sb=$('startCharBtn');sb.disabled=!meta.chars[ch.id];
-  const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{if(meta.bank<ch.price||meta.chars[ch.id])return;meta.bank-=ch.price;meta.chars[ch.id]=1;saveMeta();SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards()};
+  const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{
+    if(meta.bank<ch.price||meta.chars[ch.id])return;
+    const prevBank=meta.bank;
+    meta.bank-=ch.price;meta.chars[ch.id]=1;
+    if(!saveMeta()){
+      meta.bank=prevBank;delete meta.chars[ch.id];
+      renderCharCards();SFX.init();SFX.play('error');
+      toast(t('toast.saveErr'),t('toast.saveErrDesc'));
+      return;
+    }
+    SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards();
+  };
 }
 function startGame(){fpsVis=false;FPS_HUD.style.display='none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
 function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
@@ -5226,13 +5238,15 @@ if(new URLSearchParams(location.search).get('test')==='1'){
     get map(){return selectedMap},get diff(){return selectedDiff},get char(){return selectedChar},
     get mapIds(){return MAPS.map(m=>m.id)},get diffIds(){return DIFFS.map(d=>d.id)},get charIds(){return CHARS.map(c=>c.id)},
     get skillCd(){return skillCd},get combo(){return combo},get coarse(){return COARSE},get mapTier(){return mapTier()},
+    get inv(){return player?player.inv:0},get mmInv(){return MM.inv},get resistLv(){return mlv('resist')},
+    hurt(n){if(player)hurtPlayer(n);return this.player},
     get balance(){return {COIN_RATE,XP_RATE,MAP_STEP,FINAL_HP_MUL,ENEMY_DAMAGE_MULTIPLIER,RUN_STIPEND,MAP_COIN_STEP}},
     playerInSolid(){return !!player&&solidAt(player.x,player.y,-1)},
     // Segunda etapa: mercader, habilidades, zonas, veneno, elixir, PWM y música (solo para las pruebas).
     get skillId(){const S=curSkill();return Object.keys(SKILLS).find(k=>SKILLS[k]===S)},get skillIds(){return Object.keys(SKILLS)},
     get skillMax(){return skillMax},get coins(){return coins},setCoins(n){coins=n},get pwmSize(){return PWM.size},
     get protections(){return player?{hp:player.hp,maxHp:player.maxHp,inv:player.inv,shield:shieldLeft,revive:reviveLeft}:null},
-    setProtections(o){if(!player)return;if(o.hp!=null)player.hp=o.hp;if(o.inv!=null)player.inv=o.inv;if(o.shield!=null)shieldLeft=o.shield;if(o.revive!=null)reviveLeft=o.revive},
+    setProtections(o){if(!player)return;if(o.hp!=null)player.hp=o.hp;if(o.inv!=null)player.inv=o.inv;if(o.shield!=null)shieldLeft=o.shield;if(o.revive!=null)reviveLeft=o.revive;if(o.testInv!=null)player._testInv=!!o.testInv},
     poison(d){poisonHurt(d)},
     get zoneInfo(){return{n:zones.length,in:znIn,speed:ZN.speed,cd:ZN.cd,kinds:[...new Set(zones.map(z=>z.k))],list:zones.map(z=>({x:z.x,y:z.y,r:z.r,k:z.k}))}},
     teleport(x,y){if(player){player.x=x;player.y=y}},
@@ -5336,7 +5350,19 @@ function renderShop(){
     '<div class="d-eff"><div>'+t('shop.now')+'<b>'+(lv?E(lv):t('shop.notBought'))+'</b></div><div>'+t('shop.next')+'<b>'+(maxed?t('shop.max'):E(lv+1))+'</b></div></div>'+
     '<table class="d-tab">'+rows+'</table>'+
     '<button class="buy" id="buyBtn" '+(can?'':'disabled')+'>'+(maxed?t('shop.maxStar'):can?tf('shop.buy',{n:cost}):tf('shop.missing',{n:cost-meta.bank}))+'</button>';
-  $('buyBtn').addEventListener('click',()=>{if(!can)return;meta.bank-=cost;meta.ups[selectedUp]=lv+1;saveMeta();SFX.init();SFX.play('pick');renderShop()});
+  $('buyBtn').addEventListener('click',()=>{
+    if(!can)return;
+    const prevBank=meta.bank,prevLv=meta.ups[selectedUp]||0;
+    meta.bank-=cost;meta.ups[selectedUp]=prevLv+1;
+    if(!saveMeta()){
+      meta.bank=prevBank;
+      if(prevLv)meta.ups[selectedUp]=prevLv; else delete meta.ups[selectedUp];
+      renderShop();SFX.init();SFX.play('error');
+      toast(t('toast.saveErr'),t('toast.saveErrDesc'));
+      return;
+    }
+    SFX.init();SFX.play('pick');renderShop();
+  });
 }
 function showShop(from){shopFrom=from;hideOverlays();renderShop();$('shopOverlay').classList.remove('hidden');$('shopOverlay').scrollTop=0}
 
