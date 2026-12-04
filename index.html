@@ -2299,6 +2299,13 @@ const SFX=(()=>{
       stop(){M.playing=false;filePause(false)},
       setTheme(id){const T=THEMES[id]||THEMES.menu;if(M.th===T)return;if(M.th&&M.th.file&&M.th.file!==T.file)filePause(true);M.th=T;M.thId=THEMES[id]?id:'menu';M.step=0;if(M.playing)M.next=0},
       rewind(){filePause(true)},
+      // Música propia de un mapa desde un MP3 del repo (audio/<id>.mp3) o null para volver a la sintetizada.
+      setFile(id,url){
+        if(!THEMES[id])return;const base=THEMES[id]._orig||THEMES[id];
+        const T=url?Object.assign({},base,{file:url,fileVol:null,_orig:base}):base;
+        const cur=M.th===THEMES[id];THEMES[id]=T;
+        if(cur){if(M.th.file&&M.th.file!==T.file)filePause(true);M.th=T;M.step=0;if(M.playing)M.next=0}
+      },
       info(){const e=FM.el;return{theme:M.thId,file:M.th&&M.th.file||null,playing:M.playing,on:M.on,muted,synthSteps:M.synthSteps,ac:ac?ac.state:null,
         created:FM.created,plays:FM.plays,routed:FM.routed,target:FM.target,src:e?e.getAttribute('src'):null,paused:e?e.paused:true,loop:e?e.loop:false,
         time:e?e.currentTime:0,duration:e?e.duration:0,ready:e?e.readyState:0,error:e&&e.error?e.error.code:0,elVolume:e?e.volume:0,
@@ -5446,6 +5453,11 @@ let rzQ=0;const rzS=()=>{if(rzQ)return;rzQ=requestAnimationFrame(()=>{rzQ=0;resi
 localizeData();buildAchs();applyStaticI18n();
 resetGame();state='cover';
 // Autoplay: se enciende la música al cargar (con el flag de autoplay del launcher se desbloquea en Chrome).
+// Música por mapa del 3.º en adelante: si el repo trae audio/<id del mapa>.mp3 (ej. audio/selva.mp3),
+// ese mapa usa siempre ese archivo; si no existe, conserva su música sintetizada. Con file:// no se puede
+// comprobar si el archivo existe, así que ahí se mantiene la sintetizada.
+if(location.protocol!=='file:')for(const m of MAPS.slice(2)){const url='audio/'+m.id+'.mp3';
+  fetch(url,{method:'HEAD',cache:'no-cache'}).then(r=>{const ct=r.headers.get('content-type')||'';if(r.ok&&!/html/i.test(ct))SFX.music.setFile(m.id,url)}).catch(()=>{})}
 SFX.init();try{if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true}}catch(e){}
 requestAnimationFrame(t=>{last=t;loop(t)});
 })();
