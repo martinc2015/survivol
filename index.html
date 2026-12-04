@@ -4293,7 +4293,7 @@ function drawHUD(){
   drawBtn(BTN.pause,'pause');if(BTN.full.on)drawBtn(BTN.full,isFull()?'shrink':'full');
   BTN.snd.x=BTN.pause.x-BTN.snd.w-bgap;drawBtn(BTN.snd,SFX.muted()?'mute':'snd');
   // Botón FPS (diagnóstico): oculto en pantallas muy angostas (NAR) para no pisar la barra de vida.
-  BTN.fps.on=!NAR;if(BTN.fps.on){BTN.fps.x=BTN.snd.x-BTN.fps.w-bgap;drawBtn(BTN.fps,'fps')}
+  BTN.fps.on=!NAR&&!COARSE;if(BTN.fps.on){BTN.fps.x=BTN.snd.x-BTN.fps.w-bgap;drawBtn(BTN.fps,'fps')}
   // En pantallas angostas (celular vertical) los contadores bajan debajo de los botones para no pisar el reloj.
   const NARROW=W<260,rx=NARROW?W-6:(BTN.fps.on?BTN.fps.x:BTN.snd.x)-6,ky=NARROW?22:6,cy2=NARROW?32:16;
   const ks=String(kills);text(ks,rx,ky,F.hud,1);drawSpr(ICON.skull,rx-textW(ks,F.hud)-10,ky-1);
