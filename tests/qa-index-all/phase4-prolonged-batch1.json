@@ -1,0 +1,753 @@
+{
+  "finishedAt": "2026-12-05T16:04:13.473Z",
+  "results": [
+    {
+      "id": "p4-10m-bosque-farolera",
+      "map": "bosque",
+      "char": "farolera",
+      "diff": "normal",
+      "mods": [],
+      "strategy": "adaptativa",
+      "buyShopUpgrades": true,
+      "targetRealSec": 605,
+      "startedAt": "2026-12-05T15:52:36.324Z",
+      "endedAt": "2026-12-05T16:03:14.448Z",
+      "realDurationSec": 605.21,
+      "gameElapsedSec": 587.8677000003051,
+      "outcome": "survived-target",
+      "deathCause": null,
+      "level": 26,
+      "kills": 4320,
+      "coins": 213,
+      "initialHp": 57,
+      "finalHp": 72,
+      "maxHp": 72,
+      "damageTakenEst": 15.849999999999994,
+      "maxEnemies": 127,
+      "maxBullets": 32,
+      "maxParticles": 228,
+      "weapons": [
+        {
+          "id": "spark",
+          "lv": 3,
+          "evo": false,
+          "need": "mecha"
+        },
+        {
+          "id": "craneo",
+          "lv": 8,
+          "evo": true,
+          "need": "botas"
+        },
+        {
+          "id": "luz",
+          "lv": 4,
+          "evo": false,
+          "need": "mecha"
+        },
+        {
+          "id": "fuego",
+          "lv": 3,
+          "evo": false,
+          "need": "aceite"
+        },
+        {
+          "id": "hoz",
+          "lv": 1,
+          "evo": false,
+          "need": "lente"
+        },
+        {
+          "id": "frasco",
+          "lv": 1,
+          "evo": false,
+          "need": "aceite"
+        }
+      ],
+      "evolutions": [
+        "craneo"
+      ],
+      "passives": [
+        {
+          "id": "botas",
+          "lv": 5,
+          "max": 5
+        },
+        {
+          "id": "savia",
+          "lv": 4,
+          "max": 5
+        },
+        {
+          "id": "mecha",
+          "lv": 1,
+          "max": 5
+        },
+        {
+          "id": "aceite",
+          "lv": 1,
+          "max": 5
+        }
+      ],
+      "upgradesChosen": [
+        {
+          "t": 15,
+          "level": 2,
+          "idx": 0,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 280,
+          "reason": "w:craneo (score=280)"
+        },
+        {
+          "t": 22,
+          "level": 3,
+          "idx": 1,
+          "name": "Rayo sagrado",
+          "type": "w",
+          "id": "luz",
+          "score": 280,
+          "reason": "w:luz (score=280)"
+        },
+        {
+          "t": 31,
+          "level": 4,
+          "idx": 0,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 313,
+          "reason": "w:spark (score=313)"
+        },
+        {
+          "t": 42,
+          "level": 5,
+          "idx": 0,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 595,
+          "reason": "p:botas (score=595)"
+        },
+        {
+          "t": 54,
+          "level": 6,
+          "idx": 1,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 403,
+          "reason": "w:craneo (score=403)"
+        },
+        {
+          "t": 66,
+          "level": 7,
+          "idx": 2,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 421,
+          "reason": "w:craneo (score=421)"
+        },
+        {
+          "t": 79,
+          "level": 8,
+          "idx": 1,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 439,
+          "reason": "w:craneo (score=439)"
+        },
+        {
+          "t": 85,
+          "level": 9,
+          "idx": 1,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 455,
+          "reason": "p:botas (score=455)"
+        },
+        {
+          "t": 104,
+          "level": 10,
+          "idx": 2,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 300,
+          "reason": "p:savia (score=300)"
+        },
+        {
+          "t": 121,
+          "level": 11,
+          "idx": 1,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 457,
+          "reason": "w:craneo (score=457)"
+        },
+        {
+          "t": 135,
+          "level": 12,
+          "idx": 2,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 455,
+          "reason": "p:botas (score=455)"
+        },
+        {
+          "t": 151,
+          "level": 13,
+          "idx": 1,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 475,
+          "reason": "w:craneo (score=475)"
+        },
+        {
+          "t": 178,
+          "level": 14,
+          "idx": 2,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 320,
+          "reason": "p:savia (score=320)"
+        },
+        {
+          "t": 200,
+          "level": 15,
+          "idx": 0,
+          "name": "Mecha larga",
+          "type": "p",
+          "id": "mecha",
+          "score": 515,
+          "reason": "p:mecha (score=515)"
+        },
+        {
+          "t": 210,
+          "level": 15,
+          "idx": 0,
+          "name": "Mazo marcado",
+          "type": "buy",
+          "id": "barajas",
+          "score": 50,
+          "reason": "buy:barajas (score=50)"
+        },
+        {
+          "t": 210,
+          "level": 15,
+          "idx": 0,
+          "name": "Corazón de cristal",
+          "type": "buy",
+          "id": "vida",
+          "score": 50,
+          "reason": "buy:vida (score=50)"
+        },
+        {
+          "t": 210,
+          "level": 15,
+          "idx": 0,
+          "name": "Elixir de poder",
+          "type": "buy",
+          "id": "mejora",
+          "score": 50,
+          "reason": "buy:mejora (score=50)"
+        },
+        {
+          "t": 210,
+          "level": 15,
+          "idx": 0,
+          "name": "Escudo de feria",
+          "type": "buy",
+          "id": "escudo",
+          "score": 50,
+          "reason": "buy:escudo (score=50)"
+        },
+        {
+          "t": 227,
+          "level": 16,
+          "idx": 2,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 285,
+          "reason": "w:fuego (score=285)"
+        },
+        {
+          "t": 263,
+          "level": 17,
+          "idx": 1,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 421,
+          "reason": "w:spark (score=421)"
+        },
+        {
+          "t": 263,
+          "level": 17,
+          "idx": 0,
+          "name": "Trébol de cuatro hojas",
+          "type": "relic",
+          "id": "trebol",
+          "score": 900,
+          "reason": "relic:trebol (score=900)"
+        },
+        {
+          "t": 264,
+          "level": 17,
+          "idx": 2,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 493,
+          "reason": "w:craneo (score=493)"
+        },
+        {
+          "t": 287,
+          "level": 18,
+          "idx": 1,
+          "name": "Rayo sagrado",
+          "type": "w",
+          "id": "luz",
+          "score": 403,
+          "reason": "w:luz (score=403)"
+        },
+        {
+          "t": 306,
+          "level": 18,
+          "idx": 0,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 320,
+          "reason": "p:savia (score=320)"
+        },
+        {
+          "t": 306,
+          "level": 18,
+          "idx": 0,
+          "name": "Brújula de hierro",
+          "type": "relic",
+          "id": "brujula",
+          "score": 900,
+          "reason": "relic:brujula (score=900)"
+        },
+        {
+          "t": 319,
+          "level": 19,
+          "idx": 1,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 320,
+          "reason": "p:savia (score=320)"
+        },
+        {
+          "t": 342,
+          "level": 20,
+          "idx": 0,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 455,
+          "reason": "p:botas (score=455)"
+        },
+        {
+          "t": 364,
+          "level": 21,
+          "idx": 1,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 455,
+          "reason": "p:botas (score=455)"
+        },
+        {
+          "t": 401,
+          "level": 22,
+          "idx": 1,
+          "name": "Cráneos errantes",
+          "type": "w",
+          "id": "craneo",
+          "score": 511,
+          "reason": "w:craneo (score=511)"
+        },
+        {
+          "t": 450,
+          "level": 23,
+          "idx": 0,
+          "name": "Legión de almas",
+          "type": "evo",
+          "id": "craneo",
+          "score": 1000,
+          "reason": "evo:craneo (score=1000)"
+        },
+        {
+          "t": 479,
+          "level": 23,
+          "idx": 0,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 235,
+          "reason": "w:hoz (score=235)"
+        },
+        {
+          "t": 479,
+          "level": 23,
+          "idx": 0,
+          "name": "Escudo astillado",
+          "type": "relic",
+          "id": "astillado",
+          "score": 900,
+          "reason": "relic:astillado (score=900)"
+        },
+        {
+          "t": 498,
+          "level": 24,
+          "idx": 1,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 403,
+          "reason": "w:fuego (score=403)"
+        },
+        {
+          "t": 517,
+          "level": 24,
+          "idx": 1,
+          "name": "Frasco explosivo",
+          "type": "w",
+          "id": "frasco",
+          "score": 230,
+          "reason": "w:frasco (score=230)"
+        },
+        {
+          "t": 518,
+          "level": 24,
+          "idx": 0,
+          "name": "Colmillo de lobo",
+          "type": "relic",
+          "id": "colmillo",
+          "score": 900,
+          "reason": "relic:colmillo (score=900)"
+        },
+        {
+          "t": 530,
+          "level": 25,
+          "idx": 2,
+          "name": "Rayo sagrado",
+          "type": "w",
+          "id": "luz",
+          "score": 421,
+          "reason": "w:luz (score=421)"
+        },
+        {
+          "t": 539,
+          "level": 25,
+          "idx": 2,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 421,
+          "reason": "w:fuego (score=421)"
+        },
+        {
+          "t": 539,
+          "level": 25,
+          "idx": 0,
+          "name": "Máscara de furia",
+          "type": "relic",
+          "id": "furia",
+          "score": 900,
+          "reason": "relic:furia (score=900)"
+        },
+        {
+          "t": 559,
+          "level": 26,
+          "idx": 0,
+          "name": "Rayo sagrado",
+          "type": "w",
+          "id": "luz",
+          "score": 439,
+          "reason": "w:luz (score=439)"
+        }
+      ],
+      "skillsUsed": 29,
+      "stuckCount": 5,
+      "dirChanges": 1533,
+      "perfSummary": {
+        "samples": 119,
+        "avgFps": 60,
+        "minFps": 58.06869845689914,
+        "maxFpsDrops": 42,
+        "maxHeapMB": 23
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "screenshots": [
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-start.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-levelup.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-t120s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-t240s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-t360s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-t480s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-t600s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-10m-bosque-farolera-target.png"
+      ]
+    },
+    {
+      "id": "p4-20m-bosque-guardian",
+      "map": "bosque",
+      "char": "guardian",
+      "diff": "normal",
+      "mods": [
+        "sinfin"
+      ],
+      "strategy": "adaptativa",
+      "buyShopUpgrades": true,
+      "targetRealSec": 1205,
+      "startedAt": "2026-12-05T15:52:36.327Z",
+      "endedAt": "2026-12-05T16:04:13.217Z",
+      "realDurationSec": 663.81,
+      "gameElapsedSec": 657.6282999993936,
+      "outcome": "gameover",
+      "deathCause": {
+        "elapsed": 657.6282999993936,
+        "level": 14,
+        "enemiesTotal": 644,
+        "nearestEnemies": [
+          "b_gallina(d=7,dmg=13)",
+          "flor(d=16,dmg=27)",
+          "rana(d=16,dmg=14)",
+          "rana(d=21,dmg=14)",
+          "rana(d=25,dmg=14)"
+        ],
+        "playerPos": {
+          "x": -3588,
+          "y": 3068
+        },
+        "lastDecision": {
+          "realSec": 662,
+          "elapsed": 656,
+          "hp": 25,
+          "maxHp": 85,
+          "enemies": 628,
+          "near": 60,
+          "keys": "a",
+          "angle": 180,
+          "skill": false,
+          "reason": "adapt->boss-evade"
+        }
+      },
+      "level": 14,
+      "kills": 1690,
+      "coins": 57,
+      "initialHp": 65,
+      "finalHp": 0,
+      "maxHp": 85,
+      "damageTakenEst": 1359.456554999953,
+      "maxEnemies": 650,
+      "maxBullets": 4,
+      "maxParticles": 547,
+      "weapons": [
+        {
+          "id": "pulse",
+          "lv": 5,
+          "evo": false,
+          "need": "savia"
+        },
+        {
+          "id": "arco",
+          "lv": 3,
+          "evo": false,
+          "need": "pluma"
+        }
+      ],
+      "evolutions": [],
+      "passives": [
+        {
+          "id": "savia",
+          "lv": 3,
+          "max": 5
+        },
+        {
+          "id": "corazon",
+          "lv": 1,
+          "max": 5
+        },
+        {
+          "id": "botas",
+          "lv": 2,
+          "max": 5
+        }
+      ],
+      "upgradesChosen": [
+        {
+          "t": 22,
+          "level": 2,
+          "idx": 1,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 580,
+          "reason": "p:savia (score=580)"
+        },
+        {
+          "t": 57,
+          "level": 3,
+          "idx": 2,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 403,
+          "reason": "w:pulse (score=403)"
+        },
+        {
+          "t": 79,
+          "level": 4,
+          "idx": 2,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 340,
+          "reason": "p:corazon (score=340)"
+        },
+        {
+          "t": 113,
+          "level": 5,
+          "idx": 0,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 315,
+          "reason": "p:botas (score=315)"
+        },
+        {
+          "t": 177,
+          "level": 6,
+          "idx": 0,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 440,
+          "reason": "p:savia (score=440)"
+        },
+        {
+          "t": 264,
+          "level": 7,
+          "idx": 1,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 440,
+          "reason": "p:savia (score=440)"
+        },
+        {
+          "t": 344,
+          "level": 8,
+          "idx": 2,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 421,
+          "reason": "w:pulse (score=421)"
+        },
+        {
+          "t": 420,
+          "level": 9,
+          "idx": 2,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 335,
+          "reason": "p:botas (score=335)"
+        },
+        {
+          "t": 493,
+          "level": 10,
+          "idx": 1,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 439,
+          "reason": "w:pulse (score=439)"
+        },
+        {
+          "t": 541,
+          "level": 11,
+          "idx": 1,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 457,
+          "reason": "w:pulse (score=457)"
+        },
+        {
+          "t": 556,
+          "level": 12,
+          "idx": 0,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 280,
+          "reason": "w:arco (score=280)"
+        },
+        {
+          "t": 597,
+          "level": 13,
+          "idx": 1,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 313,
+          "reason": "w:arco (score=313)"
+        },
+        {
+          "t": 647,
+          "level": 14,
+          "idx": 1,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 331,
+          "reason": "w:arco (score=331)"
+        }
+      ],
+      "skillsUsed": 41,
+      "stuckCount": 1,
+      "dirChanges": 1644,
+      "perfSummary": {
+        "samples": 131,
+        "avgFps": 60,
+        "minFps": 58.06796564400831,
+        "maxFpsDrops": 39,
+        "maxHeapMB": 21
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "screenshots": [
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-20m-bosque-guardian-start.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-20m-bosque-guardian-levelup.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-20m-bosque-guardian-t240s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-20m-bosque-guardian-danger.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-20m-bosque-guardian-t480s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-20m-bosque-guardian-gameover.png"
+      ]
+    }
+  ]
+}

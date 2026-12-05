@@ -1,0 +1,13 @@
+# Iteration 4 - estres-rendimiento-extremos
+Started: 2026-12-05T14:28:25.052Z
+Ended: 2026-12-05T14:29:15.750Z
+
+[PASS] IT4-LONG-10MIN
+[PASS] IT4-STRESS-SPAWN
+[PASS] IT4-RESTARTS
+[PASS] IT4-PERF
+[PASS] IT4-RESP-desktop-1920
+[PASS] IT4-RESP-desktop-1280
+[PASS] IT4-RESP-tablet-1024
+[PASS] IT4-RESP-mobile-390
+[PASS] IT4-RESP-mobile-land-844

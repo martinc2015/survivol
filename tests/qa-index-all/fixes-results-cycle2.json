@@ -1,0 +1,2337 @@
+{
+  "meta": {
+    "base": "http://127.0.0.1:4180",
+    "file": "index-all.html",
+    "total": 230,
+    "PASS": 230,
+    "durationMs": 101214,
+    "startedAt": "2026-12-05T13:54:53.732Z",
+    "finishedAt": "2026-12-05T13:56:34.946Z"
+  },
+  "metrics": {
+    "frame_60": 5.361666666467984,
+    "frame_120": 5.034999999403953,
+    "frame_180": 4.988333333532015
+  },
+  "tests": [
+    {
+      "id": "BOOT-01",
+      "name": "El documento carga con HTTP 200",
+      "category": "Arranque",
+      "status": "PASS",
+      "details": "HTTP 200",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "BOOT-02",
+      "name": "El título identifica el build de prueba",
+      "category": "Arranque",
+      "status": "PASS",
+      "details": "[TEST] Sombras del Bosque — Supervivencia",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3
+    },
+    {
+      "id": "BOOT-03",
+      "name": "El canvas se inicializa con tamaño de juego",
+      "category": "Arranque",
+      "status": "PASS",
+      "details": "{\"w\":1280,\"h\":720,\"cw\":1280,\"ch\":720}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "BOOT-04",
+      "name": "La API de pruebas y el hook profundo están disponibles",
+      "category": "Arranque",
+      "status": "PASS",
+      "details": "ok",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "BOOT-05",
+      "name": "Sin errores de JavaScript al cargar",
+      "category": "Arranque",
+      "status": "PASS",
+      "details": "0 pageerror",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "BOOT-06",
+      "name": "Sin peticiones de red fallidas al cargar",
+      "category": "Arranque",
+      "status": "PASS",
+      "details": "0 requestfailed",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "BOOT-07",
+      "name": "Usa la clave de guardado aislada de TEST",
+      "category": "Persistencia",
+      "status": "PASS",
+      "details": "sombras-meta-TEST",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "BOOT-08",
+      "name": "Banco forzado a >= 99999 monedas",
+      "category": "Persistencia",
+      "status": "PASS",
+      "details": "bank=99999",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "BOOT-09",
+      "name": "Los 16 personajes están desbloqueados",
+      "category": "Persistencia",
+      "status": "PASS",
+      "details": "16/16 desbloqueados",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "BOOT-10",
+      "name": "El build incluye el sello MODO TEST",
+      "category": "Arranque",
+      "status": "PASS",
+      "details": "presente",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "BOOT-11",
+      "name": "El inventario vivo coincide con lo extraído",
+      "category": "Inventario",
+      "status": "PASS",
+      "details": "{\"maps\":10,\"chars\":16,\"w\":15,\"p\":11,\"a\":99}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "MENU-01",
+      "name": "La portada se muestra al inicio",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "cover visible",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MENU-02",
+      "name": "Jugar abre la selección de mapas",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "mapOverlay visible",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 395
+    },
+    {
+      "id": "MENU-03",
+      "name": "La selección lista los 10 mapas",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "10 mapas",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MENU-04",
+      "name": "La pestaña Objetos renderiza 26 ítems",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "26 ítems",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 267
+    },
+    {
+      "id": "MENU-05",
+      "name": "La pestaña Logros renderiza 99 logros",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "99 logros",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 281
+    },
+    {
+      "id": "MENU-06",
+      "name": "La pestaña Bestiario agrupa por mapa",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "10 grupos",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 357
+    },
+    {
+      "id": "MENU-07",
+      "name": "El botón de personajes desde la portada abre la galería",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "charOverlay visible",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 461
+    },
+    {
+      "id": "MENU-08",
+      "name": "La galería lista los 16 personajes",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "16 personajes",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-LOCK",
+      "name": "Los 6 personajes de pesadilla son seleccionables en el build de prueba",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "circe, cazador, preso, valentina, capitan, minero",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 240
+    },
+    {
+      "id": "MENU-09",
+      "name": "La tienda de mejoras abre y lista categorías",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "shopOverlay, 22 filas",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 425
+    },
+    {
+      "id": "MENU-10",
+      "name": "Configuración abre y muestra controles",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "cfgOverlay visible",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 411
+    },
+    {
+      "id": "MENU-11",
+      "name": "Cambio de idioma ES→EN actualiza los textos",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "Mapas → Maps",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 271
+    },
+    {
+      "id": "MENU-12",
+      "name": "La portada cambia correctamente según idioma ES/EN",
+      "category": "Menús",
+      "status": "PASS",
+      "details": "ES=2.png EN=2-en.png",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1102
+    },
+    {
+      "id": "MAP-bosque-1",
+      "name": "[Bosque Oscuro] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=18 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 916
+    },
+    {
+      "id": "MAP-bosque-2",
+      "name": "[Bosque Oscuro] programa el jefe final a 10:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=600",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "MAP-bosque-3",
+      "name": "[Bosque Oscuro] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Reina de las Flores hp=2403.6380000000477",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "MAP-bosque-4",
+      "name": "[Bosque Oscuro] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3018
+    },
+    {
+      "id": "MAP-desierto-1",
+      "name": "[Desierto Ardiente] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=14 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 913
+    },
+    {
+      "id": "MAP-desierto-2",
+      "name": "[Desierto Ardiente] programa el jefe final a 11:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=660",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-desierto-3",
+      "name": "[Desierto Ardiente] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Faraón Eterno hp=3405.160066666802",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-desierto-4",
+      "name": "[Desierto Ardiente] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3003
+    },
+    {
+      "id": "MAP-selva-1",
+      "name": "[Selva Profunda] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=21 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 909
+    },
+    {
+      "id": "MAP-selva-2",
+      "name": "[Selva Profunda] programa el jefe final a 12:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=720",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-selva-3",
+      "name": "[Selva Profunda] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Serpiente Emplumada hp=3805.650600000075",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-selva-4",
+      "name": "[Selva Profunda] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3014
+    },
+    {
+      "id": "MAP-frondoso-1",
+      "name": "[Bosque Frondoso] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=28 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 918
+    },
+    {
+      "id": "MAP-frondoso-2",
+      "name": "[Bosque Frondoso] programa el jefe final a 13:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=780",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "MAP-frondoso-3",
+      "name": "[Bosque Frondoso] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Huargo Primigenio hp=4206.417600000167",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3
+    },
+    {
+      "id": "MAP-frondoso-4",
+      "name": "[Bosque Frondoso] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3008
+    },
+    {
+      "id": "MAP-encantado-1",
+      "name": "[Bosque Encantado] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=33 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 903
+    },
+    {
+      "id": "MAP-encantado-2",
+      "name": "[Bosque Encantado] programa el jefe final a 14:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=840",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "MAP-encantado-3",
+      "name": "[Bosque Encantado] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Abuela Raíz hp=4606.919933333151",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3
+    },
+    {
+      "id": "MAP-encantado-4",
+      "name": "[Bosque Encantado] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3016
+    },
+    {
+      "id": "MAP-ciudad-1",
+      "name": "[Ciudad Muerta] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=27 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 919
+    },
+    {
+      "id": "MAP-ciudad-2",
+      "name": "[Ciudad Muerta] programa el jefe final a 15:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=900",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "MAP-ciudad-3",
+      "name": "[Ciudad Muerta] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Alcalde Putrefacto hp=5007.599999999901",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "MAP-ciudad-4",
+      "name": "[Ciudad Muerta] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3015
+    },
+    {
+      "id": "MAP-carcel-1",
+      "name": "[Prisión de Hierro] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=19 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 903
+    },
+    {
+      "id": "MAP-carcel-2",
+      "name": "[Prisión de Hierro] programa el jefe final a 16:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=960",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-carcel-3",
+      "name": "[Prisión de Hierro] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "El Alcaide hp=5408.051399999785",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-carcel-4",
+      "name": "[Prisión de Hierro] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3013
+    },
+    {
+      "id": "MAP-carretera-1",
+      "name": "[Ruta del Bosque] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=17 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 904
+    },
+    {
+      "id": "MAP-carretera-2",
+      "name": "[Ruta del Bosque] programa el jefe final a 17:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=1020",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-carretera-3",
+      "name": "[Ruta del Bosque] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Camión Fantasma hp=5808.625566666667",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-carretera-4",
+      "name": "[Ruta del Bosque] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3005
+    },
+    {
+      "id": "MAP-puerto-1",
+      "name": "[Puerto del Faro] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=24 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 917
+    },
+    {
+      "id": "MAP-puerto-2",
+      "name": "[Puerto del Faro] programa el jefe final a 18:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=1080",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-puerto-3",
+      "name": "[Puerto del Faro] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Kraken del Faro hp=6209.406433333456",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MAP-puerto-4",
+      "name": "[Puerto del Faro] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3004
+    },
+    {
+      "id": "MAP-mina-1",
+      "name": "[Mina Abandonada] inicia partida y genera enemigos",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "enemigos=21 fps=60",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 908
+    },
+    {
+      "id": "MAP-mina-2",
+      "name": "[Mina Abandonada] programa el jefe final a 19:00",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "evento t=1140",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "MAP-mina-3",
+      "name": "[Mina Abandonada] el jefe final aparece y se puede invocar",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "Gólem de Cristal hp=6609.947300000132",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "MAP-mina-4",
+      "name": "[Mina Abandonada] al derrotar al jefe se gana la partida",
+      "category": "Mapas",
+      "status": "PASS",
+      "details": "won, overlay de victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3016
+    },
+    {
+      "id": "CHAR-farolera-1",
+      "name": "[La Farolera] arranca con su arma inicial (spark)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=spark",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 917
+    },
+    {
+      "id": "CHAR-farolera-2",
+      "name": "[La Farolera] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=farolera",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-farolera-3",
+      "name": "[La Farolera] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=17",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-rastreador-1",
+      "name": "[Garrick, el Rastreador] arranca con su arma inicial (dagger)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=dagger",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 912
+    },
+    {
+      "id": "CHAR-rastreador-2",
+      "name": "[Garrick, el Rastreador] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=rastreador",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-rastreador-3",
+      "name": "[Garrick, el Rastreador] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=16",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-guardian-1",
+      "name": "[Conde Valerian, el Vampiro] arranca con su arma inicial (pulse)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=pulse",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 917
+    },
+    {
+      "id": "CHAR-guardian-2",
+      "name": "[Conde Valerian, el Vampiro] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=guardian",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-guardian-3",
+      "name": "[Conde Valerian, el Vampiro] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=25",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-elfa-1",
+      "name": "[Elowen, la Arquera] arranca con su arma inicial (arco)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=arco",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 917
+    },
+    {
+      "id": "CHAR-elfa-2",
+      "name": "[Elowen, la Arquera] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=elfa",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-elfa-3",
+      "name": "[Elowen, la Arquera] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=14",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-maga-1",
+      "name": "[Morgana, la Hechicera] arranca con su arma inicial (fuego)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=fuego",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 903
+    },
+    {
+      "id": "CHAR-maga-2",
+      "name": "[Morgana, la Hechicera] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=maga",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-maga-3",
+      "name": "[Morgana, la Hechicera] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=12",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-caballero-1",
+      "name": "[Sir Percival, el Caballero] arranca con su arma inicial (espada)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=espada",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 909
+    },
+    {
+      "id": "CHAR-caballero-2",
+      "name": "[Sir Percival, el Caballero] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=caballero",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-caballero-3",
+      "name": "[Sir Percival, el Caballero] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=34",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-druida-1",
+      "name": "[Rowan, la Druida] arranca con su arma inicial (zarza)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=zarza",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 918
+    },
+    {
+      "id": "CHAR-druida-2",
+      "name": "[Rowan, la Druida] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=druida",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-druida-3",
+      "name": "[Rowan, la Druida] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=19",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-clerica-1",
+      "name": "[Hermana Serafina, la Clériga] arranca con su arma inicial (luz)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=luz",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 917
+    },
+    {
+      "id": "CHAR-clerica-2",
+      "name": "[Hermana Serafina, la Clériga] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=clerica",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-clerica-3",
+      "name": "[Hermana Serafina, la Clériga] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=18",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-nigromante-1",
+      "name": "[Malakar, el Nigromante] arranca con su arma inicial (craneo)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=craneo",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 905
+    },
+    {
+      "id": "CHAR-nigromante-2",
+      "name": "[Malakar, el Nigromante] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=nigromante",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-nigromante-3",
+      "name": "[Malakar, el Nigromante] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=13",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-alquimista-1",
+      "name": "[Paracelso, el Alquimista] arranca con su arma inicial (frasco)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=frasco",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 905
+    },
+    {
+      "id": "CHAR-alquimista-2",
+      "name": "[Paracelso, el Alquimista] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=alquimista",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-alquimista-3",
+      "name": "[Paracelso, el Alquimista] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=15",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-circe-1",
+      "name": "[Circe, la Bruja del Aquelarre] arranca con su arma inicial (fuego)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=fuego",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 916
+    },
+    {
+      "id": "CHAR-circe-2",
+      "name": "[Circe, la Bruja del Aquelarre] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=circe",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-circe-3",
+      "name": "[Circe, la Bruja del Aquelarre] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=13",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-cazador-1",
+      "name": "[Dante, el Cazador de Zombis] arranca con su arma inicial (arco)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=arco",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 908
+    },
+    {
+      "id": "CHAR-cazador-2",
+      "name": "[Dante, el Cazador de Zombis] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=cazador",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-cazador-3",
+      "name": "[Dante, el Cazador de Zombis] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=20",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-preso-1",
+      "name": "[Rufino, el Preso] arranca con su arma inicial (pulse)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=pulse",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 905
+    },
+    {
+      "id": "CHAR-preso-2",
+      "name": "[Rufino, el Preso] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=preso",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-preso-3",
+      "name": "[Rufino, el Preso] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=24",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-valentina-1",
+      "name": "[Valentina, la Reina de la Ruta] arranca con su arma inicial (luz)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=luz",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 906
+    },
+    {
+      "id": "CHAR-valentina-2",
+      "name": "[Valentina, la Reina de la Ruta] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=valentina",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-valentina-3",
+      "name": "[Valentina, la Reina de la Ruta] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=17",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-capitan-1",
+      "name": "[Capitán Ismael, el Pescador] arranca con su arma inicial (frasco)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=frasco",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 916
+    },
+    {
+      "id": "CHAR-capitan-2",
+      "name": "[Capitán Ismael, el Pescador] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=capitan",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "CHAR-capitan-3",
+      "name": "[Capitán Ismael, el Pescador] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=30",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-minero-1",
+      "name": "[Bruno, el Minero] arranca con su arma inicial (pico)",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "arma=pico",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 906
+    },
+    {
+      "id": "CHAR-minero-2",
+      "name": "[Bruno, el Minero] la habilidad activa corresponde al personaje",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "skill=minero",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "CHAR-minero-3",
+      "name": "[Bruno, el Minero] la vida inicial respeta su ficha",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "hp=30",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "CHAR-ALL",
+      "name": "Las 16 habilidades se ejecutan sin error",
+      "category": "Personajes",
+      "status": "PASS",
+      "details": "farolera:playing rastreador:playing guardian:playing elfa:playing maga:playing caballero:playing druida:playing clerica:playing nigromante:playing alquimista:playing circe:playing cazador:playing preso:playing valentina:playing capitan:playing minero:playing",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2058
+    },
+    {
+      "id": "WPN-spark",
+      "name": "[Chispas del farol] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=36 b=2 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 16
+    },
+    {
+      "id": "EVO-spark",
+      "name": "[Tormenta de chispas] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-dagger",
+      "name": "[Dagas de luz] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=30 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 17
+    },
+    {
+      "id": "EVO-dagger",
+      "name": "[Mil dagas] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "WPN-hoz",
+      "name": "[Hoz lunar] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=55 b=1 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 22
+    },
+    {
+      "id": "EVO-hoz",
+      "name": "[Eclipse] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-prisma",
+      "name": "[Prisma errante] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=19 b=1 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 16
+    },
+    {
+      "id": "EVO-prisma",
+      "name": "[Prisma estelar] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 6
+    },
+    {
+      "id": "WPN-rayo",
+      "name": "[Rayo de tormenta] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=45 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 25
+    },
+    {
+      "id": "EVO-rayo",
+      "name": "[Tempestad] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-pulse",
+      "name": "[Pulso de farol] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=136 b=0 r=1 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 20
+    },
+    {
+      "id": "EVO-pulse",
+      "name": "[Corazón del bosque] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 6
+    },
+    {
+      "id": "WPN-orb",
+      "name": "[Polillas de luz] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=129 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 33
+    },
+    {
+      "id": "EVO-orb",
+      "name": "[Enjambre de luz] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 6
+    },
+    {
+      "id": "WPN-arco",
+      "name": "[Arco élfico] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=55 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 15
+    },
+    {
+      "id": "EVO-arco",
+      "name": "[Lluvia de flechas] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-fuego",
+      "name": "[Bola de fuego] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=125 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 13
+    },
+    {
+      "id": "EVO-fuego",
+      "name": "[Meteoro] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-espada",
+      "name": "[Tajo de espada] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=177 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 15
+    },
+    {
+      "id": "EVO-espada",
+      "name": "[Torbellino de acero] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-zarza",
+      "name": "[Zarzas espinosas] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=189 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 18
+    },
+    {
+      "id": "EVO-zarza",
+      "name": "[Jardín espinoso] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-luz",
+      "name": "[Rayo sagrado] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=25 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 13
+    },
+    {
+      "id": "EVO-luz",
+      "name": "[Juicio divino] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-craneo",
+      "name": "[Cráneos errantes] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=32 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 19
+    },
+    {
+      "id": "EVO-craneo",
+      "name": "[Legión de almas] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-frasco",
+      "name": "[Frasco explosivo] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=69 b=0 r=1 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 16
+    },
+    {
+      "id": "EVO-frasco",
+      "name": "[Elixir letal] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "WPN-pico",
+      "name": "[Golpe de pico] daña a un enemigo cercano",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "daño=160 b=0 r=0 z=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 17
+    },
+    {
+      "id": "EVO-pico",
+      "name": "[Sismo de mina] se ofrece al maxear el arma + pasiva",
+      "category": "Evoluciones",
+      "status": "PASS",
+      "details": "ofrecida (3 opciones)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 6
+    },
+    {
+      "id": "WPN-MAX",
+      "name": "maxOutGear completa 6 armas y 6 pasivos al máximo",
+      "category": "Armas",
+      "status": "PASS",
+      "details": "6 armas nivel 8, 6 pasivos al máximo",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3
+    },
+    {
+      "id": "PSV-aceite",
+      "name": "[Aceite de farol] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "dmg: 1 → 1.1",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 7
+    },
+    {
+      "id": "PSV-mecha",
+      "name": "[Mecha larga] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "cd: 1 → 0.92",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "PSV-lente",
+      "name": "[Lupa de ámbar] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "area: 1 → 1.1",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-pluma",
+      "name": "[Pluma de búho] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "pspd: 1 → 1.1",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-espejo",
+      "name": "[Espejo gemelo] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "amount: 0 → 1",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-obsidiana",
+      "name": "[Punta de obsidiana] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "pierce: 0 → 1",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-ojo",
+      "name": "[Ojo de lince] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "crit: 0.08 → 0.13",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-corazon",
+      "name": "[Corazón de roble] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "maxHp: 17 → 37",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-savia",
+      "name": "[Savia viva] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "regen: 0 → 0.3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-botas",
+      "name": "[Botas de musgo] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "speed: 1 → 1.08",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PSV-iman",
+      "name": "[Piedra imán] aplica su efecto al equiparlo",
+      "category": "Pasivos",
+      "status": "PASS",
+      "details": "magnet: 1 → 1.3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "LVL-01",
+      "name": "Subir de nivel abre la elección de mejoras",
+      "category": "Progresión",
+      "status": "PASS",
+      "details": "3 cartas",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1275
+    },
+    {
+      "id": "LVL-02",
+      "name": "Elegir una carta aplica la mejora y cierra el panel",
+      "category": "Progresión",
+      "status": "PASS",
+      "details": "mejora aplicada",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 672
+    },
+    {
+      "id": "LVL-03",
+      "name": "Barajar cambia las opciones y cobra monedas",
+      "category": "Progresión",
+      "status": "PASS",
+      "details": "barajó y cobró 2",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 545
+    },
+    {
+      "id": "LVL-04",
+      "name": "Saltar otorga experiencia extra",
+      "category": "Progresión",
+      "status": "PASS",
+      "details": "xp 0→8, nivel 4→4",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 611
+    },
+    {
+      "id": "LVL-05",
+      "name": "El cofre ofrece una recompensa (no nivel)",
+      "category": "Progresión",
+      "status": "PASS",
+      "details": "3 cartas de cofre",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 319
+    },
+    {
+      "id": "PAUSE-01",
+      "name": "Pausa con Escape muestra el panel y congela el tiempo",
+      "category": "Pausa",
+      "status": "PASS",
+      "details": "pausado",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1684
+    },
+    {
+      "id": "PAUSE-02",
+      "name": "Reanudar continúa la partida",
+      "category": "Pausa",
+      "status": "PASS",
+      "details": "reanudado",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 613
+    },
+    {
+      "id": "LOSE-01",
+      "name": "Al quedarse sin vida se muestra derrota",
+      "category": "Fin de partida",
+      "status": "PASS",
+      "details": "gameover",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1421
+    },
+    {
+      "id": "LOSE-02",
+      "name": "La derrota muestra el resumen con mapa y dificultad",
+      "category": "Fin de partida",
+      "status": "PASS",
+      "details": "FIN DE PARTIDA",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "WIN-01",
+      "name": "La victoria muestra resumen de victoria",
+      "category": "Fin de partida",
+      "status": "PASS",
+      "details": "victoria",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3831
+    },
+    {
+      "id": "WIN-02",
+      "name": "Reintentar desde el final reinicia la partida",
+      "category": "Fin de partida",
+      "status": "PASS",
+      "details": "reiniciada",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 703
+    },
+    {
+      "id": "AUD-bosque",
+      "name": "[Bosque Oscuro] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=bosque file=audio/music1.mp3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 126
+    },
+    {
+      "id": "AUD-desierto",
+      "name": "[Desierto Ardiente] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=desierto file=audio/music2.mp3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 124
+    },
+    {
+      "id": "AUD-selva",
+      "name": "[Selva Profunda] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=selva file=audio/music3.mp3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 126
+    },
+    {
+      "id": "AUD-frondoso",
+      "name": "[Bosque Frondoso] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=frondoso file=audio/music4.mp3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 125
+    },
+    {
+      "id": "AUD-encantado",
+      "name": "[Bosque Encantado] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=encantado file=synth",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 135
+    },
+    {
+      "id": "AUD-ciudad",
+      "name": "[Ciudad Muerta] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=ciudad file=synth",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 124
+    },
+    {
+      "id": "AUD-carcel",
+      "name": "[Prisión de Hierro] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=carcel file=synth",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 123
+    },
+    {
+      "id": "AUD-carretera",
+      "name": "[Ruta del Bosque] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=carretera file=synth",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 126
+    },
+    {
+      "id": "AUD-puerto",
+      "name": "[Puerto del Faro] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=puerto file=synth",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 123
+    },
+    {
+      "id": "AUD-mina",
+      "name": "[Mina Abandonada] asigna el tema musical correcto",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "theme=mina file=synth",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 125
+    },
+    {
+      "id": "AUD-01",
+      "name": "Silenciar apaga el audio y volver a activar lo enciende",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "toggle ok",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "AUD-02",
+      "name": "El control de volumen de música acepta cambios",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "busTarget=0.75",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "AUD-03",
+      "name": "Los 4 archivos MP3 de música existen y se sirven",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "audio/music1.mp3:200/1483053B audio/music2.mp3:200/4240232B audio/music3.mp3:200/4348066B audio/music4.mp3:200/4040866B",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 66
+    },
+    {
+      "id": "AUD-04",
+      "name": "Cada tema con archivo se puede precargar en un elemento <audio>",
+      "category": "Audio",
+      "status": "PASS",
+      "details": "audio/music1.mp3:dur=91.3 audio/music2.mp3:dur=Infinity audio/music3.mp3:dur=Infinity audio/music4.mp3:dur=Infinity",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 29
+    },
+    {
+      "id": "RESP-desktop-1920",
+      "name": "[1920x1080] la interfaz cabe sin desborde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "{\"w\":1920,\"h\":1080} coarse=false",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "RESP-desktop-1920-run",
+      "name": "[1920x1080] una partida renderiza y responde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "enemigos=29",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1609
+    },
+    {
+      "id": "RESP-desktop-1280",
+      "name": "[1280x720] la interfaz cabe sin desborde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "{\"w\":1280,\"h\":720} coarse=false",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "RESP-desktop-1280-run",
+      "name": "[1280x720] una partida renderiza y responde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "enemigos=22",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1605
+    },
+    {
+      "id": "RESP-tablet-1024",
+      "name": "[1024x768] la interfaz cabe sin desborde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "{\"w\":1024,\"h\":768} coarse=false",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "RESP-tablet-1024-run",
+      "name": "[1024x768] una partida renderiza y responde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "enemigos=23",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1610
+    },
+    {
+      "id": "RESP-mobile-390",
+      "name": "[390x844] la interfaz cabe sin desborde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "{\"w\":390,\"h\":844} coarse=true",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "RESP-mobile-390-run",
+      "name": "[390x844] una partida renderiza y responde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "enemigos=22",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1609
+    },
+    {
+      "id": "RESP-mobile-390-touch",
+      "name": "[390x844] el joystick táctil se activa con puntero",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "coarse=true JR=15",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "RESP-mobile-land-844",
+      "name": "[844x390] la interfaz cabe sin desborde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "{\"w\":844,\"h\":390} coarse=true",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "RESP-mobile-land-844-run",
+      "name": "[844x390] una partida renderiza y responde",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "enemigos=24",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1615
+    },
+    {
+      "id": "RESP-mobile-land-844-touch",
+      "name": "[844x390] el joystick táctil se activa con puntero",
+      "category": "Responsive",
+      "status": "PASS",
+      "details": "coarse=true JR=15",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PERF-60",
+      "name": "Presupuesto de cuadro a 60 Hz (16.7 ms)",
+      "category": "Rendimiento",
+      "status": "PASS",
+      "details": "5.36 ms/cuadro (ene=650 proj=2 part=4)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 323
+    },
+    {
+      "id": "PERF-120",
+      "name": "Presupuesto de cuadro a 120 Hz (8.3 ms)",
+      "category": "Rendimiento",
+      "status": "PASS",
+      "details": "5.03 ms/cuadro (ene=650 proj=1 part=7)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 321
+    },
+    {
+      "id": "PERF-180",
+      "name": "Presupuesto de cuadro a 180 Hz (5.6 ms)",
+      "category": "Rendimiento",
+      "status": "PASS",
+      "details": "4.99 ms/cuadro (ene=650 proj=0 part=10)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 324
+    },
+    {
+      "id": "PERF-01",
+      "name": "El contador de FPS se estabiliza cerca de 60 en headless",
+      "category": "Rendimiento",
+      "status": "PASS",
+      "details": "fps=60.0 avg=60.0 drops=3",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2503
+    },
+    {
+      "id": "PERF-02",
+      "name": "El juego sostiene 650 enemigos simultáneos",
+      "category": "Rendimiento",
+      "status": "PASS",
+      "details": "enemies=650",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "PERF-03",
+      "name": "Con 650 enemigos no hay errores ni caída catastrófica",
+      "category": "Rendimiento",
+      "status": "PASS",
+      "details": "4.77 ms/cuadro con 650 enemigos",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 144
+    },
+    {
+      "id": "PERF-04",
+      "name": "El límite duro de 650 enemigos no se excede",
+      "category": "Rendimiento",
+      "status": "PASS",
+      "details": "máximo=650",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 29
+    },
+    {
+      "id": "MOD-veloz",
+      "name": "[Enemigos veloces] activa y aplica su efecto",
+      "category": "Modificadores",
+      "status": "PASS",
+      "details": "{\"spd\":1.2,\"hp\":1,\"spawn\":1,\"heal\":1,\"mul\":1.2,\"cristal\":0,\"bonus\":0.2}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 13
+    },
+    {
+      "id": "MOD-rocosos",
+      "name": "[Piel de roca] activa y aplica su efecto",
+      "category": "Modificadores",
+      "status": "PASS",
+      "details": "{\"spd\":1,\"hp\":1.5,\"spawn\":1,\"heal\":1,\"mul\":1.25,\"cristal\":0,\"bonus\":0.25}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 9
+    },
+    {
+      "id": "MOD-horda",
+      "name": "[Marea infinita] activa y aplica su efecto",
+      "category": "Modificadores",
+      "status": "PASS",
+      "details": "{\"spd\":1,\"hp\":1,\"spawn\":1.4,\"heal\":1,\"mul\":1.3,\"cristal\":0,\"bonus\":0.3}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "MOD-sincura",
+      "name": "[Sin curación] activa y aplica su efecto",
+      "category": "Modificadores",
+      "status": "PASS",
+      "details": "{\"spd\":1,\"hp\":1,\"spawn\":1,\"heal\":0,\"mul\":1.25,\"cristal\":0,\"bonus\":0.25}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 3
+    },
+    {
+      "id": "MOD-cristal",
+      "name": "[Alma de cristal] activa y aplica su efecto",
+      "category": "Modificadores",
+      "status": "PASS",
+      "details": "{\"spd\":1,\"hp\":1,\"spawn\":1,\"heal\":1,\"mul\":1.35,\"cristal\":1,\"bonus\":0.35}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MOD-sinfin",
+      "name": "[Modo sin fin] activa y aplica su efecto",
+      "category": "Modificadores",
+      "status": "PASS",
+      "details": "{\"spd\":1,\"hp\":1,\"spawn\":1,\"heal\":1,\"mul\":1.1,\"cristal\":0,\"bonus\":0.1}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "MOD-diario",
+      "name": "[Desafío del día] activa y aplica su efecto",
+      "category": "Modificadores",
+      "status": "PASS",
+      "details": "{\"spd\":1.2,\"hp\":1,\"spawn\":1.4,\"heal\":1,\"mul\":1.65,\"cristal\":0,\"bonus\":0.65}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 8
+    },
+    {
+      "id": "SHOP-01",
+      "name": "La tienda de partida ofrece entre 3 y 4 objetos",
+      "category": "Tienda",
+      "status": "PASS",
+      "details": "reliquia,mejora,escudo,pocion",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 905
+    },
+    {
+      "id": "SHOP-02",
+      "name": "Se puede comprar un objeto del mercader",
+      "category": "Tienda",
+      "status": "PASS",
+      "details": "comprado por 8",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 562
+    },
+    {
+      "id": "PERS-01",
+      "name": "El progreso se guarda bajo la clave TEST",
+      "category": "Persistencia",
+      "status": "PASS",
+      "details": "bank=123456",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 5
+    },
+    {
+      "id": "PERS-02",
+      "name": "La clave de producción no se toca",
+      "category": "Persistencia",
+      "status": "PASS",
+      "details": "sombras-meta intacta (null)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "PERS-03",
+      "name": "Recargar conserva el banco de prueba",
+      "category": "Persistencia",
+      "status": "PASS",
+      "details": "bank=99999",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 469
+    },
+    {
+      "id": "HUD-01",
+      "name": "El HUD dibuja contenido no vacío",
+      "category": "HUD",
+      "status": "PASS",
+      "details": "7381 px de HUD",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 333
+    },
+    {
+      "id": "HUD-02",
+      "name": "El panel de FPS se puede alternar",
+      "category": "HUD",
+      "status": "PASS",
+      "details": "toggle ok",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2
+    },
+    {
+      "id": "INPUT-01",
+      "name": "El teclado mueve al jugador",
+      "category": "Controles",
+      "status": "PASS",
+      "details": "x 0.0 → 31.0",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1431
+    },
+    {
+      "id": "INPUT-02",
+      "name": "La habilidad se puede lanzar con la barra espaciadora",
+      "category": "Controles",
+      "status": "PASS",
+      "details": "cd=13.8",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 250
+    },
+    {
+      "id": "FIX-CHAR-01",
+      "name": "Los 16 personajes existen y est?n desbloqueados en meta",
+      "category": "Regresi?n personajes",
+      "status": "PASS",
+      "details": "16/16 ids=farolera,rastreador,guardian,elfa,maga,caballero,druida,clerica,nigromante,alquimista,circe,cazador,preso,valentina,capitan,minero",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1
+    },
+    {
+      "id": "FIX-CHAR-02",
+      "name": "Los 16 personajes aparecen en selecci?n y se pueden elegir uno por uno",
+      "category": "Regresi?n personajes",
+      "status": "PASS",
+      "details": "16 tarjetas, 16/16 seleccionables",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 609
+    },
+    {
+      "id": "FIX-CHAR-03",
+      "name": "Cada personaje conserva arma/habilidad/HP inicial esperados",
+      "category": "Regresi?n personajes",
+      "status": "PASS",
+      "details": "16/16 arma+skill+HP ok",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 27
+    },
+    {
+      "id": "FIX-CHAR-04",
+      "name": "Tras recargar la p?gina los 16 personajes siguen desbloqueados",
+      "category": "Regresi?n personajes",
+      "status": "PASS",
+      "details": "reload ok, bank=99999 (simul? meta vieja con 10 chars)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 1191
+    },
+    {
+      "id": "FIX-CHAR-05",
+      "name": "Cambiar de mapa no pierde acceso a los personajes",
+      "category": "Regresi?n personajes",
+      "status": "PASS",
+      "details": "bosque/encantado/mina ok",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 4
+    },
+    {
+      "id": "FIX-CAP-01",
+      "name": "El l?mite MAX_EN se respeta en escenarios de borde",
+      "category": "Regresi?n enemigos",
+      "status": "PASS",
+      "details": "{\"zero\":0,\"moderate\":50,\"c640\":640,\"c649\":649,\"c650\":650,\"afterCluster\":650,\"afterMini\":650,\"afterFinal\":650,\"afterRing\":650,\"afterQuiet\":650,\"afterChain\":650}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 7
+    },
+    {
+      "id": "FIX-CAP-02",
+      "name": "Con l?mite lleno los jefes cr?ticos siguen apareciendo",
+      "category": "Regresi?n enemigos",
+      "status": "PASS",
+      "details": "{\"finalOk\":true,\"miniCount\":1,\"len\":650,\"hasFinal\":true}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 17
+    },
+    {
+      "id": "FIX-CAP-03",
+      "name": "Eliminar enemigos libera espacio y no hay errores al reaparecer",
+      "category": "Regresi?n enemigos",
+      "status": "PASS",
+      "details": "{\"before\":650,\"afterKill\":550,\"afterSpawn\":650}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 19
+    },
+    {
+      "id": "FIX-CAP-04",
+      "name": "Reinicio y cambio de mapa mantienen el l?mite",
+      "category": "Regresi?n enemigos",
+      "status": "PASS",
+      "details": "ok bosque,encantado,mina,carretera",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 45
+    },
+    {
+      "id": "FIX-CAP-05",
+      "name": "Partida prolongada con spawns repetidos no supera MAX_EN",
+      "category": "Regresi?n enemigos",
+      "status": "PASS",
+      "details": "{\"max\":650,\"final\":649}",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 254
+    },
+    {
+      "id": "FIX-COVER-01",
+      "name": "Portada ES/EN: inicio, cambio, persistencia y recarga",
+      "category": "Regresi?n portada",
+      "status": "PASS",
+      "details": "ES/EN switch+reload ok",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 2508
+    },
+    {
+      "id": "FIX-COVER-02",
+      "name": "La imagen de portada EN existe y carga (200/naturalWidth)",
+      "category": "Regresi?n portada",
+      "status": "PASS",
+      "details": "/img/2.png:200 2172x724 | /img/2-en.png:200 2172x724",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 20
+    },
+    {
+      "id": "ERR-01",
+      "name": "Sin errores de consola durante toda la batería",
+      "category": "Robustez",
+      "status": "PASS",
+      "details": "0 errores",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "ERR-02",
+      "name": "Sin peticiones fallidas durante toda la batería",
+      "category": "Robustez",
+      "status": "PASS",
+      "details": "0 fallos reales (8 abortos de audio por cambio de tema)",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 0
+    },
+    {
+      "id": "ERR-03",
+      "name": "Sin promesas rechazadas sin manejar",
+      "category": "Robustez",
+      "status": "PASS",
+      "details": "0 rechazos",
+      "severity": null,
+      "screenshot": null,
+      "durationMs": 6
+    }
+  ],
+  "bugs": [],
+  "notes": [],
+  "evidence": [
+    "tests/qa-index-all/evidencias/chars-nightmare-unlocked.png",
+    "tests/qa-index-all/evidencias/menu-cover-en.png",
+    "tests/qa-index-all/evidencias/map-bosque-win.png",
+    "tests/qa-index-all/evidencias/map-encantado-win.png",
+    "tests/qa-index-all/evidencias/map-carcel-win.png",
+    "tests/qa-index-all/evidencias/map-carretera-win.png",
+    "tests/qa-index-all/evidencias/map-mina-win.png",
+    "tests/qa-index-all/evidencias/chars-all.png",
+    "tests/qa-index-all/evidencias/resp-desktop-1920.png",
+    "tests/qa-index-all/evidencias/resp-desktop-1280.png",
+    "tests/qa-index-all/evidencias/resp-tablet-1024.png",
+    "tests/qa-index-all/evidencias/resp-mobile-390.png",
+    "tests/qa-index-all/evidencias/resp-mobile-land-844.png",
+    "tests/qa-index-all/evidencias/fix-chars-all-selectable.png",
+    "tests/qa-index-all/evidencias/fix-cover-en-reload.png"
+  ]
+}

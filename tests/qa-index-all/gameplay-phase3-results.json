@@ -1,0 +1,4272 @@
+{
+  "startedAt": "2026-12-05T15:09:33.879Z",
+  "rounds": [
+    {
+      "id": "R1",
+      "name": "combate-natural-ia-familias",
+      "startedAt": "2026-12-05T15:09:34.936Z",
+      "tests": [
+        {
+          "id": "R1-NAT-bosque",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "bosque",
+          "char": "farolera",
+          "realMs": 7286,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 7.262699999988108,
+            "level": 1,
+            "kills": 10,
+            "enemies": 27,
+            "enemiesNear": 20,
+            "deadActive": 0,
+            "particles": 13,
+            "bullets": 0,
+            "pickups": 8,
+            "hp": 0,
+            "maxHp": 17,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-desierto",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "desierto",
+          "char": "rastreador",
+          "realMs": 12183,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 11.978499999999979,
+            "level": 1,
+            "kills": 2,
+            "enemies": 29,
+            "enemiesNear": 26,
+            "deadActive": 0,
+            "particles": 8,
+            "bullets": 0,
+            "pickups": 2,
+            "hp": 0,
+            "maxHp": 16,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-selva",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "selva",
+          "char": "guardian",
+          "realMs": 6357,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 6.186900000047702,
+            "level": 1,
+            "kills": 0,
+            "enemies": 24,
+            "enemiesNear": 22,
+            "deadActive": 0,
+            "particles": 8,
+            "bullets": 0,
+            "pickups": 2,
+            "hp": 0,
+            "maxHp": 25,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-frondoso",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "frondoso",
+          "char": "elfa",
+          "realMs": 4525,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 4.325000000035757,
+            "level": 1,
+            "kills": 2,
+            "enemies": 26,
+            "enemiesNear": 25,
+            "deadActive": 0,
+            "particles": 9,
+            "bullets": 1,
+            "pickups": 7,
+            "hp": 0,
+            "maxHp": 14,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-encantado",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "encantado",
+          "char": "maga",
+          "realMs": 4918,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 4.893399999976166,
+            "level": 1,
+            "kills": 7,
+            "enemies": 21,
+            "enemiesNear": 20,
+            "deadActive": 0,
+            "particles": 8,
+            "bullets": 0,
+            "pickups": 7,
+            "hp": 0,
+            "maxHp": 12,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-ciudad",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "ciudad",
+          "char": "caballero",
+          "realMs": 6355,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 6.05850000001194,
+            "level": 1,
+            "kills": 0,
+            "enemies": 23,
+            "enemiesNear": 23,
+            "deadActive": 0,
+            "particles": 5,
+            "bullets": 0,
+            "pickups": 1,
+            "hp": 0,
+            "maxHp": 34,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-carcel",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "carcel",
+          "char": "druida",
+          "realMs": 5443,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 5.018400000011931,
+            "level": 1,
+            "kills": 0,
+            "enemies": 23,
+            "enemiesNear": 23,
+            "deadActive": 0,
+            "particles": 1,
+            "bullets": 0,
+            "pickups": 2,
+            "hp": 0,
+            "maxHp": 19,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-carretera",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "carretera",
+          "char": "clerica",
+          "realMs": 4530,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 4.134899999999996,
+            "level": 1,
+            "kills": 0,
+            "enemies": 24,
+            "enemiesNear": 24,
+            "deadActive": 0,
+            "particles": 5,
+            "bullets": 0,
+            "pickups": 2,
+            "hp": 0,
+            "maxHp": 18,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-puerto",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "puerto",
+          "char": "nigromante",
+          "realMs": 6353,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 6.007699999964256,
+            "level": 1,
+            "kills": 0,
+            "enemies": 25,
+            "enemiesNear": 25,
+            "deadActive": 0,
+            "particles": 4,
+            "bullets": 0,
+            "pickups": 0,
+            "hp": 0,
+            "maxHp": 13,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R1-NAT-mina",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "map": "mina",
+          "char": "alquimista",
+          "realMs": 4525,
+          "sample": {
+            "state": "gameover",
+            "elapsed": 4.171200000011918,
+            "level": 1,
+            "kills": 0,
+            "enemies": 23,
+            "enemiesNear": 23,
+            "deadActive": 0,
+            "particles": 5,
+            "bullets": 0,
+            "pickups": 0,
+            "hp": 0,
+            "maxHp": 15,
+            "maxEn": 650
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        }
+      ],
+      "endedAt": "2026-12-05T15:10:46.574Z"
+    },
+    {
+      "id": "R2",
+      "name": "miniboss-boss-evoluciones-habilidades",
+      "startedAt": "2026-12-05T15:10:46.575Z",
+      "tests": [
+        {
+          "id": "R2-MINI-bosque-m_rey_ciervo",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "bosque",
+          "mini": "m_rey_ciervo",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_rey_ciervo",
+              "name": "Rey de los ciervos",
+              "hp": 384,
+              "maxHp": 384,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 283,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 384,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.22732279669884
+                },
+                {
+                  "i": 120,
+                  "hp": 384,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 44.536619047696576
+                },
+                {
+                  "i": 240,
+                  "hp": 346,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.7001213189527362
+                },
+                {
+                  "i": 360,
+                  "hp": 319,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.7565512482291267
+                },
+                {
+                  "i": 480,
+                  "hp": 310,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 21.908359222063044
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -2137023158254,
+              "enemies": 28,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-bosque-m_abuelo",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "bosque",
+          "mini": "m_abuelo",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_abuelo",
+              "name": "Abuelo de las esporas",
+              "hp": 416,
+              "maxHp": 416,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 302,
+              "hitsOnPlayer": 2,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 416,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.4103666306918
+                },
+                {
+                  "i": 120,
+                  "hp": 416,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 123.77904531881273
+                },
+                {
+                  "i": 240,
+                  "hp": 397,
+                  "dead": false,
+                  "playerHp": 8,
+                  "dist": 0.6321825202770867
+                },
+                {
+                  "i": 360,
+                  "hp": 370,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.34048490370548123
+                },
+                {
+                  "i": 480,
+                  "hp": 342,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.612248970661657
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1050346449931,
+              "enemies": 29,
+              "pickups": 3
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-bosque-m_reina_av",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "bosque",
+          "mini": "m_reina_av",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_reina_av",
+              "name": "Reina avispa",
+              "hp": 352,
+              "maxHp": 352,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 249,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 352,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.1492279657837
+                },
+                {
+                  "i": 120,
+                  "hp": 352,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 91.52783636201336
+                },
+                {
+                  "i": 240,
+                  "hp": 315,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.3331250629827767
+                },
+                {
+                  "i": 360,
+                  "hp": 288,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.3722364326475511
+                },
+                {
+                  "i": 480,
+                  "hp": 268,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 63.24041199671021
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -998391206807,
+              "enemies": 31,
+              "pickups": 3
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-desierto-m_centinela",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "desierto",
+          "mini": "m_centinela",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_centinela",
+              "name": "Centinela momia",
+              "hp": 672,
+              "maxHp": 672,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 549,
+              "hitsOnPlayer": 2,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 672,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.3505521717614
+                },
+                {
+                  "i": 120,
+                  "hp": 672,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 115.88806528532649
+                },
+                {
+                  "i": 240,
+                  "hp": 654,
+                  "dead": false,
+                  "playerHp": 6,
+                  "dist": 0.5889240443595407
+                },
+                {
+                  "i": 360,
+                  "hp": 626,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.39386772632718176
+                },
+                {
+                  "i": 480,
+                  "hp": 588,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.642608760516304
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1039781598553,
+              "enemies": 30,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-desierto-m_escarabajo",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "desierto",
+          "mini": "m_escarabajo",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_escarabajo",
+              "name": "Escarabajo real",
+              "hp": 624,
+              "maxHp": 624,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 524,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 624,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.2637951763055
+                },
+                {
+                  "i": 120,
+                  "hp": 624,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 105.39046883516144
+                },
+                {
+                  "i": 240,
+                  "hp": 587,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.4384476848805377
+                },
+                {
+                  "i": 360,
+                  "hp": 560,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.17791797612927965
+                },
+                {
+                  "i": 480,
+                  "hp": 533,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 6.580919899383368
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -975085220129,
+              "enemies": 29,
+              "pickups": 1
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-desierto-m_djinn",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "desierto",
+          "mini": "m_djinn",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_djinn",
+              "name": "Gran genio",
+              "hp": 504,
+              "maxHp": 504,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 362,
+              "hitsOnPlayer": 2,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 504,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.26889439428095
+                },
+                {
+                  "i": 120,
+                  "hp": 495,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 106.63182360725911
+                },
+                {
+                  "i": 240,
+                  "hp": 459,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.4123549670965174
+                },
+                {
+                  "i": 360,
+                  "hp": 431,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.48788732147440256
+                },
+                {
+                  "i": 480,
+                  "hp": 392,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.16272497675946826
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -962656779609,
+              "enemies": 29,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-selva-m_caiman",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "selva",
+          "mini": "m_caiman",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_caiman",
+              "name": "Caimán ancestral",
+              "hp": 864,
+              "maxHp": 864,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 748,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 864,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.2513343310716
+                },
+                {
+                  "i": 120,
+                  "hp": 864,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 31.04937322851555
+                },
+                {
+                  "i": 240,
+                  "hp": 824,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.22017811719244224
+                },
+                {
+                  "i": 360,
+                  "hp": 795,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.3242238633425304
+                },
+                {
+                  "i": 480,
+                  "hp": 775,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 18.97264038333093
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1078784798736,
+              "enemies": 31,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-selva-m_gorila",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "selva",
+          "mini": "m_gorila",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_gorila",
+              "name": "Rey gorila",
+              "hp": 921.5999999999999,
+              "maxHp": 921.5999999999999,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 771.5999999999999,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 921.5999999999999,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.30454834514006
+                },
+                {
+                  "i": 120,
+                  "hp": 921.5999999999999,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 110.32160226414528
+                },
+                {
+                  "i": 240,
+                  "hp": 883.5999999999999,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.5353235817213959
+                },
+                {
+                  "i": 360,
+                  "hp": 836.5999999999999,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.8194913834679804
+                },
+                {
+                  "i": 480,
+                  "hp": 798.5999999999999,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.11707247658951164
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1018230146975.4,
+              "enemies": 30,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-selva-m_ojo",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "selva",
+          "mini": "m_ojo",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_ojo",
+              "name": "Ojo del templo",
+              "hp": 662.4,
+              "maxHp": 662.4,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 536.4,
+              "hitsOnPlayer": 2,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 662.4,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.39152374735363
+                },
+                {
+                  "i": 120,
+                  "hp": 662.4,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 120.82225793243786
+                },
+                {
+                  "i": 240,
+                  "hp": 643.4,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.8301299708290495
+                },
+                {
+                  "i": 360,
+                  "hp": 614.4,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.9938846600882467
+                },
+                {
+                  "i": 480,
+                  "hp": 585.4,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.5943152187987736
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -976198252046.6,
+              "enemies": 32,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-frondoso-m_caballero",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "frondoso",
+          "mini": "m_caballero",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_caballero",
+              "name": "Caballero sin rostro",
+              "hp": 1071.36,
+              "maxHp": 1071.36,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 969.3599999999999,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1071.36,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.33107241142847
+                },
+                {
+                  "i": 120,
+                  "hp": 1071.36,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 113.53101428503159
+                },
+                {
+                  "i": 240,
+                  "hp": 1034.36,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.7818556863935571
+                },
+                {
+                  "i": 360,
+                  "hp": 1006.3599999999999,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.6552430203339598
+                },
+                {
+                  "i": 480,
+                  "hp": 988.3599999999999,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 72.99993996945776
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1067546973623.64,
+              "enemies": 33,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-frondoso-m_gargola",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "frondoso",
+          "mini": "m_gargola",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_gargola",
+              "name": "Gárgola mayor",
+              "hp": 1209.6,
+              "maxHp": 1209.6,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1089.6,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1209.6,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.436424497938
+                },
+                {
+                  "i": 120,
+                  "hp": 1209.6,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 126.27861675268865
+                },
+                {
+                  "i": 240,
+                  "hp": 1182.6,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.5672581320584797
+                },
+                {
+                  "i": 360,
+                  "hp": 1145.6,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.9167746318714021
+                },
+                {
+                  "i": 480,
+                  "hp": 1117.6,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.8347466859042945
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -949902563026.4,
+              "enemies": 29,
+              "pickups": 1
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-frondoso-m_medusa",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "frondoso",
+          "mini": "m_medusa",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "m_medusa",
+              "name": "Gran medusa",
+              "hp": 829.4399999999998,
+              "maxHp": 829.4399999999998,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 687.4399999999998,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 829.4399999999998,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.34844153425865
+                },
+                {
+                  "i": 120,
+                  "hp": 829.4399999999998,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 115.63267814749055
+                },
+                {
+                  "i": 240,
+                  "hp": 802.4399999999998,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.11774678477036797
+                },
+                {
+                  "i": 360,
+                  "hp": 764.4399999999998,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.278240084448213
+                },
+                {
+                  "i": 480,
+                  "hp": 724.4399999999998,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.16658900322514
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1056151814327.56,
+              "enemies": 30,
+              "pickups": 1
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-encantado-xm_arbol",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "encantado",
+          "mini": "xm_arbol",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_arbol",
+              "name": "Sauce llorón",
+              "hp": 1060.0403288931982,
+              "maxHp": 1060.0403288931982,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 935.0403288931982,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1060.0403288931982,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.3953445653871
+                },
+                {
+                  "i": 120,
+                  "hp": 1060.0403288931982,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 121.27570889458198
+                },
+                {
+                  "i": 240,
+                  "hp": 1030.0403288931982,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.31146252211111897
+                },
+                {
+                  "i": 360,
+                  "hp": 1002.0403288931982,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.042961781849734225
+                },
+                {
+                  "i": 480,
+                  "hp": 973.0403288931982,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.5971772605418441
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1036752857479.9597,
+              "enemies": 38,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-encantado-xm_aquelarre",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "encantado",
+          "mini": "xm_aquelarre",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_aquelarre",
+              "name": "Gran bruja del aquelarre",
+              "hp": 946.4645793689269,
+              "maxHp": 946.4645793689269,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 815.4645793689269,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 946.4645793689269,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.26113215219345
+                },
+                {
+                  "i": 120,
+                  "hp": 946.4645793689269,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 105.06824291760172
+                },
+                {
+                  "i": 240,
+                  "hp": 920.4645793689269,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.32910860833375766
+                },
+                {
+                  "i": 360,
+                  "hp": 873.4645793689269,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.07858163493130665
+                },
+                {
+                  "i": 480,
+                  "hp": 843.4645793689269,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.6598326095391259
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -966492358780.5354,
+              "enemies": 29,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-encantado-xm_lobo_f",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "encantado",
+          "mini": "xm_lobo_f",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_lobo_f",
+              "name": "Lobo de las ánimas",
+              "hp": 1022.1817457184411,
+              "maxHp": 1022.1817457184411,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 911.1817457184411,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1022.1817457184411,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.1181053134758
+                },
+                {
+                  "i": 120,
+                  "hp": 1013.1817457184411,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 88.45094355422553
+                },
+                {
+                  "i": 240,
+                  "hp": 975.1817457184411,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 10.520278236335026
+                },
+                {
+                  "i": 360,
+                  "hp": 948.1817457184411,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.46782493690995564
+                },
+                {
+                  "i": 480,
+                  "hp": 920.1817457184411,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.06509461921521753
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -984285362937.8182,
+              "enemies": 29,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-ciudad-xm_zombi_g",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "ciudad",
+          "mini": "xm_zombi_g",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_zombi_g",
+              "name": "Tanque infectado",
+              "hp": 1309.2868267546507,
+              "maxHp": 1309.2868267546507,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1195.2868267546507,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1309.2868267546507,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.35882277155963
+                },
+                {
+                  "i": 120,
+                  "hp": 1309.2868267546507,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 116.88880786090222
+                },
+                {
+                  "i": 240,
+                  "hp": 1281.2868267546507,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.49225254661824014
+                },
+                {
+                  "i": 360,
+                  "hp": 1252.2868267546507,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.4068112255038397
+                },
+                {
+                  "i": 480,
+                  "hp": 1224.2868267546507,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.28015021187871836
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -973535507446.7131,
+              "enemies": 31,
+              "pickups": 1
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-ciudad-xm_auto_b",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "ciudad",
+          "mini": "xm_auto_b",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_auto_b",
+              "name": "Camión de bomberos poseído",
+              "hp": 1224.816708899512,
+              "maxHp": 1224.816708899512,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1122.816708899512,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1224.816708899512,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.078299924813
+                },
+                {
+                  "i": 120,
+                  "hp": 1224.816708899512,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 82.94554340455844
+                },
+                {
+                  "i": 240,
+                  "hp": 1196.816708899512,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 22.082897146485795
+                },
+                {
+                  "i": 360,
+                  "hp": 1169.816708899512,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.4060383267492143
+                },
+                {
+                  "i": 480,
+                  "hp": 1141.816708899512,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.35203224135733163
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1015106118954.1833,
+              "enemies": 28,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-ciudad-xm_rata_r",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "ciudad",
+          "mini": "xm_rata_r",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_rata_r",
+              "name": "Rey de las ratas",
+              "hp": 1098.1115321168038,
+              "maxHp": 1098.1115321168038,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 968.1115321168038,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1098.1115321168038,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.2011943144567
+                },
+                {
+                  "i": 120,
+                  "hp": 1098.1115321168038,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 97.7391193183653
+                },
+                {
+                  "i": 240,
+                  "hp": 1078.1115321168038,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.27958895627449587
+                },
+                {
+                  "i": 360,
+                  "hp": 1041.1115321168038,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.5320203763315343
+                },
+                {
+                  "i": 480,
+                  "hp": 1004.1115321168038,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.3227237542523842
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -947959178734.8884,
+              "enemies": 35,
+              "pickups": 2
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-carcel-xm_alcaide_m",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "carcel",
+          "mini": "xm_alcaide_m",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_alcaide_m",
+              "name": "Jefe de guardia",
+              "hp": 1507.758655948554,
+              "maxHp": 1507.758655948554,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1450.758655948554,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1507.758655948554,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.37757559090886
+                },
+                {
+                  "i": 120,
+                  "hp": 1507.758655948554,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 126.28311670327
+                },
+                {
+                  "i": 240,
+                  "hp": 1488.758655948554,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.4107631526643366
+                },
+                {
+                  "i": 360,
+                  "hp": 1470.758655948554,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.7178884384676251
+                },
+                {
+                  "i": 480,
+                  "hp": 1450.758655948554,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 100.87835853062543
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -996463666231.2413,
+              "enemies": 27,
+              "pickups": 22
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-carcel-xm_boxeo",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "carcel",
+          "mini": "xm_boxeo",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_boxeo",
+              "name": "Campeón del patio",
+              "hp": 1649.1110299437307,
+              "maxHp": 1649.1110299437307,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1545.1110299437307,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1649.1110299437307,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.2566521486818
+                },
+                {
+                  "i": 120,
+                  "hp": 1649.1110299437307,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 103.73930117142957
+                },
+                {
+                  "i": 240,
+                  "hp": 1612.1110299437307,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.4765085628448129
+                },
+                {
+                  "i": 360,
+                  "hp": 1584.1110299437307,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.05600750906075293
+                },
+                {
+                  "i": 480,
+                  "hp": 1564.1110299437307,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 44.96932704620281
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1074124198070.8889,
+              "enemies": 27,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-carcel-xm_perro_k",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "carcel",
+          "mini": "xm_perro_k",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_perro_k",
+              "name": "Jauría K9",
+              "hp": 1319.2888239549848,
+              "maxHp": 1319.2888239549848,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1198.2888239549848,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1319.2888239549848,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.0717960048087
+                },
+                {
+                  "i": 120,
+                  "hp": 1319.2888239549848,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 83.41799847101645
+                },
+                {
+                  "i": 240,
+                  "hp": 1291.2888239549848,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.438135902038101
+                },
+                {
+                  "i": 360,
+                  "hp": 1254.2888239549848,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.06778512693972899
+                },
+                {
+                  "i": 480,
+                  "hp": 1217.2888239549848,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 52.383808053327954
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1056870785875.7112,
+              "enemies": 30,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-carretera-xm_moto",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "carretera",
+          "mini": "xm_moto",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_moto",
+              "name": "Moto del infierno",
+              "hp": 1576.9279631200645,
+              "maxHp": 1576.9279631200645,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1491.9279631200645,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1576.9279631200645,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 302.99916913710484
+                },
+                {
+                  "i": 120,
+                  "hp": 1576.9279631200645,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 89.80047871212336
+                },
+                {
+                  "i": 240,
+                  "hp": 1547.9279631200645,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.0939520823525093
+                },
+                {
+                  "i": 360,
+                  "hp": 1519.9279631200645,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.3380155582651107
+                },
+                {
+                  "i": 480,
+                  "hp": 1491.9279631200645,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 54.94624517343293
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -962489521073.072,
+              "enemies": 30,
+              "pickups": 2
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-carretera-xm_camionero",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "carretera",
+          "mini": "xm_camionero",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_camionero",
+              "name": "Rey de la ruta",
+              "hp": 1787.1850248694063,
+              "maxHp": 1787.1850248694063,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1787.1850248694063,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1787.1850248694063,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.3750347410133
+                },
+                {
+                  "i": 120,
+                  "hp": 1787.1850248694063,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 159.74308100473021
+                },
+                {
+                  "i": 240,
+                  "hp": 1787.1850248694063,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 86.64507111581828
+                },
+                {
+                  "i": 360,
+                  "hp": 1787.1850248694063,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 43.94728269586707
+                },
+                {
+                  "i": 480,
+                  "hp": 1787.1850248694063,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 15.612273917016102
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -975778560180.815,
+              "enemies": 27,
+              "pickups": 4
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-carretera-xm_alce",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "carretera",
+          "mini": "xm_alce",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_alce",
+              "name": "Alce gigante",
+              "hp": 1682.0564939947353,
+              "maxHp": 1682.0564939947353,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1571.0564939947353,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1682.0564939947353,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.1476315329644
+                },
+                {
+                  "i": 120,
+                  "hp": 1682.0564939947353,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 180.76789646052035
+                },
+                {
+                  "i": 240,
+                  "hp": 1646.0564939947353,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.12411826004057865
+                },
+                {
+                  "i": 360,
+                  "hp": 1618.0564939947353,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.10295905893640563
+                },
+                {
+                  "i": 480,
+                  "hp": 1600.0564939947353,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 52.04170506242446
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1025165024942.9435,
+              "enemies": 29,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-puerto-xm_tiburon",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "puerto",
+          "mini": "xm_tiburon",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_tiburon",
+              "name": "Gran blanco",
+              "hp": 1935.1439976878844,
+              "maxHp": 1935.1439976878844,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1839.1439976878844,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1935.1439976878844,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.0056538826262
+                },
+                {
+                  "i": 120,
+                  "hp": 1935.1439976878844,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 74.1553722999513
+                },
+                {
+                  "i": 240,
+                  "hp": 1926.1439976878844,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.08131987773387782
+                },
+                {
+                  "i": 360,
+                  "hp": 1896.1439976878844,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.5275710500316936
+                },
+                {
+                  "i": 480,
+                  "hp": 1869.1439976878844,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 49.730901799835685
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1043228349956.856,
+              "enemies": 30,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-puerto-xm_pirata",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "puerto",
+          "mini": "xm_pirata",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_pirata",
+              "name": "Contramaestre fantasma",
+              "hp": 1817.862543282558,
+              "maxHp": 1817.862543282558,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1675.862543282558,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1817.862543282558,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.29170389799526
+                },
+                {
+                  "i": 120,
+                  "hp": 1817.862543282558,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 108.76742415961746
+                },
+                {
+                  "i": 240,
+                  "hp": 1781.862543282558,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.3965221637440453
+                },
+                {
+                  "i": 360,
+                  "hp": 1751.862543282558,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.31310680960631077
+                },
+                {
+                  "i": 480,
+                  "hp": 1722.862543282558,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.577901220519488
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -949289529369.1375,
+              "enemies": 29,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-puerto-xm_cangrejo",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "puerto",
+          "mini": "xm_cangrejo",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_cangrejo",
+              "name": "Cangrejo coloso",
+              "hp": 2052.4254520932104,
+              "maxHp": 2052.4254520932104,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1986.4254520932104,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 2052.4254520932104,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.33866876340636
+                },
+                {
+                  "i": 120,
+                  "hp": 2052.4254520932104,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 114.45017287436065
+                },
+                {
+                  "i": 240,
+                  "hp": 2052.4254520932104,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 34.632416431859134
+                },
+                {
+                  "i": 360,
+                  "hp": 2042.4254520932104,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.16696758773649922
+                },
+                {
+                  "i": 480,
+                  "hp": 2015.4254520932104,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.5437696436186819
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -976289097904.5746,
+              "enemies": 27,
+              "pickups": 1
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-mina-xm_topo_g",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "mina",
+          "mini": "xm_topo_g",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_topo_g",
+              "name": "Topo coloso",
+              "hp": 2093.428215231367,
+              "maxHp": 2093.428215231367,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1937.4282152313672,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 2093.428215231367,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.12150292158924
+                },
+                {
+                  "i": 120,
+                  "hp": 2093.428215231367,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 57.506439347821654
+                },
+                {
+                  "i": 240,
+                  "hp": 2044.4282152313672,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.18131195200224315
+                },
+                {
+                  "i": 360,
+                  "hp": 2005.4282152313672,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.3268335490946417
+                },
+                {
+                  "i": 480,
+                  "hp": 1975.4282152313672,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 28.250806492784527
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1070117438578.5718,
+              "enemies": 28,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-mina-xm_vagon",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "mina",
+          "mini": "xm_vagon",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_vagon",
+              "name": "Tren minero",
+              "hp": 2028.008583505387,
+              "maxHp": 2028.008583505387,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1925.008583505387,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 2028.008583505387,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 302.951142922568
+                },
+                {
+                  "i": 120,
+                  "hp": 2028.008583505387,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 8.747680747772609
+                },
+                {
+                  "i": 240,
+                  "hp": 1991.008583505387,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.518734980389986
+                },
+                {
+                  "i": 360,
+                  "hp": 1964.008583505387,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.34345376635054686
+                },
+                {
+                  "i": 480,
+                  "hp": 1954.008583505387,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.12596483929136684
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1034600941387.9915,
+              "enemies": 33,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-MINI-mina-xm_cristal",
+          "status": "PASS",
+          "type": "assisted-spawn+combat-sim",
+          "map": "mina",
+          "mini": "xm_cristal",
+          "r": {
+            "ok": true,
+            "before": {
+              "pushed": true,
+              "id": "xm_cristal",
+              "name": "Corazón de cristal",
+              "hp": 1831.7496883274462,
+              "maxHp": 1831.7496883274462,
+              "r": 11
+            },
+            "afterNatural": {
+              "dead": false,
+              "hp": 1718.7496883274462,
+              "hitsOnPlayer": 1,
+              "hpSamples": [
+                {
+                  "i": 0,
+                  "hp": 1831.7496883274462,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 303.3885355080958
+                },
+                {
+                  "i": 120,
+                  "hp": 1831.7496883274462,
+                  "dead": false,
+                  "playerHp": 17,
+                  "dist": 120.4840489817752
+                },
+                {
+                  "i": 240,
+                  "hp": 1802.7496883274462,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.09781303786960817
+                },
+                {
+                  "i": 360,
+                  "hp": 1774.7496883274462,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.2681304019842534
+                },
+                {
+                  "i": 480,
+                  "hp": 1746.7496883274462,
+                  "dead": false,
+                  "playerHp": 0,
+                  "dist": 0.8642758612737286
+                }
+              ]
+            },
+            "after": {
+              "dead": true,
+              "hp": -1048912838507.2504,
+              "enemies": 30,
+              "pickups": 0
+            }
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-bosque",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "bosque",
+          "boss": {
+            "id": "fin_bosque",
+            "name": "Reina de las Flores",
+            "hp": 2400,
+            "maxHp": 2400
+          },
+          "realMs": 8134,
+          "mid": {
+            "exists": true,
+            "hp": 2344,
+            "maxHp": 2400,
+            "state": "playing",
+            "enemies": 22,
+            "playerHp": 17,
+            "elapsed": 8.133000000000038
+          },
+          "end": {
+            "state": "won",
+            "won": true,
+            "overlay": true,
+            "enemies": 8
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-desierto",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "desierto",
+          "boss": {
+            "id": "fin_desierto",
+            "name": "Faraón Eterno",
+            "hp": 3400,
+            "maxHp": 3400
+          },
+          "realMs": 8148,
+          "mid": {
+            "exists": true,
+            "hp": 3377,
+            "maxHp": 3400,
+            "state": "playing",
+            "enemies": 25,
+            "playerHp": 17,
+            "elapsed": 8.149700000000038
+          },
+          "end": {
+            "state": "won",
+            "won": true,
+            "overlay": true,
+            "enemies": 6
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-selva",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "selva",
+          "boss": {
+            "id": "fin_selva",
+            "name": "Serpiente Emplumada",
+            "hp": 3800,
+            "maxHp": 3800
+          },
+          "realMs": 8139,
+          "mid": {
+            "exists": true,
+            "hp": 3779,
+            "maxHp": 3800,
+            "state": "playing",
+            "enemies": 22,
+            "playerHp": 17,
+            "elapsed": 8.149700000000042
+          },
+          "end": {
+            "state": "won",
+            "won": true,
+            "overlay": true,
+            "enemies": 8
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-frondoso",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "frondoso",
+          "boss": {
+            "id": "fin_frondoso",
+            "name": "Huargo Primigenio",
+            "hp": 4200,
+            "maxHp": 4200
+          },
+          "realMs": 8142,
+          "mid": {
+            "exists": true,
+            "hp": 4200,
+            "maxHp": 4200,
+            "state": "playing",
+            "enemies": 12,
+            "playerHp": 7,
+            "elapsed": 8.127600000000038
+          },
+          "end": {
+            "state": "won",
+            "won": true,
+            "overlay": true,
+            "enemies": 7
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-encantado",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "encantado",
+          "boss": {
+            "id": "fin_encantado",
+            "name": "Abuela Raíz",
+            "hp": 4600,
+            "maxHp": 4600
+          },
+          "realMs": 8115,
+          "mid": {
+            "exists": true,
+            "hp": 4503,
+            "maxHp": 4600,
+            "state": "playing",
+            "enemies": 18,
+            "playerHp": 17,
+            "elapsed": 8.110900000000044
+          },
+          "end": {
+            "state": "won",
+            "won": true,
+            "overlay": true,
+            "enemies": 8
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-ciudad",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "ciudad",
+          "boss": {
+            "id": "fin_ciudad",
+            "name": "Alcalde Putrefacto",
+            "hp": 5000,
+            "maxHp": 5000
+          },
+          "realMs": 7019,
+          "mid": {
+            "exists": true,
+            "hp": 5000,
+            "maxHp": 5000,
+            "state": "gameover",
+            "enemies": 25,
+            "playerHp": 0,
+            "elapsed": 6.722299999976187
+          },
+          "end": {
+            "state": "gameover",
+            "won": false,
+            "overlay": true,
+            "enemies": 25
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-carcel",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "carcel",
+          "boss": {
+            "id": "fin_carcel",
+            "name": "El Alcaide",
+            "hp": 5400,
+            "maxHp": 5400
+          },
+          "realMs": 7829,
+          "mid": {
+            "exists": true,
+            "hp": 5389,
+            "maxHp": 5400,
+            "state": "gameover",
+            "enemies": 25,
+            "playerHp": 0,
+            "elapsed": 7.5530000000357935
+          },
+          "end": {
+            "state": "gameover",
+            "won": false,
+            "overlay": true,
+            "enemies": 25
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-carretera",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "carretera",
+          "boss": {
+            "id": "fin_carretera",
+            "name": "Camión Fantasma",
+            "hp": 5800,
+            "maxHp": 5800
+          },
+          "realMs": 6574,
+          "mid": {
+            "exists": true,
+            "hp": 5800,
+            "maxHp": 5800,
+            "state": "gameover",
+            "enemies": 22,
+            "playerHp": 0,
+            "elapsed": 6.312299999976182
+          },
+          "end": {
+            "state": "gameover",
+            "won": false,
+            "overlay": true,
+            "enemies": 22
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-puerto",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "puerto",
+          "boss": {
+            "id": "fin_puerto",
+            "name": "Kraken del Faro",
+            "hp": 6200,
+            "maxHp": 6200
+          },
+          "realMs": 8143,
+          "mid": {
+            "exists": true,
+            "hp": 6177,
+            "maxHp": 6200,
+            "state": "playing",
+            "enemies": 25,
+            "playerHp": 17,
+            "elapsed": 8.141600000047722
+          },
+          "end": {
+            "state": "won",
+            "won": true,
+            "overlay": true,
+            "enemies": 10
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-BOSS-mina",
+          "status": "PASS",
+          "type": "gameplay-real+assisted-finish",
+          "map": "mina",
+          "boss": {
+            "id": "fin_mina",
+            "name": "Gólem de Cristal",
+            "hp": 6600,
+            "maxHp": 6600
+          },
+          "realMs": 5004,
+          "mid": {
+            "exists": true,
+            "hp": 6600,
+            "maxHp": 6600,
+            "state": "gameover",
+            "enemies": 21,
+            "playerHp": 0,
+            "elapsed": 4.678000000000004
+          },
+          "end": {
+            "state": "gameover",
+            "won": false,
+            "overlay": true,
+            "enemies": 21
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-spark",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "spark",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "spark",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 10,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-dagger",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "dagger",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "dagger",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 16,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-hoz",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "hoz",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "hoz",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 33,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-prisma",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "prisma",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "prisma",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 29,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-rayo",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "rayo",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "rayo",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 22,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-pulse",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "pulse",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "pulse",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 28,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-orb",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "orb",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "orb",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 32,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-arco",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "arco",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "arco",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 24,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-fuego",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "fuego",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "fuego",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 19,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-espada",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "espada",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "espada",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 33,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-zarza",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "zarza",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "zarza",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 24,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-luz",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "luz",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "luz",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 20,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-craneo",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "craneo",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "craneo",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 17,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-frasco",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "frasco",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "frasco",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 29,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-EVO-pico",
+          "status": "PASS",
+          "type": "assisted-evo+sim",
+          "weapon": "pico",
+          "evo": {
+            "offered": true,
+            "hasEvo": true,
+            "dup": 1,
+            "weapons": [
+              {
+                "id": "pico",
+                "lv": 8,
+                "evo": true
+              }
+            ]
+          },
+          "sim": {
+            "ended": "timeout",
+            "maxEnemies": 32,
+            "errors": []
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-farolera",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "farolera",
+          "s": {
+            "state": "playing",
+            "hp": 17,
+            "elapsed": 4.161899999988075,
+            "kills": 1
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-rastreador",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "rastreador",
+          "s": {
+            "state": "playing",
+            "hp": 16,
+            "elapsed": 4.161599999976154,
+            "kills": 4
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-guardian",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "guardian",
+          "s": {
+            "state": "playing",
+            "hp": 25,
+            "elapsed": 4.159899999999997,
+            "kills": 0
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-elfa",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "elfa",
+          "s": {
+            "state": "playing",
+            "hp": 14,
+            "elapsed": 4.1718999999999955,
+            "kills": 12
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-maga",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "maga",
+          "s": {
+            "state": "playing",
+            "hp": 12,
+            "elapsed": 4.172399999999995,
+            "kills": 14
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-caballero",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "caballero",
+          "s": {
+            "state": "playing",
+            "hp": 34,
+            "elapsed": 4.157900000023837,
+            "kills": 0
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-druida",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "druida",
+          "s": {
+            "state": "playing",
+            "hp": 19,
+            "elapsed": 4.137199999988076,
+            "kills": 5
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-clerica",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "clerica",
+          "s": {
+            "state": "playing",
+            "hp": 18,
+            "elapsed": 4.1838000000476825,
+            "kills": 3
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-nigromante",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "nigromante",
+          "s": {
+            "state": "playing",
+            "hp": 13,
+            "elapsed": 4.183099999999995,
+            "kills": 4
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-alquimista",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "alquimista",
+          "s": {
+            "state": "playing",
+            "hp": 15,
+            "elapsed": 4.161600000011918,
+            "kills": 17
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-circe",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "circe",
+          "s": {
+            "state": "playing",
+            "hp": 13,
+            "elapsed": 4.162099999999999,
+            "kills": 8
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-cazador",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "cazador",
+          "s": {
+            "state": "playing",
+            "hp": 20,
+            "elapsed": 4.154899999964233,
+            "kills": 13
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-preso",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "preso",
+          "s": {
+            "state": "playing",
+            "hp": 24,
+            "elapsed": 4.160800000035761,
+            "kills": 2
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-valentina",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "valentina",
+          "s": {
+            "state": "playing",
+            "hp": 17,
+            "elapsed": 4.179500000023842,
+            "kills": 4
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-capitan",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "capitan",
+          "s": {
+            "state": "playing",
+            "hp": 24.033320000000003,
+            "elapsed": 4.194699999964235,
+            "kills": 0
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R2-SKILL-minero",
+          "status": "PASS",
+          "type": "gameplay-real",
+          "char": "minero",
+          "s": {
+            "state": "playing",
+            "hp": 30,
+            "elapsed": 4.179899999988076,
+            "kills": 6
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        }
+      ],
+      "endedAt": "2026-12-05T15:13:45.460Z"
+    },
+    {
+      "id": "R3",
+      "name": "partidas-prolongadas-reales",
+      "startedAt": "2026-12-05T15:13:45.461Z",
+      "tests": [
+        {
+          "id": "R3-LONG-3min-clasico",
+          "status": "PASS",
+          "type": "gameplay-real-normal-speed",
+          "cfg": {
+            "map": "bosque",
+            "diff": "normal",
+            "char": "farolera",
+            "mods": [],
+            "ms": 180000,
+            "label": "3min-clasico"
+          },
+          "realMs": 7597,
+          "maxEnemies": 26,
+          "samples": [
+            {
+              "realMs": 7597,
+              "elapsed": 7.299700000000031,
+              "state": "gameover",
+              "enemies": 26,
+              "particles": 16,
+              "bullets": 1,
+              "pickups": 10,
+              "level": 1,
+              "kills": 9,
+              "hp": 0,
+              "maxHp": 17,
+              "mem": {
+                "usedJSHeapSize": 10000000
+              }
+            }
+          ],
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R3-LONG-3min-pesadilla",
+          "status": "PASS",
+          "type": "gameplay-real-normal-speed",
+          "cfg": {
+            "map": "encantado",
+            "diff": "normal",
+            "char": "circe",
+            "mods": [
+              "horda"
+            ],
+            "ms": 180000,
+            "label": "3min-pesadilla"
+          },
+          "realMs": 4594,
+          "maxEnemies": 23,
+          "samples": [
+            {
+              "realMs": 4594,
+              "elapsed": 4.3389,
+              "state": "gameover",
+              "enemies": 23,
+              "particles": 8,
+              "bullets": 0,
+              "pickups": 6,
+              "level": 1,
+              "kills": 2,
+              "hp": 0,
+              "maxHp": 13,
+              "mem": {
+                "usedJSHeapSize": 15200000
+              }
+            }
+          ],
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R3-LONG-5min-mina",
+          "status": "PASS",
+          "type": "gameplay-real-normal-speed",
+          "cfg": {
+            "map": "mina",
+            "diff": "dificil",
+            "char": "minero",
+            "mods": [
+              "veloz"
+            ],
+            "ms": 300000,
+            "label": "5min-mina"
+          },
+          "realMs": 5422,
+          "maxEnemies": 30,
+          "samples": [
+            {
+              "realMs": 5422,
+              "elapsed": 5.335200000035773,
+              "state": "gameover",
+              "enemies": 30,
+              "particles": 8,
+              "bullets": 0,
+              "pickups": 0,
+              "level": 1,
+              "kills": 0,
+              "hp": 0,
+              "maxHp": 30,
+              "mem": {
+                "usedJSHeapSize": 10000000
+              }
+            }
+          ],
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        }
+      ],
+      "endedAt": "2026-12-05T15:14:05.865Z"
+    },
+    {
+      "id": "R4",
+      "name": "colisiones-limpieza-estabilidad",
+      "startedAt": "2026-12-05T15:14:05.866Z",
+      "tests": [
+        {
+          "id": "R4-GEO-bosque",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "bosque",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 24
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 28
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 600,
+                "hp": 17,
+                "enemies": 32
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 38
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 600,
+                "y": 600,
+                "hp": 17,
+                "enemies": 38
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 43
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 43
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-desierto",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "desierto",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 24
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 26
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 600,
+                "hp": 17,
+                "enemies": 31
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 35
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 600,
+                "y": 600,
+                "hp": 17,
+                "enemies": 41
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 43
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 43
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-selva",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "selva",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 25
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 27
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 600,
+                "hp": 17,
+                "enemies": 32
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 37
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 600,
+                "y": 600,
+                "hp": 17,
+                "enemies": 39
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 43
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 43
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-frondoso",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "frondoso",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 25
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 29
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 600,
+                "hp": 17,
+                "enemies": 32
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 35
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 600,
+                "y": 600,
+                "hp": 17,
+                "enemies": 40
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 45
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 45
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-encantado",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "encantado",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 24
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 26
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 600,
+                "hp": 17,
+                "enemies": 34
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 38
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 600,
+                "y": 600,
+                "hp": 17,
+                "enemies": 40
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 42
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 42
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-ciudad",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "ciudad",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 24
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 26
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 600,
+                "hp": 17,
+                "enemies": 34
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 36
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 601.7334276261902,
+                "y": 551.4877264957812,
+                "hp": 17,
+                "enemies": 39
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 1.7334276261902062,
+                "y": -48.5122735042188,
+                "hp": 17,
+                "enemies": 43
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 43
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-carcel",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "carcel",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 169.5,
+                "y": 0,
+                "hp": 17,
+                "enemies": 22
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": -97.5,
+                "y": 0,
+                "hp": 17,
+                "enemies": 27
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": -97.5,
+                "y": 97.5,
+                "hp": 17,
+                "enemies": 32
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": -97.5,
+                "y": -241.5,
+                "hp": 17,
+                "enemies": 35
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": -45.18198051533946,
+                "y": -189.18198051533946,
+                "hp": 17,
+                "enemies": 42
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": -466.9571091300761,
+                "y": -736.6080233501953,
+                "hp": 17,
+                "enemies": 42
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 42
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-carretera",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "carretera",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 22
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 26
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 31,
+                "hp": 17,
+                "enemies": 32
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": -31,
+                "hp": 17,
+                "enemies": 37
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 600,
+                "y": 31,
+                "hp": 17,
+                "enemies": 42
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 0,
+                "y": -31,
+                "hp": 17,
+                "enemies": 42
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 42
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-puerto",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "puerto",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 162.5,
+                "y": 2.741657386773941,
+                "hp": 17,
+                "enemies": 27
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": -437.5,
+                "y": 2.741657386773941,
+                "hp": 17,
+                "enemies": 26
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": -436.5278640450004,
+                "y": 10.5,
+                "hp": 17,
+                "enemies": 30
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": -435.2583426132261,
+                "y": -6.499999999999974,
+                "hp": 17,
+                "enemies": 36
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 151.1806738714316,
+                "y": 601.3796528998228,
+                "hp": 17,
+                "enemies": 39
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": -374.5581686271115,
+                "y": 75.72120319939927,
+                "hp": 17,
+                "enemies": 42
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 42
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-GEO-mina",
+          "status": "PASS",
+          "type": "assisted-probe",
+          "map": "mina",
+          "probe": {
+            "samples": [
+              {
+                "dx": 1,
+                "dy": 0,
+                "x": 600,
+                "y": 0,
+                "hp": 17,
+                "enemies": 26
+              },
+              {
+                "dx": -1,
+                "dy": 0,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 27
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "x": 0,
+                "y": 600,
+                "hp": 17,
+                "enemies": 30
+              },
+              {
+                "dx": 0,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 38
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "x": 600,
+                "y": 600,
+                "hp": 17,
+                "enemies": 38
+              },
+              {
+                "dx": -1,
+                "dy": -1,
+                "x": 0,
+                "y": 0,
+                "hp": 17,
+                "enemies": 41
+              }
+            ],
+            "state": "playing",
+            "elapsed": 29.999999999999577,
+            "enemies": 41
+          },
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": "R4-RESTARTS",
+          "status": "PASS",
+          "type": "gameplay-real+restart",
+          "runs": [
+            {
+              "i": 0,
+              "map": "bosque",
+              "char": "farolera",
+              "state": "playing",
+              "enemies": 27,
+              "particles": 23,
+              "bullets": 1,
+              "level": 1
+            },
+            {
+              "i": 1,
+              "map": "desierto",
+              "char": "guardian",
+              "state": "playing",
+              "enemies": 23,
+              "particles": 0,
+              "bullets": 0,
+              "level": 1
+            },
+            {
+              "i": 2,
+              "map": "selva",
+              "char": "maga",
+              "state": "playing",
+              "enemies": 21,
+              "particles": 0,
+              "bullets": 1,
+              "level": 1
+            },
+            {
+              "i": 3,
+              "map": "frondoso",
+              "char": "druida",
+              "state": "playing",
+              "enemies": 25,
+              "particles": 0,
+              "bullets": 0,
+              "level": 1
+            },
+            {
+              "i": 4,
+              "map": "encantado",
+              "char": "nigromante",
+              "state": "playing",
+              "enemies": 25,
+              "particles": 0,
+              "bullets": 0,
+              "level": 1
+            },
+            {
+              "i": 5,
+              "map": "ciudad",
+              "char": "circe",
+              "state": "playing",
+              "enemies": 23,
+              "particles": 18,
+              "bullets": 0,
+              "level": 1
+            }
+          ],
+          "errs": {
+            "total": 0,
+            "items": []
+          }
+        }
+      ],
+      "endedAt": "2026-12-05T15:14:34.890Z"
+    },
+    {
+      "id": "R5",
+      "name": "regresion-comparacion-versiones",
+      "startedAt": "2026-12-05T15:14:34.891Z",
+      "tests": [
+        {
+          "id": "R5-FIX-CHARS",
+          "status": "PASS",
+          "chars": {
+            "total": 16,
+            "unlocked": 16,
+            "missing": []
+          }
+        },
+        {
+          "id": "R5-FIX-CAP",
+          "status": "PASS",
+          "cap": 650
+        },
+        {
+          "id": "R5-FIX-COVER",
+          "status": "PASS",
+          "en": "url(\"http://127.0.0.1:4180/img/2-en.png\")"
+        }
+      ],
+      "endedAt": "2026-12-05T15:14:35.833Z"
+    }
+  ],
+  "bugs": [],
+  "notes": [],
+  "versionCheck": {
+    "indexAll": {
+      "hasPushEnemyCritical": true,
+      "hasPushEnemy": true,
+      "maxEn": 650,
+      "metaKey": "sombras-meta-TEST",
+      "chars": 16,
+      "unlocked": 16
+    },
+    "coverEN": "url(\"http://127.0.0.1:4180/img/2-en.png\")"
+  },
+  "summary": {
+    "total": 98,
+    "pass": 98,
+    "fail": 0,
+    "warn": 0,
+    "bugs": 0,
+    "endedAt": "2026-12-05T15:14:35.834Z"
+  }
+}

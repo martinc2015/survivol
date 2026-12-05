@@ -1,0 +1,148 @@
+{
+  "result": {
+    "id": "it1-carcel",
+    "map": "carcel",
+    "char": "farolera",
+    "diff": "normal",
+    "mods": [],
+    "strategy": "equilibrada",
+    "targetRealSec": 30,
+    "startedAt": "2026-12-05T15:25:56.431Z",
+    "endedAt": null,
+    "realDurationSec": 9.17,
+    "gameElapsedSec": 9.108400000011933,
+    "outcome": "gameover",
+    "deathCause": {
+      "elapsed": 9.108400000011933,
+      "level": 1,
+      "enemiesTotal": 26,
+      "nearestEnemies": [
+        "ca_preso(d=8,dmg=28)",
+        "ca_preso(d=12,dmg=28)",
+        "ca_preso(d=17,dmg=28)",
+        "ca_preso(d=19,dmg=28)",
+        "ca_preso(d=29,dmg=28)"
+      ],
+      "playerPos": {
+        "x": -93,
+        "y": 85
+      },
+      "lastDecision": {
+        "realSec": 8,
+        "elapsed": 8.3,
+        "hp": 17,
+        "maxHp": 17,
+        "enemies": 26,
+        "near": 16,
+        "keys": "d+s",
+        "angle": 23,
+        "skill": false,
+        "reason": "equilibrada"
+      }
+    },
+    "level": 1,
+    "kills": 5,
+    "coins": 1,
+    "initialHp": 17,
+    "finalHp": 0,
+    "maxHp": 17,
+    "damageTakenEst": 17,
+    "maxEnemies": 27,
+    "maxBullets": 2,
+    "maxParticles": 72,
+    "weapons": [
+      {
+        "id": "spark",
+        "lv": 1,
+        "evo": false,
+        "need": "mecha"
+      }
+    ],
+    "evolutions": [],
+    "passives": [],
+    "upgradesChosen": [],
+    "skillsUsed": 4,
+    "stuckCount": 0,
+    "dirChanges": 24,
+    "perfSummary": {
+      "samples": 1,
+      "avgFps": 60,
+      "minFps": 60.00618230499536,
+      "maxFpsDrops": 0,
+      "maxHeapMB": 15
+    },
+    "errors": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    "screenshots": [
+      "tests/qa-index-all/gameplay-evidencias/phase4/it1-carcel-start.png",
+      "tests/qa-index-all/gameplay-evidencias/phase4/it1-carcel-gameover.png"
+    ]
+  },
+  "perfSamples": [
+    {
+      "realSec": 5,
+      "elapsed": 5.3,
+      "fpsCur": 60.00618230499536,
+      "fpsAvg": 60.0051205387073,
+      "fpsDrops": 0,
+      "enemies": 26,
+      "bullets": 1,
+      "particles": 4,
+      "pickups": 0,
+      "heapMB": 15
+    }
+  ],
+  "decisionsLog": [
+    {
+      "realSec": 2,
+      "elapsed": 2.3,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 21,
+      "near": 3,
+      "keys": "d+w",
+      "angle": 293,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 4,
+      "elapsed": 4.3,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 26,
+      "near": 9,
+      "keys": "a+s",
+      "angle": 158,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 6,
+      "elapsed": 6.3,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 26,
+      "near": 13,
+      "keys": "a+s",
+      "angle": 135,
+      "skill": true,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 8,
+      "elapsed": 8.3,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 26,
+      "near": 16,
+      "keys": "d+s",
+      "angle": 23,
+      "skill": false,
+      "reason": "equilibrada"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "R3-LONG-10min-bosque-real",
+  "type": "gameplay-real-normal-speed",
+  "map": "bosque",
+  "diff": "normal",
+  "char": "farolera",
+  "mods": [],
+  "realMs": 9282,
+  "samples": [
+    {
+      "i": 0,
+      "realMs": 9282,
+      "elapsed": 8.923500000000027,
+      "state": "gameover",
+      "enemies": 25,
+      "particles": 7,
+      "bullets": 0,
+      "pickups": 7,
+      "level": 1,
+      "kills": 5,
+      "hp": 0,
+      "maxHp": 17,
+      "mem": {
+        "usedJSHeapSize": 12700000
+      }
+    }
+  ],
+  "maxEnemies": 25,
+  "errors": [],
+  "endedAt": "2026-12-05T15:15:52.056Z"
+}

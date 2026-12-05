@@ -1,0 +1,4847 @@
+{
+  "meta": {
+    "file": "index-all.html",
+    "title": "[TEST] Sombras del Bosque — Supervivencia",
+    "lang": "es",
+    "metaKey": "sombras-meta-TEST",
+    "cfgKey": "sombras-cfg-v1",
+    "constants": {
+      "DURATION": 1800,
+      "MAX_EN": 650,
+      "MAP_STEP": 1.2,
+      "XP_RATE": 0.3,
+      "FINAL_HP_MUL": 2,
+      "ENEMY_DAMAGE_MULTIPLIER": 3,
+      "COIN_RATE": 0.1,
+      "RUN_STIPEND": 12,
+      "MAP_COIN_STEP": 1.44,
+      "MAXW": 6,
+      "MAXP": 6,
+      "WMAX": 8,
+      "PLAYER_R": 4.5
+    }
+  },
+  "maps": [
+    {
+      "id": "bosque",
+      "name": "Bosque Oscuro",
+      "group": "clasico",
+      "bossT": 600,
+      "hp": 0.8,
+      "spawn": 0.85,
+      "maze": false,
+      "lane": false,
+      "dens": 5,
+      "unlock": null,
+      "rings": [
+        "moth",
+        "wisp"
+      ],
+      "brk": [
+        "bushF"
+      ]
+    },
+    {
+      "id": "desierto",
+      "name": "Desierto Ardiente",
+      "group": "clasico",
+      "bossT": 660,
+      "maze": false,
+      "lane": false,
+      "dens": 5,
+      "unlock": null,
+      "rings": [
+        "cobra",
+        "escorpion"
+      ],
+      "brk": [
+        "cactus",
+        "rock"
+      ]
+    },
+    {
+      "id": "selva",
+      "name": "Selva Profunda",
+      "group": "clasico",
+      "bossT": 720,
+      "maze": false,
+      "lane": false,
+      "dens": 9,
+      "unlock": null,
+      "rings": [
+        "viborav",
+        "arana_s"
+      ],
+      "brk": [
+        "bushS",
+        "jtree",
+        "palm"
+      ]
+    },
+    {
+      "id": "frondoso",
+      "name": "Bosque Frondoso",
+      "group": "clasico",
+      "bossT": 780,
+      "maze": false,
+      "lane": false,
+      "dens": 13,
+      "unlock": null,
+      "rings": [
+        "murcielago_f",
+        "lobo"
+      ],
+      "brk": [
+        "bushF",
+        "oak"
+      ]
+    },
+    {
+      "id": "encantado",
+      "name": "Bosque Encantado",
+      "group": "pesadilla",
+      "bossT": 840,
+      "tierIdx": 3.5,
+      "hp": 1,
+      "spawn": 1,
+      "maze": false,
+      "lane": false,
+      "dens": 12,
+      "unlock": {
+        "char": "circe"
+      },
+      "rings": [
+        "en_polilla",
+        "en_rata"
+      ],
+      "brk": [
+        "mushE",
+        "graveE",
+        "thornE"
+      ]
+    },
+    {
+      "id": "ciudad",
+      "name": "Ciudad Muerta",
+      "group": "pesadilla",
+      "bossT": 900,
+      "tierIdx": 4.1,
+      "hp": 1,
+      "spawn": 1,
+      "maze": false,
+      "lane": false,
+      "dens": 11,
+      "unlock": {
+        "char": "cazador"
+      },
+      "rings": [
+        "ci_rata",
+        "ci_zombi"
+      ],
+      "brk": [
+        "bolsaC",
+        "cubo",
+        "cocheC"
+      ]
+    },
+    {
+      "id": "carcel",
+      "name": "Prisión de Hierro",
+      "group": "pesadilla",
+      "bossT": 960,
+      "tierIdx": 4.7,
+      "hp": 1,
+      "spawn": 1,
+      "maze": true,
+      "lane": false,
+      "dens": 10,
+      "unlock": {
+        "char": "preso"
+      },
+      "rings": [
+        "ca_policia",
+        "ca_preso"
+      ],
+      "brk": [
+        "catre",
+        "mesaP",
+        "sacos"
+      ]
+    },
+    {
+      "id": "carretera",
+      "name": "Ruta del Bosque",
+      "group": "pesadilla",
+      "bossT": 1020,
+      "tierIdx": 5.3,
+      "hp": 1,
+      "spawn": 1.1,
+      "maze": false,
+      "lane": true,
+      "dens": 44,
+      "unlock": {
+        "char": "valentina"
+      },
+      "rings": [
+        "cr_polilla",
+        "cr_zombi"
+      ],
+      "brk": [
+        "cono",
+        "neumaticos",
+        "tocon"
+      ]
+    },
+    {
+      "id": "puerto",
+      "name": "Puerto del Faro",
+      "group": "pesadilla",
+      "bossT": 1080,
+      "tierIdx": 5.9,
+      "hp": 1,
+      "spawn": 1,
+      "maze": false,
+      "lane": false,
+      "dens": 11,
+      "unlock": {
+        "char": "capitan"
+      },
+      "rings": [
+        "pu_cangrejo",
+        "pu_ahogado"
+      ],
+      "brk": [
+        "cajaPu",
+        "barrilPu",
+        "redPu"
+      ]
+    },
+    {
+      "id": "mina",
+      "name": "Mina Abandonada",
+      "group": "pesadilla",
+      "bossT": 1140,
+      "tierIdx": 6.5,
+      "hp": 1,
+      "spawn": 1,
+      "maze": false,
+      "lane": false,
+      "dens": 12,
+      "unlock": {
+        "char": "minero"
+      },
+      "rings": [
+        "mi_murcielago",
+        "mi_minero_z"
+      ],
+      "brk": [
+        "cristalM",
+        "tntM",
+        "estalM"
+      ]
+    }
+  ],
+  "diffs": [
+    {
+      "id": "normal",
+      "name": "Fácil",
+      "hp": 1,
+      "dmg": 1,
+      "spawn": 1,
+      "coin": 1,
+      "xp": 1
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "hp": 1.2,
+      "dmg": 1,
+      "spawn": 1.08,
+      "coin": 1.05,
+      "xp": 1.25
+    },
+    {
+      "id": "dificil",
+      "name": "Difícil",
+      "hp": 1.4,
+      "dmg": 1.2,
+      "spawn": 1.15,
+      "coin": 1.1,
+      "xp": 1.6
+    }
+  ],
+  "chars": [
+    {
+      "id": "farolera",
+      "name": "La Farolera",
+      "hp": 17,
+      "speedMul": 1,
+      "fireRateMul": 0.85,
+      "weapon": "spark",
+      "price": 0,
+      "unlockMap": null,
+      "bonus": {
+        "sparkDmg": 1.05
+      },
+      "skill": "Farol certero: +5% de daño de las chispas."
+    },
+    {
+      "id": "rastreador",
+      "name": "Garrick, el Rastreador",
+      "hp": 16,
+      "speedMul": 1,
+      "fireRateMul": 1,
+      "weapon": "dagger",
+      "price": 0,
+      "unlockMap": null,
+      "bonus": {},
+      "skill": "Paso entre sombras: dispara más rápido que el resto."
+    },
+    {
+      "id": "guardian",
+      "name": "Conde Valerian, el Vampiro",
+      "hp": 20,
+      "speedMul": 1.08,
+      "fireRateMul": 0.68,
+      "weapon": "pulse",
+      "price": 0,
+      "unlockMap": null,
+      "bonus": {
+        "hp": 5,
+        "regen": 0.25
+      },
+      "skill": "Sed de sangre: +5 HP máx y +2,5 de regeneración."
+    },
+    {
+      "id": "elfa",
+      "name": "Elowen, la Arquera",
+      "hp": 14,
+      "speedMul": 1.12,
+      "fireRateMul": 1,
+      "weapon": "arco",
+      "price": 100,
+      "unlockMap": null,
+      "bonus": {},
+      "skill": "Ojo de halcón: se mueve un 12% más rápido."
+    },
+    {
+      "id": "maga",
+      "name": "Morgana, la Hechicera",
+      "hp": 12,
+      "speedMul": 0.95,
+      "fireRateMul": 0.9,
+      "weapon": "fuego",
+      "price": 150,
+      "unlockMap": null,
+      "bonus": {},
+      "skill": "Pirómana: sus explosiones queman en área."
+    },
+    {
+      "id": "caballero",
+      "name": "Sir Percival, el Caballero",
+      "hp": 34,
+      "speedMul": 0.88,
+      "fireRateMul": 1,
+      "weapon": "espada",
+      "price": 200,
+      "unlockMap": null,
+      "bonus": {},
+      "skill": "Armadura pesada: vida muy alta, pero más lento."
+    },
+    {
+      "id": "druida",
+      "name": "Rowan, la Druida",
+      "hp": 19,
+      "speedMul": 1,
+      "fireRateMul": 1,
+      "weapon": "zarza",
+      "price": 250,
+      "unlockMap": null,
+      "bonus": {
+        "regen": 0.3
+      },
+      "skill": "Savia viva: +3 de regeneración."
+    },
+    {
+      "id": "clerica",
+      "name": "Hermana Serafina, la Clériga",
+      "hp": 18,
+      "speedMul": 0.95,
+      "fireRateMul": 1,
+      "weapon": "luz",
+      "price": 300,
+      "unlockMap": null,
+      "bonus": {
+        "regen": 0.2
+      },
+      "skill": "Bendición: +2 de regeneración."
+    },
+    {
+      "id": "nigromante",
+      "name": "Malakar, el Nigromante",
+      "hp": 13,
+      "speedMul": 0.95,
+      "fireRateMul": 1,
+      "weapon": "craneo",
+      "price": 400,
+      "unlockMap": null,
+      "bonus": {},
+      "skill": "Pacto de huesos: sus cráneos persiguen enemigos."
+    },
+    {
+      "id": "alquimista",
+      "name": "Paracelso, el Alquimista",
+      "hp": 15,
+      "speedMul": 1,
+      "fireRateMul": 1,
+      "weapon": "frasco",
+      "price": 500,
+      "unlockMap": null,
+      "bonus": {},
+      "skill": "Mezcla inestable: sus frascos dejan veneno."
+    },
+    {
+      "id": "circe",
+      "name": "Circe, la Bruja del Aquelarre",
+      "hp": 13,
+      "speedMul": 1.05,
+      "fireRateMul": 1,
+      "weapon": "fuego",
+      "price": 0,
+      "unlockMap": "encantado",
+      "bonus": {
+        "xp": 1.12,
+        "crit": 0.05
+      },
+      "skill": "Encanto oscuro: +12% de experiencia y +5% de crítico."
+    },
+    {
+      "id": "cazador",
+      "name": "Dante, el Cazador de Zombis",
+      "hp": 20,
+      "speedMul": 1.02,
+      "fireRateMul": 1,
+      "weapon": "arco",
+      "price": 0,
+      "unlockMap": "ciudad",
+      "bonus": {
+        "crit": 0.08,
+        "dmg": 1.05
+      },
+      "skill": "Ojo de cazador: +8% de crítico y +5% de daño."
+    },
+    {
+      "id": "preso",
+      "name": "Rufino, el Preso",
+      "hp": 24,
+      "speedMul": 1,
+      "fireRateMul": 1,
+      "weapon": "pulse",
+      "price": 0,
+      "unlockMap": "carcel",
+      "bonus": {
+        "dmg": 1.12
+      },
+      "skill": "Fuerza bruta: +12% de daño."
+    },
+    {
+      "id": "valentina",
+      "name": "Valentina, la Reina de la Ruta",
+      "hp": 17,
+      "speedMul": 1.12,
+      "fireRateMul": 1,
+      "weapon": "luz",
+      "price": 0,
+      "unlockMap": "carretera",
+      "bonus": {
+        "coin": 1.2
+      },
+      "skill": "Propina de la noche: +20% de monedas."
+    },
+    {
+      "id": "capitan",
+      "name": "Capitán Ismael, el Pescador",
+      "hp": 26,
+      "speedMul": 0.95,
+      "fireRateMul": 1,
+      "weapon": "frasco",
+      "price": 0,
+      "unlockMap": "puerto",
+      "bonus": {
+        "hp": 4,
+        "regen": 0.2
+      },
+      "skill": "Lobo de mar: +4 de vida y regeneración."
+    },
+    {
+      "id": "minero",
+      "name": "Bruno, el Minero",
+      "hp": 30,
+      "speedMul": 0.9,
+      "fireRateMul": 1,
+      "weapon": "pico",
+      "price": 0,
+      "unlockMap": "mina",
+      "bonus": {
+        "armor": 0.9,
+        "luck": 1.15
+      },
+      "skill": "Casco duro: recibe 10% menos de daño y encuentra más monedas."
+    }
+  ],
+  "weapons": [
+    {
+      "id": "spark",
+      "name": "Chispas del farol",
+      "ex": false,
+      "evo": {
+        "need": "mecha",
+        "name": "Tormenta de chispas",
+        "desc": "Dispara casi sin pausa chispas grandes que atraviesan enemigos"
+      },
+      "base": {
+        "dmg": 9,
+        "cd": 0.5,
+        "amount": 1,
+        "pierce": 0,
+        "speed": 215,
+        "life": 1.1,
+        "size": 1
+      }
+    },
+    {
+      "id": "dagger",
+      "name": "Dagas de luz",
+      "ex": false,
+      "evo": {
+        "need": "pluma",
+        "name": "Mil dagas",
+        "desc": "Un torrente continuo de dagas de luz"
+      },
+      "base": {
+        "dmg": 6,
+        "cd": 1,
+        "amount": 1,
+        "pierce": 0,
+        "speed": 300,
+        "life": 0.75
+      }
+    },
+    {
+      "id": "hoz",
+      "name": "Hoz lunar",
+      "ex": false,
+      "evo": {
+        "need": "lente",
+        "name": "Eclipse",
+        "desc": "Hoces enormes, más numerosas y con recarga más corta"
+      },
+      "base": {
+        "dmg": 14,
+        "cd": 2.4,
+        "amount": 1,
+        "speed": 250,
+        "life": 1.5,
+        "size": 1
+      }
+    },
+    {
+      "id": "prisma",
+      "name": "Prisma errante",
+      "ex": false,
+      "evo": {
+        "need": "obsidiana",
+        "name": "Prisma estelar",
+        "desc": "Estalla en cada rebote y daña todo alrededor"
+      },
+      "base": {
+        "dmg": 9,
+        "cd": 3,
+        "amount": 1,
+        "speed": 160,
+        "life": 2.2,
+        "size": 1
+      }
+    },
+    {
+      "id": "rayo",
+      "name": "Rayo de tormenta",
+      "ex": false,
+      "evo": {
+        "need": "espejo",
+        "name": "Tempestad",
+        "desc": "Cada rayo cae dos veces en el mismo lugar"
+      },
+      "base": {
+        "dmg": 15,
+        "cd": 2.8,
+        "amount": 2,
+        "size": 1
+      }
+    },
+    {
+      "id": "pulse",
+      "name": "Pulso de farol",
+      "ex": false,
+      "evo": {
+        "need": "savia",
+        "name": "Corazón del bosque",
+        "desc": "Pulsos más amplios y seguidos que te curan por cada enemigo alcanzado"
+      },
+      "base": {
+        "dmg": 8,
+        "cd": 2.7,
+        "radius": 48
+      }
+    },
+    {
+      "id": "orb",
+      "name": "Polillas de luz",
+      "ex": false,
+      "evo": {
+        "need": "corazon",
+        "name": "Enjambre de luz",
+        "desc": "Muchas más polillas, más grandes y letales"
+      },
+      "base": {
+        "dmg": 8,
+        "amount": 2,
+        "radius": 30,
+        "spin": 3.1
+      }
+    },
+    {
+      "id": "arco",
+      "name": "Arco élfico",
+      "ex": true,
+      "evo": {
+        "need": "pluma",
+        "name": "Lluvia de flechas",
+        "desc": "Un torrente de flechas en abanico más amplio"
+      },
+      "base": {
+        "dmg": 7,
+        "cd": 1.15,
+        "amount": 3,
+        "pierce": 1,
+        "speed": 320,
+        "life": 0.95,
+        "spread": 0.14
+      }
+    },
+    {
+      "id": "fuego",
+      "name": "Bola de fuego",
+      "ex": true,
+      "evo": {
+        "need": "aceite",
+        "name": "Meteoro",
+        "desc": "Bolas enormes con explosiones devastadoras"
+      },
+      "base": {
+        "dmg": 14,
+        "cd": 2.3,
+        "amount": 1,
+        "speed": 125,
+        "life": 2.2,
+        "radius": 28
+      }
+    },
+    {
+      "id": "espada",
+      "name": "Tajo de espada",
+      "ex": true,
+      "evo": {
+        "need": "corazon",
+        "name": "Torbellino de acero",
+        "desc": "Un giro completo que golpea a todos a tu alrededor"
+      },
+      "base": {
+        "dmg": 22,
+        "cd": 1.15,
+        "radius": 32,
+        "arc": 2.2
+      }
+    },
+    {
+      "id": "zarza",
+      "name": "Zarzas espinosas",
+      "ex": true,
+      "evo": {
+        "need": "savia",
+        "name": "Jardín espinoso",
+        "desc": "Más zarzas, más grandes y que duran mucho más"
+      },
+      "base": {
+        "dmg": 5,
+        "cd": 2.6,
+        "amount": 2,
+        "radius": 17,
+        "dur": 3.2
+      }
+    },
+    {
+      "id": "luz",
+      "name": "Rayo sagrado",
+      "ex": true,
+      "evo": {
+        "need": "mecha",
+        "name": "Juicio divino",
+        "desc": "Haces más gruesos, más numerosos y más letales"
+      },
+      "base": {
+        "dmg": 13,
+        "cd": 1.8,
+        "amount": 1,
+        "length": 140,
+        "width": 6
+      }
+    },
+    {
+      "id": "craneo",
+      "name": "Cráneos errantes",
+      "ex": true,
+      "evo": {
+        "need": "botas",
+        "name": "Legión de almas",
+        "desc": "Una horda de cráneos que no se detiene"
+      },
+      "base": {
+        "dmg": 8,
+        "cd": 1.7,
+        "amount": 2,
+        "speed": 105,
+        "life": 2.6,
+        "pierce": 0
+      }
+    },
+    {
+      "id": "frasco",
+      "name": "Frasco explosivo",
+      "ex": true,
+      "evo": {
+        "need": "aceite",
+        "name": "Elixir letal",
+        "desc": "Frascos más grandes con charcos mortales"
+      },
+      "base": {
+        "dmg": 10,
+        "cd": 2.4,
+        "amount": 1,
+        "radius": 20,
+        "puddle": 2.5,
+        "pdmg": 4
+      }
+    },
+    {
+      "id": "pico",
+      "name": "Golpe de pico",
+      "ex": true,
+      "evo": {
+        "need": "corazon",
+        "name": "Sismo de mina",
+        "desc": "Un golpe en círculo que parte la roca y golpea a todos a tu alrededor"
+      },
+      "base": {
+        "dmg": 24,
+        "cd": 1.2,
+        "radius": 30,
+        "arc": 2
+      }
+    }
+  ],
+  "passives": [
+    {
+      "id": "aceite",
+      "name": "Aceite de farol",
+      "max": 5,
+      "desc": "+10% de daño en todas tus armas"
+    },
+    {
+      "id": "mecha",
+      "name": "Mecha larga",
+      "max": 5,
+      "desc": "Tus armas recargan 8% más rápido"
+    },
+    {
+      "id": "lente",
+      "name": "Lupa de ámbar",
+      "max": 5,
+      "desc": "+10% de área: proyectiles, pulsos y rayos más grandes"
+    },
+    {
+      "id": "pluma",
+      "name": "Pluma de búho",
+      "max": 5,
+      "desc": "Proyectiles 10% más veloces y de mayor alcance"
+    },
+    {
+      "id": "espejo",
+      "name": "Espejo gemelo",
+      "max": 2,
+      "desc": "+1 proyectil en todas tus armas"
+    },
+    {
+      "id": "obsidiana",
+      "name": "Punta de obsidiana",
+      "max": 3,
+      "desc": "Chispas y dagas atraviesan +1 enemigo"
+    },
+    {
+      "id": "ojo",
+      "name": "Ojo de lince",
+      "max": 5,
+      "desc": "+5% de probabilidad de crítico y +10% de daño crítico"
+    },
+    {
+      "id": "corazon",
+      "name": "Corazón de roble",
+      "max": 5,
+      "desc": "+20 de vida máxima y te curás 20"
+    },
+    {
+      "id": "savia",
+      "name": "Savia viva",
+      "max": 5,
+      "desc": "Regenerás 3 de vida cada 10 s"
+    },
+    {
+      "id": "botas",
+      "name": "Botas de musgo",
+      "max": 5,
+      "desc": "Te movés 8% más rápido"
+    },
+    {
+      "id": "iman",
+      "name": "Piedra imán",
+      "max": 5,
+      "desc": "Atraés las almas desde 30% más lejos"
+    }
+  ],
+  "kinds": [
+    {
+      "id": "moth",
+      "name": "Polilla lunar",
+      "hp": 7,
+      "dmg": 2,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": null
+    },
+    {
+      "id": "root",
+      "name": "Raíz retorcida",
+      "hp": 13,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": null
+    },
+    {
+      "id": "shroom",
+      "name": "Hongo carnívoro",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": null
+    },
+    {
+      "id": "wisp",
+      "name": "Fuego fatuo",
+      "hp": 10,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": null
+    },
+    {
+      "id": "stump",
+      "name": "Tocón animado",
+      "hp": 70,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": null
+    },
+    {
+      "id": "guardian",
+      "name": "Guardián del bosque",
+      "hp": 900,
+      "dmg": 15,
+      "boss": true,
+      "final": false,
+      "mini": false,
+      "map": null
+    },
+    {
+      "id": "conejo",
+      "name": "Conejo rabioso",
+      "hp": 9,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "abeja",
+      "name": "Abeja gigante",
+      "hp": 8,
+      "dmg": 2,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "zorro",
+      "name": "Zorro astuto",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "babosa",
+      "name": "Babosa de rocío",
+      "hp": 16,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "rana",
+      "name": "Rana trepadora",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "espanta",
+      "name": "Espantapájaros",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "jabali",
+      "name": "Jabalí enfurecido",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "gnomo",
+      "name": "Gnomo ladrón",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "flor",
+      "name": "Flor carnívora",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "mariposa",
+      "name": "Mariposa titán",
+      "hp": 22,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "momia",
+      "name": "Momia vendada",
+      "hp": 20,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "cobra",
+      "name": "Cobra del desierto",
+      "hp": 12,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "escorpion",
+      "name": "Escorpión rojo",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "chacal",
+      "name": "Chacal dorado",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "buitre",
+      "name": "Buitre carroñero",
+      "hp": 20,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "escarabajo",
+      "name": "Escarabajo coraza",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "esqueleto_d",
+      "name": "Esqueleto faraón",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "espectro_a",
+      "name": "Espectro de arena",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "cactus_v",
+      "name": "Cactus furioso",
+      "hp": 40,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "golem_a",
+      "name": "Gólem de arena",
+      "hp": 110,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "mono",
+      "name": "Mono aullador",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "viborav",
+      "name": "Víbora esmeralda",
+      "hp": 12,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "arana_s",
+      "name": "Araña tejedora",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "ranav",
+      "name": "Rana venenosa",
+      "hp": 14,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "jaguar",
+      "name": "Jaguar sombrío",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "murcielago_s",
+      "name": "Murciélago frutero",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "tribal",
+      "name": "Guerrero tribal",
+      "hp": 30,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "carnivora",
+      "name": "Planta atrapamoscas",
+      "hp": 36,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "espiritu_s",
+      "name": "Espíritu del bosque",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "golem_m",
+      "name": "Gólem de musgo",
+      "hp": 120,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "lobo",
+      "name": "Lobo gris",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "buho",
+      "name": "Búho nocturno",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "zombi",
+      "name": "Zombi del bosque",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "arana_f",
+      "name": "Araña cavernaria",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "murcielago_f",
+      "name": "Murciélago sombrío",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "esqueleto_f",
+      "name": "Esqueleto errante",
+      "hp": 28,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "fantasma",
+      "name": "Fantasma de la niebla",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "bruja",
+      "name": "Bruja del pantano",
+      "hp": 32,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "ent",
+      "name": "Ent joven",
+      "hp": 44,
+      "dmg": 7,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "troll",
+      "name": "Troll de la espesura",
+      "hp": 130,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "jabali_rey",
+      "name": "Jabalí rey",
+      "hp": 90,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "abeja_reina",
+      "name": "Abeja reina",
+      "hp": 70,
+      "dmg": 7,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "zorro_fuego",
+      "name": "Zorro de fuego",
+      "hp": 110,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "espanta_m",
+      "name": "Espantapájaros maldito",
+      "hp": 140,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "momia_real",
+      "name": "Momia real",
+      "hp": 100,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "cobra_real",
+      "name": "Cobra real",
+      "hp": 80,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "escorpion_g",
+      "name": "Escorpión emperador",
+      "hp": 120,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "anubis",
+      "name": "Guardián de Anubis",
+      "hp": 150,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "jaguar_n",
+      "name": "Jaguar negro",
+      "hp": 95,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "viborad",
+      "name": "Víbora dorada",
+      "hp": 75,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "chaman",
+      "name": "Chamán tribal",
+      "hp": 130,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "arana_r",
+      "name": "Araña reina",
+      "hp": 140,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "huargo",
+      "name": "Huargo espectral",
+      "hp": 95,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "caballero",
+      "name": "Caballero espectral",
+      "hp": 130,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "bruja_a",
+      "name": "Bruja ancestral",
+      "hp": 150,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "ent_a",
+      "name": "Ent ancestral",
+      "hp": 220,
+      "dmg": 12,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "b_grillo",
+      "name": "Grillo saltarín",
+      "hp": 8,
+      "dmg": 2,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_caracol",
+      "name": "Caracol acorazado",
+      "hp": 22,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_topo",
+      "name": "Topo excavador",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_gallina",
+      "name": "Gallina rabiosa",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_oruga",
+      "name": "Oruga glotona",
+      "hp": 24,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_cuervo",
+      "name": "Cuervo del trigal",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_avispa",
+      "name": "Avispa aguijón",
+      "hp": 10,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_ardilla",
+      "name": "Ardilla lanzanueces",
+      "hp": 13,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_liebre",
+      "name": "Liebre veloz",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_mantis",
+      "name": "Mantis cazadora",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_duende",
+      "name": "Duende travieso",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_hongo",
+      "name": "Hongo esporulador",
+      "hp": 26,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_luciernaga",
+      "name": "Luciérnaga ardiente",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_ciervo",
+      "name": "Ciervo del alba",
+      "hp": 36,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_libelula",
+      "name": "Libélula cortante",
+      "hp": 11,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_sapo",
+      "name": "Sapo hinchado",
+      "hp": 28,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_trigal",
+      "name": "Espíritu del trigal",
+      "hp": 22,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_colmena",
+      "name": "Colmena viviente",
+      "hp": 60,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_calabaza",
+      "name": "Calabaza embrujada",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "b_oso",
+      "name": "Oso pardo",
+      "hp": 90,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "d_murcielago",
+      "name": "Murciélago de tumba",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_cangrejo",
+      "name": "Cangrejo de arena",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_lagarto",
+      "name": "Lagarto espinoso",
+      "hp": 20,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_cascabel",
+      "name": "Cobra escupidora",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_aguila",
+      "name": "Águila del desierto",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_gusano",
+      "name": "Gusano de arena",
+      "hp": 40,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_escarabajo_p",
+      "name": "Escarabajo pelotero",
+      "hp": 28,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_hiena",
+      "name": "Hiena carroñera",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_craneo",
+      "name": "Cráneo flotante",
+      "hp": 16,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_ermitano",
+      "name": "Caracol de duna",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_momia_e",
+      "name": "Momia de escarabajos",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_escarabajo_s",
+      "name": "Escarabajo sagrado",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_ojo",
+      "name": "Ojo de Ra",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_cofre",
+      "name": "Cofre saqueador",
+      "hp": 36,
+      "dmg": 7,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_tarantula",
+      "name": "Tarántula del desierto",
+      "hp": 30,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_genio",
+      "name": "Genio ardiente",
+      "hp": 26,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_tortuga",
+      "name": "Tortuga de piedra",
+      "hp": 50,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_alacran",
+      "name": "Alacrán de cristal",
+      "hp": 26,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_esfinge",
+      "name": "Esfinge de piedra",
+      "hp": 90,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "d_remolino",
+      "name": "Diablo de polvo",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "s_mosquito",
+      "name": "Mosquito gigante",
+      "hp": 7,
+      "dmg": 2,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_pirana",
+      "name": "Piraña saltarina",
+      "hp": 12,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_tucan",
+      "name": "Tucán",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_camaleon",
+      "name": "Camaleón",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_liana",
+      "name": "Liana asesina",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_ciempies",
+      "name": "Ciempiés",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_guacamayo",
+      "name": "Guacamayo",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_fuego",
+      "name": "Fuego fatuo",
+      "hp": 14,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_medusa",
+      "name": "Medusa de pantano",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_cangrejo",
+      "name": "Cangrejo de manglar",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_mantis",
+      "name": "Mantis orquídea",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_hongo",
+      "name": "Hongo zombi",
+      "hp": 28,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_duendecillo",
+      "name": "Duendecillo selvático",
+      "hp": 18,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_escarabajo",
+      "name": "Escarabajo hércules",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_cocodrilo",
+      "name": "Caimán",
+      "hp": 70,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_tortuga",
+      "name": "Tortuga del río",
+      "hp": 50,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_craneo",
+      "name": "Cráneo tribal",
+      "hp": 20,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_ojo",
+      "name": "Ojo del templo",
+      "hp": 26,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_gorila",
+      "name": "Gorila plateado",
+      "hp": 100,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "s_dardo",
+      "name": "Rana dardo dorada",
+      "hp": 14,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "f_cuervo",
+      "name": "Cuervo carroñero",
+      "hp": 14,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_rata",
+      "name": "Rata gigante",
+      "hp": 14,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_gusano",
+      "name": "Gusano de tumba",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_alma",
+      "name": "Alma en pena",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_diablillo",
+      "name": "Diablillo",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_craneo",
+      "name": "Cráneo maldito",
+      "hp": 18,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_limo",
+      "name": "Limo ácido",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_hongo",
+      "name": "Hongo mortal",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_lagarto",
+      "name": "Lagarto de pantano",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_medusa",
+      "name": "Medusa espectral",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_vela",
+      "name": "Vela fatua",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_ojo",
+      "name": "Ojo vigía",
+      "hp": 28,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_cangrejo",
+      "name": "Cangrejo de cripta",
+      "hp": 30,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_mantis",
+      "name": "Mantis de sombra",
+      "hp": 26,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_ciervo",
+      "name": "Ciervo espectral",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_mimico",
+      "name": "Mímico de cementerio",
+      "hp": 40,
+      "dmg": 7,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_tortuga",
+      "name": "Tortuga de lápida",
+      "hp": 56,
+      "dmg": 7,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_gargola",
+      "name": "Gárgola",
+      "hp": 90,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_caballero",
+      "name": "Caballero maldito",
+      "hp": 48,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "f_osomuerto",
+      "name": "Oso putrefacto",
+      "hp": 110,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "fin_bosque",
+      "name": "Reina de las Flores",
+      "hp": 3000,
+      "dmg": 14,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "bosque"
+    },
+    {
+      "id": "fin_desierto",
+      "name": "Faraón Eterno",
+      "hp": 3400,
+      "dmg": 16,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "desierto"
+    },
+    {
+      "id": "fin_selva",
+      "name": "Serpiente Emplumada",
+      "hp": 3800,
+      "dmg": 17,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "selva"
+    },
+    {
+      "id": "fin_frondoso",
+      "name": "Huargo Primigenio",
+      "hp": 4200,
+      "dmg": 18,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "frondoso"
+    },
+    {
+      "id": "m_rey_ciervo",
+      "name": "Rey de los ciervos",
+      "hp": 480,
+      "dmg": 9,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "bosque"
+    },
+    {
+      "id": "m_abuelo",
+      "name": "Abuelo de las esporas",
+      "hp": 520,
+      "dmg": 8,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "bosque"
+    },
+    {
+      "id": "m_reina_av",
+      "name": "Reina avispa",
+      "hp": 440,
+      "dmg": 8,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "bosque"
+    },
+    {
+      "id": "m_centinela",
+      "name": "Centinela momia",
+      "hp": 560,
+      "dmg": 10,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "desierto"
+    },
+    {
+      "id": "m_escarabajo",
+      "name": "Escarabajo real",
+      "hp": 520,
+      "dmg": 10,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "desierto"
+    },
+    {
+      "id": "m_djinn",
+      "name": "Gran genio",
+      "hp": 420,
+      "dmg": 9,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "desierto"
+    },
+    {
+      "id": "m_caiman",
+      "name": "Caimán ancestral",
+      "hp": 600,
+      "dmg": 11,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "selva"
+    },
+    {
+      "id": "m_gorila",
+      "name": "Rey gorila",
+      "hp": 640,
+      "dmg": 12,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "selva"
+    },
+    {
+      "id": "m_ojo",
+      "name": "Ojo del templo",
+      "hp": 460,
+      "dmg": 10,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "selva"
+    },
+    {
+      "id": "m_caballero",
+      "name": "Caballero sin rostro",
+      "hp": 620,
+      "dmg": 12,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "frondoso"
+    },
+    {
+      "id": "m_gargola",
+      "name": "Gárgola mayor",
+      "hp": 700,
+      "dmg": 13,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "frondoso"
+    },
+    {
+      "id": "m_medusa",
+      "name": "Gran medusa",
+      "hp": 480,
+      "dmg": 11,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "frondoso"
+    },
+    {
+      "id": "en_polilla",
+      "name": "Polilla lúgubre",
+      "hp": 10,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_rata",
+      "name": "Rata de cripta",
+      "hp": 13,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_cuervo",
+      "name": "Cuervo de mal agüero",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_gusano",
+      "name": "Gusano de lápida",
+      "hp": 24,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_aparecido",
+      "name": "Aparecido",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_seta",
+      "name": "Seta venenosa",
+      "hp": 28,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_alma",
+      "name": "Alma errante",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_arana",
+      "name": "Tejedora de sombras",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_calavera",
+      "name": "Calavera ardiente",
+      "hp": 18,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_sapo",
+      "name": "Sapo de hechicera",
+      "hp": 28,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_lobo",
+      "name": "Lobo de niebla",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_diablillo",
+      "name": "Duende maligno",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_murcielago",
+      "name": "Murciélago vampiro",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_brote",
+      "name": "Brote espinoso",
+      "hp": 40,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_ojo",
+      "name": "Ojo del aquelarre",
+      "hp": 28,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_fatuo",
+      "name": "Fuego fatuo",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_ciervo",
+      "name": "Ciervo de huesos",
+      "hp": 38,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_bruja",
+      "name": "Bruja menor",
+      "hp": 30,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_golem",
+      "name": "Gólem de raíces",
+      "hp": 80,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "en_oso",
+      "name": "Oso espectral",
+      "hp": 110,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "ci_rata",
+      "name": "Rata de alcantarilla",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_paloma",
+      "name": "Paloma mutante",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_zombi",
+      "name": "Infectado",
+      "hp": 24,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_perro",
+      "name": "Perro callejero",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_cucaracha",
+      "name": "Cucaracha gigante",
+      "hp": 28,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_gato",
+      "name": "Gato rabioso",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_vagabundo",
+      "name": "Vagabundo",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_policia",
+      "name": "Policía infectado",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_obrero",
+      "name": "Obrero de obra",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_camara",
+      "name": "Cámara de vigilancia",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_ladron",
+      "name": "Ladrón encapuchado",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_enfermera",
+      "name": "Enfermera infectada",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_auto",
+      "name": "Coche poseído",
+      "hp": 40,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_brasa",
+      "name": "Fuego de contenedor",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_bombero",
+      "name": "Bombero calcinado",
+      "hp": 44,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_caiman",
+      "name": "Caimán de cloaca",
+      "hp": 36,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_gargola",
+      "name": "Gárgola de catedral",
+      "hp": 70,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_mutante",
+      "name": "Mutante de cloaca",
+      "hp": 90,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_swat",
+      "name": "Agente SWAT",
+      "hp": 80,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ci_alcalde_s",
+      "name": "Concejal podrido",
+      "hp": 100,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "ca_preso",
+      "name": "Preso amotinado",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_rata",
+      "name": "Rata de celda",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_guardia",
+      "name": "Guardia",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_perro",
+      "name": "Perro guardián",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_enfermo",
+      "name": "Preso enfermo",
+      "hp": 26,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_cuchillero",
+      "name": "Cuchillero",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_murcielago",
+      "name": "Murciélago de celda",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_cucaracha",
+      "name": "Cucaracha del patio",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_camara",
+      "name": "Cámara de seguridad",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_policia",
+      "name": "Policía de asalto",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_fantasma",
+      "name": "Condenado",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_boxeador",
+      "name": "Boxeador del patio",
+      "hp": 60,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_foco",
+      "name": "Foco de alarma",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_caballo",
+      "name": "Caballo de la montada",
+      "hp": 40,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_dron",
+      "name": "Dron policial",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_antidis",
+      "name": "Antidisturbios",
+      "hp": 70,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_tirador",
+      "name": "Francotirador",
+      "hp": 28,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_cabecilla",
+      "name": "Cabecilla del motín",
+      "hp": 90,
+      "dmg": 9,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_verdugo",
+      "name": "Verdugo",
+      "hp": 110,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "ca_alcaide_s",
+      "name": "Subdirector",
+      "hp": 100,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "cr_polilla",
+      "name": "Polilla de faro",
+      "hp": 10,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_cuervo",
+      "name": "Cuervo del asfalto",
+      "hp": 13,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_zombi",
+      "name": "Caminante de la ruta",
+      "hp": 24,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_coyote",
+      "name": "Coyote hambriento",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_viborita",
+      "name": "Víbora del asfalto",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_camionero",
+      "name": "Camionero infectado",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_autoestopista",
+      "name": "Autoestopista fantasma",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_coche",
+      "name": "Coche fantasma",
+      "hp": 40,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_ciervo",
+      "name": "Ciervo atropellado",
+      "hp": 36,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_rueda",
+      "name": "Rueda desbocada",
+      "hp": 34,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_ojos",
+      "name": "Ojos del bosque",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_motorista",
+      "name": "Motorista caído",
+      "hp": 28,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_arana",
+      "name": "Araña de ruta",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_niebla",
+      "name": "Espectro de la niebla",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_mecanico",
+      "name": "Mecánico zombi",
+      "hp": 40,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_buho",
+      "name": "Búho de guardarraíl",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_oso",
+      "name": "Oso de carretera",
+      "hp": 100,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_bus",
+      "name": "Autobús maldito",
+      "hp": 110,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_ciclista",
+      "name": "Reina del volante",
+      "hp": 70,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "cr_camion_z",
+      "name": "Gólem de chatarra",
+      "hp": 120,
+      "dmg": 12,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "pu_cangrejo",
+      "name": "Cangrejo de muelle",
+      "hp": 14,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_gaviota",
+      "name": "Gaviota hambrienta",
+      "hp": 12,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_rata",
+      "name": "Rata de muelle",
+      "hp": 13,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_ahogado",
+      "name": "Ahogado",
+      "hp": 26,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_pez",
+      "name": "Pez abisal",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_marinero",
+      "name": "Marinero fantasma",
+      "hp": 28,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_medusa",
+      "name": "Medusa del puerto",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_anguila",
+      "name": "Anguila eléctrica",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_caracola",
+      "name": "Caracola acorazada",
+      "hp": 34,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_pescador",
+      "name": "Pescador maldito",
+      "hp": 36,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_pirata",
+      "name": "Pirata espectral",
+      "hp": 26,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_gusano",
+      "name": "Broma de casco",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_tiburon",
+      "name": "Tiburón terrestre",
+      "hp": 50,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_naufrago",
+      "name": "Alma del naufragio",
+      "hp": 24,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_luz",
+      "name": "Luz falsa",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_cangrejo_g",
+      "name": "Cangrejo ermitaño",
+      "hp": 60,
+      "dmg": 7,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_sirena",
+      "name": "Sirena",
+      "hp": 30,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_tentaculo",
+      "name": "Tentáculo",
+      "hp": 50,
+      "dmg": 7,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_capitan_a",
+      "name": "Capitán ahogado",
+      "hp": 95,
+      "dmg": 10,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "pu_ancla",
+      "name": "Gólem de anclas",
+      "hp": 120,
+      "dmg": 12,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "mi_murcielago",
+      "name": "Murciélago de cueva",
+      "hp": 11,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_rata",
+      "name": "Rata de mina",
+      "hp": 13,
+      "dmg": 3,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_arana",
+      "name": "Araña de socavón",
+      "hp": 18,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_gusano",
+      "name": "Gusano de roca",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_minero_z",
+      "name": "Minero sepultado",
+      "hp": 28,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_escarabajo",
+      "name": "Escarabajo de cristal",
+      "hp": 30,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_topo",
+      "name": "Topo gigante",
+      "hp": 26,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_fantasma",
+      "name": "Alma del derrumbe",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_ciempies",
+      "name": "Ciempiés de mina",
+      "hp": 22,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_gas",
+      "name": "Gas grisú",
+      "hp": 16,
+      "dmg": 4,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_gnomo",
+      "name": "Gnomo traicionero",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_dinamitero",
+      "name": "Dinamitero",
+      "hp": 30,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_cangrejo_c",
+      "name": "Cangrejo de cristal",
+      "hp": 40,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_ojo",
+      "name": "Ojo de cueva",
+      "hp": 28,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_escorpion",
+      "name": "Escorpión de cueva",
+      "hp": 32,
+      "dmg": 6,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_vagoneta",
+      "name": "Vagoneta desbocada",
+      "hp": 40,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_craneo",
+      "name": "Cráneo de minero",
+      "hp": 20,
+      "dmg": 5,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_salamandra",
+      "name": "Salamandra de lava",
+      "hp": 54,
+      "dmg": 8,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_troll",
+      "name": "Troll de roca",
+      "hp": 120,
+      "dmg": 12,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "mi_capataz",
+      "name": "Capataz sepultado",
+      "hp": 100,
+      "dmg": 11,
+      "boss": false,
+      "final": false,
+      "mini": false,
+      "map": "mina"
+    },
+    {
+      "id": "xm_arbol",
+      "name": "Sauce llorón",
+      "hp": 560,
+      "dmg": 11,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "encantado"
+    },
+    {
+      "id": "xm_aquelarre",
+      "name": "Gran bruja del aquelarre",
+      "hp": 500,
+      "dmg": 10,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "encantado"
+    },
+    {
+      "id": "xm_lobo_f",
+      "name": "Lobo de las ánimas",
+      "hp": 540,
+      "dmg": 11,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "encantado"
+    },
+    {
+      "id": "xm_zombi_g",
+      "name": "Tanque infectado",
+      "hp": 620,
+      "dmg": 12,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "ciudad"
+    },
+    {
+      "id": "xm_auto_b",
+      "name": "Camión de bomberos poseído",
+      "hp": 580,
+      "dmg": 12,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "ciudad"
+    },
+    {
+      "id": "xm_rata_r",
+      "name": "Rey de las ratas",
+      "hp": 520,
+      "dmg": 11,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "ciudad"
+    },
+    {
+      "id": "xm_alcaide_m",
+      "name": "Jefe de guardia",
+      "hp": 640,
+      "dmg": 13,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "carcel"
+    },
+    {
+      "id": "xm_boxeo",
+      "name": "Campeón del patio",
+      "hp": 700,
+      "dmg": 14,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "carcel"
+    },
+    {
+      "id": "xm_perro_k",
+      "name": "Jauría K9",
+      "hp": 560,
+      "dmg": 12,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "carcel"
+    },
+    {
+      "id": "xm_moto",
+      "name": "Moto del infierno",
+      "hp": 600,
+      "dmg": 13,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "carretera"
+    },
+    {
+      "id": "xm_camionero",
+      "name": "Rey de la ruta",
+      "hp": 680,
+      "dmg": 14,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "carretera"
+    },
+    {
+      "id": "xm_alce",
+      "name": "Alce gigante",
+      "hp": 640,
+      "dmg": 13,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "carretera"
+    },
+    {
+      "id": "xm_tiburon",
+      "name": "Gran blanco",
+      "hp": 660,
+      "dmg": 14,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "puerto"
+    },
+    {
+      "id": "xm_pirata",
+      "name": "Contramaestre fantasma",
+      "hp": 620,
+      "dmg": 13,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "puerto"
+    },
+    {
+      "id": "xm_cangrejo",
+      "name": "Cangrejo coloso",
+      "hp": 700,
+      "dmg": 14,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "puerto"
+    },
+    {
+      "id": "xm_topo_g",
+      "name": "Topo coloso",
+      "hp": 640,
+      "dmg": 14,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "mina"
+    },
+    {
+      "id": "xm_vagon",
+      "name": "Tren minero",
+      "hp": 620,
+      "dmg": 14,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "mina"
+    },
+    {
+      "id": "xm_cristal",
+      "name": "Corazón de cristal",
+      "hp": 560,
+      "dmg": 13,
+      "boss": true,
+      "final": false,
+      "mini": true,
+      "map": "mina"
+    },
+    {
+      "id": "fin_encantado",
+      "name": "Abuela Raíz",
+      "hp": 4600,
+      "dmg": 20,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "encantado"
+    },
+    {
+      "id": "fin_ciudad",
+      "name": "Alcalde Putrefacto",
+      "hp": 5000,
+      "dmg": 21,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "ciudad"
+    },
+    {
+      "id": "fin_carcel",
+      "name": "El Alcaide",
+      "hp": 5400,
+      "dmg": 22,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "carcel"
+    },
+    {
+      "id": "fin_carretera",
+      "name": "Camión Fantasma",
+      "hp": 5800,
+      "dmg": 23,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "carretera"
+    },
+    {
+      "id": "fin_puerto",
+      "name": "Kraken del Faro",
+      "hp": 6200,
+      "dmg": 24,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "puerto"
+    },
+    {
+      "id": "fin_mina",
+      "name": "Gólem de Cristal",
+      "hp": 6600,
+      "dmg": 25,
+      "boss": true,
+      "final": true,
+      "mini": false,
+      "map": "mina"
+    }
+  ],
+  "finals": [
+    {
+      "map": "bosque",
+      "id": "fin_bosque",
+      "name": "Reina de las Flores",
+      "hp": 1500,
+      "dmg": 14,
+      "minion": "abeja"
+    },
+    {
+      "map": "desierto",
+      "id": "fin_desierto",
+      "name": "Faraón Eterno",
+      "hp": 1700,
+      "dmg": 16,
+      "minion": "momia"
+    },
+    {
+      "map": "selva",
+      "id": "fin_selva",
+      "name": "Serpiente Emplumada",
+      "hp": 1900,
+      "dmg": 17,
+      "minion": "viborav"
+    },
+    {
+      "map": "frondoso",
+      "id": "fin_frondoso",
+      "name": "Huargo Primigenio",
+      "hp": 2100,
+      "dmg": 18,
+      "minion": "lobo"
+    },
+    {
+      "map": "encantado",
+      "id": "fin_encantado",
+      "name": "Abuela Raíz",
+      "hp": 2300,
+      "dmg": 20,
+      "minion": "en_polilla"
+    },
+    {
+      "map": "ciudad",
+      "id": "fin_ciudad",
+      "name": "Alcalde Putrefacto",
+      "hp": 2500,
+      "dmg": 21,
+      "minion": "ci_zombi"
+    },
+    {
+      "map": "carcel",
+      "id": "fin_carcel",
+      "name": "El Alcaide",
+      "hp": 2700,
+      "dmg": 22,
+      "minion": "ca_guardia"
+    },
+    {
+      "map": "carretera",
+      "id": "fin_carretera",
+      "name": "Camión Fantasma",
+      "hp": 2900,
+      "dmg": 23,
+      "minion": "cr_coche"
+    },
+    {
+      "map": "puerto",
+      "id": "fin_puerto",
+      "name": "Kraken del Faro",
+      "hp": 3100,
+      "dmg": 24,
+      "minion": "pu_tentaculo"
+    },
+    {
+      "map": "mina",
+      "id": "fin_mina",
+      "name": "Gólem de Cristal",
+      "hp": 3300,
+      "dmg": 25,
+      "minion": "mi_escarabajo"
+    }
+  ],
+  "minisByMap": {
+    "bosque": [
+      "m_rey_ciervo",
+      "m_abuelo",
+      "m_reina_av"
+    ],
+    "desierto": [
+      "m_centinela",
+      "m_escarabajo",
+      "m_djinn"
+    ],
+    "selva": [
+      "m_caiman",
+      "m_gorila",
+      "m_ojo"
+    ],
+    "frondoso": [
+      "m_caballero",
+      "m_gargola",
+      "m_medusa"
+    ],
+    "encantado": [
+      "xm_arbol",
+      "xm_aquelarre",
+      "xm_lobo_f"
+    ],
+    "ciudad": [
+      "xm_zombi_g",
+      "xm_auto_b",
+      "xm_rata_r"
+    ],
+    "carcel": [
+      "xm_alcaide_m",
+      "xm_boxeo",
+      "xm_perro_k"
+    ],
+    "carretera": [
+      "xm_moto",
+      "xm_camionero",
+      "xm_alce"
+    ],
+    "puerto": [
+      "xm_tiburon",
+      "xm_pirata",
+      "xm_cangrejo"
+    ],
+    "mina": [
+      "xm_topo_g",
+      "xm_vagon",
+      "xm_cristal"
+    ]
+  },
+  "mods": [
+    {
+      "id": "veloz",
+      "name": "Enemigos veloces",
+      "desc": "Los enemigos se mueven 20% más rápido",
+      "bonus": 0.2
+    },
+    {
+      "id": "rocosos",
+      "name": "Piel de roca",
+      "desc": "Los enemigos tienen 50% más de vida",
+      "bonus": 0.25
+    },
+    {
+      "id": "horda",
+      "name": "Marea infinita",
+      "desc": "Aparecen 40% más enemigos",
+      "bonus": 0.3
+    },
+    {
+      "id": "sincura",
+      "name": "Sin curación",
+      "desc": "Las bayas y los manantiales no curan",
+      "bonus": 0.25
+    },
+    {
+      "id": "cristal",
+      "name": "Alma de cristal",
+      "desc": "Empezás con la mitad de vida máxima",
+      "bonus": 0.35
+    },
+    {
+      "id": "sinfin",
+      "name": "Modo sin fin",
+      "desc": "Sin jefe final: sobreviví todo lo que puedas",
+      "bonus": 0.1
+    },
+    {
+      "id": "diario",
+      "name": "Desafío del día",
+      "desc": "Dos modificadores del día; +15 monedas la primera vez que resistís 5 minutos",
+      "bonus": 0.15
+    }
+  ],
+  "achs": {
+    "total": 99,
+    "ids": [
+      "a_play",
+      "a_brk100",
+      "a_coin500",
+      "a_lv15",
+      "a_star5",
+      "a_star12",
+      "a_bes30",
+      "a_bes100",
+      "a_relic8",
+      "a_poi15",
+      "jf_jabali_rey",
+      "jf_abeja_reina",
+      "jf_zorro_fuego",
+      "jf_espanta_m",
+      "jf_golem_a",
+      "jf_momia_real",
+      "jf_cobra_real",
+      "jf_escorpion_g",
+      "jf_anubis",
+      "jf_golem_m",
+      "jf_jaguar_n",
+      "jf_viborad",
+      "jf_chaman",
+      "jf_arana_r",
+      "jf_troll",
+      "jf_huargo",
+      "jf_caballero",
+      "jf_bruja_a",
+      "jf_ent_a",
+      "bosque_res",
+      "bosque_win",
+      "bosque_med",
+      "bosque_hard",
+      "bosque_kills",
+      "bosque_boss",
+      "desierto_res",
+      "desierto_win",
+      "desierto_med",
+      "desierto_hard",
+      "desierto_kills",
+      "desierto_boss",
+      "selva_res",
+      "selva_win",
+      "selva_med",
+      "selva_hard",
+      "selva_kills",
+      "selva_boss",
+      "frondoso_res",
+      "frondoso_win",
+      "frondoso_med",
+      "frondoso_hard",
+      "frondoso_kills",
+      "frondoso_boss",
+      "encantado_res",
+      "encantado_win",
+      "encantado_med",
+      "encantado_hard",
+      "encantado_kills",
+      "encantado_boss",
+      "ciudad_res",
+      "ciudad_win",
+      "ciudad_med",
+      "ciudad_hard",
+      "ciudad_kills",
+      "ciudad_boss",
+      "carcel_res",
+      "carcel_win",
+      "carcel_med",
+      "carcel_hard",
+      "carcel_kills",
+      "carcel_boss",
+      "carretera_res",
+      "carretera_win",
+      "carretera_med",
+      "carretera_hard",
+      "carretera_kills",
+      "carretera_boss",
+      "puerto_res",
+      "puerto_win",
+      "puerto_med",
+      "puerto_hard",
+      "puerto_kills",
+      "puerto_boss",
+      "mina_res",
+      "mina_win",
+      "mina_med",
+      "mina_hard",
+      "mina_kills",
+      "mina_boss",
+      "jf_fin_bosque",
+      "jf_fin_desierto",
+      "jf_fin_selva",
+      "jf_fin_frondoso",
+      "jf_fin_encantado",
+      "jf_fin_ciudad",
+      "jf_fin_carcel",
+      "jf_fin_carretera",
+      "jf_fin_puerto",
+      "jf_fin_mina"
+    ]
+  },
+  "itemsUnlock": [
+    {
+      "id": "orb",
+      "ach": "bosque_res"
+    },
+    {
+      "id": "iman",
+      "ach": "bosque_win"
+    },
+    {
+      "id": "rayo",
+      "ach": "desierto_res"
+    },
+    {
+      "id": "espejo",
+      "ach": "desierto_win"
+    },
+    {
+      "id": "prisma",
+      "ach": "selva_res"
+    },
+    {
+      "id": "obsidiana",
+      "ach": "selva_win"
+    },
+    {
+      "id": "lente",
+      "ach": "frondoso_res"
+    },
+    {
+      "id": "ojo",
+      "ach": "frondoso_win"
+    }
+  ],
+  "mdef": [
+    {
+      "id": "vida",
+      "name": "Vitalidad",
+      "max": 5,
+      "base": 45,
+      "cat": "sup"
+    },
+    {
+      "id": "savia",
+      "name": "Savia ancestral",
+      "max": 3,
+      "base": 60,
+      "cat": "sup"
+    },
+    {
+      "id": "armadura",
+      "name": "Piel de corteza",
+      "max": 5,
+      "base": 55,
+      "cat": "sup"
+    },
+    {
+      "id": "resist",
+      "name": "Reflejos de luna",
+      "max": 4,
+      "base": 50,
+      "cat": "sup"
+    },
+    {
+      "id": "escudo",
+      "name": "Escudo de luz",
+      "max": 2,
+      "base": 160,
+      "cat": "sup"
+    },
+    {
+      "id": "jugosas",
+      "name": "Bayas jugosas",
+      "max": 3,
+      "base": 60,
+      "cat": "sup"
+    },
+    {
+      "id": "sedbayas",
+      "name": "Olfato de bayas",
+      "max": 4,
+      "base": 45,
+      "cat": "sup"
+    },
+    {
+      "id": "revive",
+      "name": "Chispa de vida",
+      "max": 1,
+      "base": 400,
+      "cat": "sup"
+    },
+    {
+      "id": "poder",
+      "name": "Farol brillante",
+      "max": 5,
+      "base": 45,
+      "cat": "ata"
+    },
+    {
+      "id": "ritmo",
+      "name": "Pulso firme",
+      "max": 5,
+      "base": 45,
+      "cat": "ata"
+    },
+    {
+      "id": "crit",
+      "name": "Ojo certero",
+      "max": 5,
+      "base": 50,
+      "cat": "ata"
+    },
+    {
+      "id": "letal",
+      "name": "Filo letal",
+      "max": 5,
+      "base": 55,
+      "cat": "ata"
+    },
+    {
+      "id": "area",
+      "name": "Resplandor amplio",
+      "max": 5,
+      "base": 50,
+      "cat": "ata"
+    },
+    {
+      "id": "pspd",
+      "name": "Alas de búho",
+      "max": 5,
+      "base": 40,
+      "cat": "ata"
+    },
+    {
+      "id": "paso",
+      "name": "Pies ligeros",
+      "max": 5,
+      "base": 35,
+      "cat": "uti"
+    },
+    {
+      "id": "iman",
+      "name": "Imán de almas",
+      "max": 3,
+      "base": 30,
+      "cat": "uti"
+    },
+    {
+      "id": "sabio",
+      "name": "Sabiduría",
+      "max": 5,
+      "base": 40,
+      "cat": "uti"
+    },
+    {
+      "id": "semilla",
+      "name": "Semilla de experiencia",
+      "max": 3,
+      "base": 70,
+      "cat": "uti"
+    },
+    {
+      "id": "skip",
+      "name": "Saltar con provecho",
+      "max": 3,
+      "base": 45,
+      "cat": "uti"
+    },
+    {
+      "id": "mano",
+      "name": "Mano ligera",
+      "max": 3,
+      "base": 80,
+      "cat": "uti"
+    },
+    {
+      "id": "avaricia",
+      "name": "Bolsillos hondos",
+      "max": 5,
+      "base": 50,
+      "cat": "eco"
+    },
+    {
+      "id": "fortuna",
+      "name": "Buena fortuna",
+      "max": 5,
+      "base": 55,
+      "cat": "eco"
+    }
+  ],
+  "wx": [
+    {
+      "map": "bosque",
+      "ids": [
+        "brisa",
+        "luciernagas",
+        "llovizna",
+        "cosecha",
+        "plaga",
+        "enjambre",
+        "caceria"
+      ]
+    },
+    {
+      "map": "desierto",
+      "ids": [
+        "arena",
+        "calor",
+        "helada",
+        "plaga_e",
+        "maldicion",
+        "carronia"
+      ]
+    },
+    {
+      "map": "selva",
+      "ids": [
+        "lluvia",
+        "niebla",
+        "rugido",
+        "mosquitos",
+        "migracion",
+        "ritual"
+      ]
+    },
+    {
+      "map": "frondoso",
+      "ids": [
+        "niebla_f",
+        "luna_roja",
+        "otono",
+        "vigilia",
+        "aquelarre",
+        "plaga_f"
+      ]
+    },
+    {
+      "map": "encantado",
+      "ids": [
+        "luna_brujas",
+        "niebla_almas",
+        "marea_setas",
+        "caceria_salv",
+        "tormenta_magica"
+      ]
+    },
+    {
+      "map": "ciudad",
+      "ids": [
+        "apagon",
+        "sirenas",
+        "estampida_ratas",
+        "incendio",
+        "tormenta_c"
+      ]
+    },
+    {
+      "map": "carcel",
+      "ids": [
+        "motin",
+        "operativo",
+        "apagon_celdas",
+        "alarma_fuga",
+        "perros_k9"
+      ]
+    },
+    {
+      "map": "carretera",
+      "ids": [
+        "hora_pico",
+        "niebla_ruta",
+        "lluvia_ruta",
+        "caravana_zombi",
+        "bestias_ruta"
+      ]
+    },
+    {
+      "map": "puerto",
+      "ids": [
+        "marea_alta",
+        "niebla_marina",
+        "tormenta_mar",
+        "naufragio",
+        "ataque_kraken"
+      ]
+    },
+    {
+      "map": "mina",
+      "ids": [
+        "derrumbe",
+        "gas_grisu",
+        "vagonetas",
+        "brillo_cristal",
+        "cueva_bichos"
+      ]
+    }
+  ],
+  "skills": [
+    "farolera",
+    "rastreador",
+    "guardian",
+    "elfa",
+    "maga",
+    "caballero",
+    "druida",
+    "clerica",
+    "nigromante",
+    "alquimista",
+    "circe",
+    "cazador",
+    "preso",
+    "valentina",
+    "capitan",
+    "minero"
+  ],
+  "enemiesByMap": {
+    "bosque": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "conejo",
+      "abeja",
+      "zorro",
+      "babosa",
+      "rana",
+      "espanta",
+      "jabali",
+      "gnomo",
+      "flor",
+      "mariposa",
+      "jabali_rey",
+      "abeja_reina",
+      "zorro_fuego",
+      "espanta_m",
+      "b_grillo",
+      "b_caracol",
+      "b_topo",
+      "b_gallina",
+      "b_oruga",
+      "b_cuervo",
+      "b_avispa",
+      "b_ardilla",
+      "b_liebre",
+      "b_mantis",
+      "b_duende",
+      "b_hongo",
+      "b_luciernaga",
+      "b_ciervo",
+      "b_libelula",
+      "b_sapo",
+      "b_trigal",
+      "b_colmena",
+      "b_calabaza",
+      "b_oso",
+      "m_rey_ciervo",
+      "m_abuelo",
+      "m_reina_av",
+      "fin_bosque"
+    ],
+    "desierto": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "momia",
+      "cobra",
+      "escorpion",
+      "chacal",
+      "buitre",
+      "escarabajo",
+      "esqueleto_d",
+      "espectro_a",
+      "cactus_v",
+      "golem_a",
+      "momia_real",
+      "cobra_real",
+      "escorpion_g",
+      "anubis",
+      "d_murcielago",
+      "d_cangrejo",
+      "d_lagarto",
+      "d_cascabel",
+      "d_aguila",
+      "d_gusano",
+      "d_escarabajo_p",
+      "d_hiena",
+      "d_craneo",
+      "d_ermitano",
+      "d_momia_e",
+      "d_escarabajo_s",
+      "d_ojo",
+      "d_cofre",
+      "d_tarantula",
+      "d_genio",
+      "d_tortuga",
+      "d_alacran",
+      "d_esfinge",
+      "d_remolino",
+      "m_centinela",
+      "m_escarabajo",
+      "m_djinn",
+      "fin_desierto"
+    ],
+    "selva": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "mono",
+      "viborav",
+      "arana_s",
+      "ranav",
+      "jaguar",
+      "murcielago_s",
+      "tribal",
+      "carnivora",
+      "espiritu_s",
+      "golem_m",
+      "jaguar_n",
+      "viborad",
+      "chaman",
+      "arana_r",
+      "s_mosquito",
+      "s_pirana",
+      "s_tucan",
+      "s_camaleon",
+      "s_liana",
+      "s_ciempies",
+      "s_guacamayo",
+      "s_fuego",
+      "s_medusa",
+      "s_cangrejo",
+      "s_mantis",
+      "s_hongo",
+      "s_duendecillo",
+      "s_escarabajo",
+      "s_cocodrilo",
+      "s_tortuga",
+      "s_craneo",
+      "s_ojo",
+      "s_gorila",
+      "s_dardo",
+      "m_caiman",
+      "m_gorila",
+      "m_ojo",
+      "fin_selva"
+    ],
+    "frondoso": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "lobo",
+      "buho",
+      "zombi",
+      "arana_f",
+      "murcielago_f",
+      "esqueleto_f",
+      "fantasma",
+      "bruja",
+      "ent",
+      "troll",
+      "huargo",
+      "caballero",
+      "bruja_a",
+      "ent_a",
+      "f_cuervo",
+      "f_rata",
+      "f_gusano",
+      "f_alma",
+      "f_diablillo",
+      "f_craneo",
+      "f_limo",
+      "f_hongo",
+      "f_lagarto",
+      "f_medusa",
+      "f_vela",
+      "f_ojo",
+      "f_cangrejo",
+      "f_mantis",
+      "f_ciervo",
+      "f_mimico",
+      "f_tortuga",
+      "f_gargola",
+      "f_caballero",
+      "f_osomuerto",
+      "m_caballero",
+      "m_gargola",
+      "m_medusa",
+      "fin_frondoso"
+    ],
+    "encantado": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "en_polilla",
+      "en_rata",
+      "en_cuervo",
+      "en_gusano",
+      "en_aparecido",
+      "en_seta",
+      "en_alma",
+      "en_arana",
+      "en_calavera",
+      "en_sapo",
+      "en_lobo",
+      "en_diablillo",
+      "en_murcielago",
+      "en_brote",
+      "en_ojo",
+      "en_fatuo",
+      "en_ciervo",
+      "en_bruja",
+      "en_golem",
+      "en_oso",
+      "xm_arbol",
+      "xm_aquelarre",
+      "xm_lobo_f",
+      "fin_encantado"
+    ],
+    "ciudad": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "ci_rata",
+      "ci_paloma",
+      "ci_zombi",
+      "ci_perro",
+      "ci_cucaracha",
+      "ci_gato",
+      "ci_vagabundo",
+      "ci_policia",
+      "ci_obrero",
+      "ci_camara",
+      "ci_ladron",
+      "ci_enfermera",
+      "ci_auto",
+      "ci_brasa",
+      "ci_bombero",
+      "ci_caiman",
+      "ci_gargola",
+      "ci_mutante",
+      "ci_swat",
+      "ci_alcalde_s",
+      "xm_zombi_g",
+      "xm_auto_b",
+      "xm_rata_r",
+      "fin_ciudad"
+    ],
+    "carcel": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "ca_preso",
+      "ca_rata",
+      "ca_guardia",
+      "ca_perro",
+      "ca_enfermo",
+      "ca_cuchillero",
+      "ca_murcielago",
+      "ca_cucaracha",
+      "ca_camara",
+      "ca_policia",
+      "ca_fantasma",
+      "ca_boxeador",
+      "ca_foco",
+      "ca_caballo",
+      "ca_dron",
+      "ca_antidis",
+      "ca_tirador",
+      "ca_cabecilla",
+      "ca_verdugo",
+      "ca_alcaide_s",
+      "xm_alcaide_m",
+      "xm_boxeo",
+      "xm_perro_k",
+      "fin_carcel"
+    ],
+    "carretera": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "cr_polilla",
+      "cr_cuervo",
+      "cr_zombi",
+      "cr_coyote",
+      "cr_viborita",
+      "cr_camionero",
+      "cr_autoestopista",
+      "cr_coche",
+      "cr_ciervo",
+      "cr_rueda",
+      "cr_ojos",
+      "cr_motorista",
+      "cr_arana",
+      "cr_niebla",
+      "cr_mecanico",
+      "cr_buho",
+      "cr_oso",
+      "cr_bus",
+      "cr_ciclista",
+      "cr_camion_z",
+      "xm_moto",
+      "xm_camionero",
+      "xm_alce",
+      "fin_carretera"
+    ],
+    "puerto": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "pu_cangrejo",
+      "pu_gaviota",
+      "pu_rata",
+      "pu_ahogado",
+      "pu_pez",
+      "pu_marinero",
+      "pu_medusa",
+      "pu_anguila",
+      "pu_caracola",
+      "pu_pescador",
+      "pu_pirata",
+      "pu_gusano",
+      "pu_tiburon",
+      "pu_naufrago",
+      "pu_luz",
+      "pu_cangrejo_g",
+      "pu_sirena",
+      "pu_tentaculo",
+      "pu_capitan_a",
+      "pu_ancla",
+      "xm_tiburon",
+      "xm_pirata",
+      "xm_cangrejo",
+      "fin_puerto"
+    ],
+    "mina": [
+      "moth",
+      "root",
+      "shroom",
+      "wisp",
+      "stump",
+      "mi_murcielago",
+      "mi_rata",
+      "mi_arana",
+      "mi_gusano",
+      "mi_minero_z",
+      "mi_escarabajo",
+      "mi_topo",
+      "mi_fantasma",
+      "mi_ciempies",
+      "mi_gas",
+      "mi_gnomo",
+      "mi_dinamitero",
+      "mi_cangrejo_c",
+      "mi_ojo",
+      "mi_escorpion",
+      "mi_vagoneta",
+      "mi_craneo",
+      "mi_salamandra",
+      "mi_troll",
+      "mi_capataz",
+      "xm_topo_g",
+      "xm_vagon",
+      "xm_cristal",
+      "fin_mina"
+    ]
+  },
+  "sets": 311,
+  "sfx": {
+    "theme": {
+      "theme": "menu",
+      "file": null,
+      "playing": true,
+      "on": true,
+      "muted": false,
+      "synthSteps": 0,
+      "ac": "suspended",
+      "created": 0,
+      "plays": 0,
+      "routed": false,
+      "target": -1,
+      "src": null,
+      "paused": true,
+      "loop": false,
+      "time": 0,
+      "duration": 0,
+      "ready": 0,
+      "error": 0,
+      "elVolume": 0,
+      "gain": null,
+      "audioEls": 0,
+      "ended": 0,
+      "busTarget": 0.75,
+      "sfxVol": 1,
+      "fileVol": null
+    }
+  },
+  "balance": {
+    "COIN_RATE": 0.1,
+    "XP_RATE": 0.3,
+    "MAP_STEP": 1.2,
+    "FINAL_HP_MUL": 2,
+    "ENEMY_DAMAGE_MULTIPLIER": 3,
+    "RUN_STIPEND": 12,
+    "MAP_COIN_STEP": 1.44
+  }
+}

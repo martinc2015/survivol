@@ -1,0 +1,24 @@
+# Iteration 5 - regresion-independiente
+Started: 2026-12-05T14:29:15.750Z
+Ended: 2026-12-05T14:30:26.936Z
+
+[PASS] IT5-FIX-CHARS
+[PASS] IT5-FIX-COVER
+[PASS] IT5-FIX-CAP
+[PASS] IT5-MAP-bosque
+[PASS] IT5-MAP-desierto
+[PASS] IT5-MAP-selva
+[PASS] IT5-MAP-frondoso
+[PASS] IT5-MAP-encantado
+[PASS] IT5-MAP-ciudad
+[PASS] IT5-MAP-carcel
+[PASS] IT5-MAP-carretera
+[PASS] IT5-MAP-puerto
+[PASS] IT5-MAP-mina
+[PASS] IT5-MOD-veloz
+[PASS] IT5-MOD-rocosos
+[PASS] IT5-MOD-horda
+[PASS] IT5-MOD-sincura
+[PASS] IT5-MOD-cristal
+[PASS] IT5-MOD-sinfin
+[PASS] IT5-MOD-diario

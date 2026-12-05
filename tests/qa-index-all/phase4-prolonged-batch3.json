@@ -1,0 +1,1874 @@
+{
+  "finishedAt": "2026-12-05T16:42:14.379Z",
+  "results": [
+    {
+      "id": "p4-15m-bosque-elfa-v2",
+      "map": "bosque",
+      "char": "elfa",
+      "diff": "media",
+      "mods": [
+        "sinfin"
+      ],
+      "strategy": "equilibrada",
+      "buyShopUpgrades": true,
+      "targetRealSec": 905,
+      "startedAt": "2026-12-05T16:26:33.831Z",
+      "endedAt": "2026-12-05T16:42:14.153Z",
+      "realDurationSec": 905.2,
+      "gameElapsedSec": 847.3169999988216,
+      "outcome": "survived-target",
+      "deathCause": null,
+      "level": 42,
+      "kills": 7200,
+      "coins": 3542,
+      "initialHp": 54,
+      "finalHp": 174,
+      "maxHp": 174,
+      "damageTakenEst": 20,
+      "maxEnemies": 87,
+      "maxBullets": 156,
+      "maxParticles": 266,
+      "weapons": [
+        {
+          "id": "arco",
+          "lv": 8,
+          "evo": true,
+          "need": "pluma"
+        },
+        {
+          "id": "zarza",
+          "lv": 8,
+          "evo": true,
+          "need": "savia"
+        },
+        {
+          "id": "dagger",
+          "lv": 8,
+          "evo": true,
+          "need": "pluma"
+        },
+        {
+          "id": "hoz",
+          "lv": 8,
+          "evo": false,
+          "need": "lente"
+        },
+        {
+          "id": "pulse",
+          "lv": 8,
+          "evo": true,
+          "need": "savia"
+        },
+        {
+          "id": "spark",
+          "lv": 8,
+          "evo": true,
+          "need": "mecha"
+        }
+      ],
+      "evolutions": [
+        "arco",
+        "zarza",
+        "dagger",
+        "pulse",
+        "spark"
+      ],
+      "passives": [
+        {
+          "id": "pluma",
+          "lv": 5,
+          "max": 5
+        },
+        {
+          "id": "corazon",
+          "lv": 5,
+          "max": 5
+        },
+        {
+          "id": "savia",
+          "lv": 5,
+          "max": 5
+        },
+        {
+          "id": "mecha",
+          "lv": 5,
+          "max": 5
+        },
+        {
+          "id": "botas",
+          "lv": 5,
+          "max": 5
+        },
+        {
+          "id": "aceite",
+          "lv": 5,
+          "max": 5
+        }
+      ],
+      "upgradesChosen": [
+        {
+          "t": 9,
+          "level": 2,
+          "idx": 1,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 313,
+          "reason": "w:arco (score=313)"
+        },
+        {
+          "t": 20,
+          "level": 3,
+          "idx": 1,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 331,
+          "reason": "w:arco (score=331)"
+        },
+        {
+          "t": 31,
+          "level": 4,
+          "idx": 2,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 349,
+          "reason": "w:arco (score=349)"
+        },
+        {
+          "t": 38,
+          "level": 5,
+          "idx": 0,
+          "name": "Pluma de búho",
+          "type": "p",
+          "id": "pluma",
+          "score": 515,
+          "reason": "p:pluma (score=515)"
+        },
+        {
+          "t": 61,
+          "level": 6,
+          "idx": 0,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 457,
+          "reason": "w:arco (score=457)"
+        },
+        {
+          "t": 71,
+          "level": 7,
+          "idx": 2,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 475,
+          "reason": "w:arco (score=475)"
+        },
+        {
+          "t": 74,
+          "level": 8,
+          "idx": 0,
+          "name": "Pluma de búho",
+          "type": "p",
+          "id": "pluma",
+          "score": 375,
+          "reason": "p:pluma (score=375)"
+        },
+        {
+          "t": 80,
+          "level": 9,
+          "idx": 2,
+          "name": "Pluma de búho",
+          "type": "p",
+          "id": "pluma",
+          "score": 375,
+          "reason": "p:pluma (score=375)"
+        },
+        {
+          "t": 103,
+          "level": 10,
+          "idx": 0,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 245,
+          "reason": "w:zarza (score=245)"
+        },
+        {
+          "t": 124,
+          "level": 11,
+          "idx": 1,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 340,
+          "reason": "p:corazon (score=340)"
+        },
+        {
+          "t": 137,
+          "level": 12,
+          "idx": 1,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 360,
+          "reason": "p:corazon (score=360)"
+        },
+        {
+          "t": 149,
+          "level": 13,
+          "idx": 0,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 360,
+          "reason": "p:corazon (score=360)"
+        },
+        {
+          "t": 156,
+          "level": 13,
+          "idx": 0,
+          "name": "Colmillo de lobo",
+          "type": "relic",
+          "id": "colmillo",
+          "score": 900,
+          "reason": "relic:colmillo (score=900)"
+        },
+        {
+          "t": 157,
+          "level": 14,
+          "idx": 1,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 493,
+          "reason": "w:arco (score=493)"
+        },
+        {
+          "t": 171,
+          "level": 15,
+          "idx": 1,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 295,
+          "reason": "w:dagger (score=295)"
+        },
+        {
+          "t": 178,
+          "level": 15,
+          "idx": 0,
+          "name": "Bolsa sin fondo",
+          "type": "relic",
+          "id": "avaricia",
+          "score": 900,
+          "reason": "relic:avaricia (score=900)"
+        },
+        {
+          "t": 184,
+          "level": 15,
+          "idx": 0,
+          "name": "Máscara de furia",
+          "type": "relic",
+          "id": "furia",
+          "score": 900,
+          "reason": "relic:furia (score=900)"
+        },
+        {
+          "t": 185,
+          "level": 16,
+          "idx": 0,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 511,
+          "reason": "w:arco (score=511)"
+        },
+        {
+          "t": 202,
+          "level": 17,
+          "idx": 0,
+          "name": "Lluvia de flechas",
+          "type": "evo",
+          "id": "arco",
+          "score": 1000,
+          "reason": "evo:arco (score=1000)"
+        },
+        {
+          "t": 205,
+          "level": 17,
+          "idx": 0,
+          "name": "Corazón de tormenta",
+          "type": "relic",
+          "id": "tormenta",
+          "score": 900,
+          "reason": "relic:tormenta (score=900)"
+        },
+        {
+          "t": 212,
+          "level": 17,
+          "idx": 0,
+          "name": "Trébol de cuatro hojas",
+          "type": "relic",
+          "id": "trebol",
+          "score": 900,
+          "reason": "relic:trebol (score=900)"
+        },
+        {
+          "t": 230,
+          "level": 17,
+          "idx": 0,
+          "name": "Ancla oxidada",
+          "type": "relic",
+          "id": "ancla",
+          "score": 900,
+          "reason": "relic:ancla (score=900)"
+        },
+        {
+          "t": 230,
+          "level": 17,
+          "idx": 1,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 580,
+          "reason": "p:savia (score=580)"
+        },
+        {
+          "t": 230,
+          "level": 17,
+          "idx": 0,
+          "name": "Anillo de ceniza",
+          "type": "relic",
+          "id": "ceniza",
+          "score": 900,
+          "reason": "relic:ceniza (score=900)"
+        },
+        {
+          "t": 234,
+          "level": 17,
+          "idx": 0,
+          "name": "Botas aladas",
+          "type": "relic",
+          "id": "alas",
+          "score": 900,
+          "reason": "relic:alas (score=900)"
+        },
+        {
+          "t": 241,
+          "level": 18,
+          "idx": 0,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 368,
+          "reason": "w:zarza (score=368)"
+        },
+        {
+          "t": 260,
+          "level": 19,
+          "idx": 2,
+          "name": "Pluma de búho",
+          "type": "p",
+          "id": "pluma",
+          "score": 375,
+          "reason": "p:pluma (score=375)"
+        },
+        {
+          "t": 268,
+          "level": 19,
+          "idx": 0,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 255,
+          "reason": "w:hoz (score=255)"
+        },
+        {
+          "t": 272,
+          "level": 19,
+          "idx": 0,
+          "name": "Escudo astillado",
+          "type": "relic",
+          "id": "astillado",
+          "score": 900,
+          "reason": "relic:astillado (score=900)"
+        },
+        {
+          "t": 274,
+          "level": 19,
+          "idx": 0,
+          "name": "Corona de espinas",
+          "type": "relic",
+          "id": "espinas",
+          "score": 900,
+          "reason": "relic:espinas (score=900)"
+        },
+        {
+          "t": 274,
+          "level": 20,
+          "idx": 1,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 386,
+          "reason": "w:zarza (score=386)"
+        },
+        {
+          "t": 285,
+          "level": 21,
+          "idx": 0,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 305,
+          "reason": "w:pulse (score=305)"
+        },
+        {
+          "t": 308,
+          "level": 22,
+          "idx": 1,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 360,
+          "reason": "p:corazon (score=360)"
+        },
+        {
+          "t": 317,
+          "level": 22,
+          "idx": 0,
+          "name": "Pluma de fénix",
+          "type": "relic",
+          "id": "fenix",
+          "score": 900,
+          "reason": "relic:fenix (score=900)"
+        },
+        {
+          "t": 319,
+          "level": 22,
+          "idx": 0,
+          "name": "Lupa del sabio",
+          "type": "relic",
+          "id": "lupa",
+          "score": 900,
+          "reason": "relic:lupa (score=900)"
+        },
+        {
+          "t": 319,
+          "level": 22,
+          "idx": 0,
+          "name": "Cáliz carmesí",
+          "type": "relic",
+          "id": "vampiro",
+          "score": 900,
+          "reason": "relic:vampiro (score=900)"
+        },
+        {
+          "t": 324,
+          "level": 23,
+          "idx": 1,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 440,
+          "reason": "p:savia (score=440)"
+        },
+        {
+          "t": 324,
+          "level": 23,
+          "idx": 0,
+          "name": "Brújula de hierro",
+          "type": "relic",
+          "id": "brujula",
+          "score": 900,
+          "reason": "relic:brujula (score=900)"
+        },
+        {
+          "t": 335,
+          "level": 23,
+          "idx": 0,
+          "name": "Reloj de arena roto",
+          "type": "relic",
+          "id": "reloj",
+          "score": 900,
+          "reason": "relic:reloj (score=900)"
+        },
+        {
+          "t": 336,
+          "level": 23,
+          "idx": 1,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 360,
+          "reason": "p:corazon (score=360)"
+        },
+        {
+          "t": 341,
+          "level": 24,
+          "idx": 2,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 368,
+          "reason": "w:dagger (score=368)"
+        },
+        {
+          "t": 356,
+          "level": 24,
+          "idx": 0,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 404,
+          "reason": "w:zarza (score=404)"
+        },
+        {
+          "t": 356,
+          "level": 24,
+          "idx": 0,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 386,
+          "reason": "w:dagger (score=386)"
+        },
+        {
+          "t": 361,
+          "level": 25,
+          "idx": 2,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 422,
+          "reason": "w:zarza (score=422)"
+        },
+        {
+          "t": 365,
+          "level": 25,
+          "idx": 1,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 440,
+          "reason": "w:zarza (score=440)"
+        },
+        {
+          "t": 367,
+          "level": 25,
+          "idx": 0,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 404,
+          "reason": "w:dagger (score=404)"
+        },
+        {
+          "t": 379,
+          "level": 25,
+          "idx": 0,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 403,
+          "reason": "w:pulse (score=403)"
+        },
+        {
+          "t": 380,
+          "level": 25,
+          "idx": 0,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 421,
+          "reason": "w:pulse (score=421)"
+        },
+        {
+          "t": 380,
+          "level": 25,
+          "idx": 2,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 422,
+          "reason": "w:dagger (score=422)"
+        },
+        {
+          "t": 384,
+          "level": 26,
+          "idx": 0,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 440,
+          "reason": "w:dagger (score=440)"
+        },
+        {
+          "t": 397,
+          "level": 26,
+          "idx": 1,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 439,
+          "reason": "w:pulse (score=439)"
+        },
+        {
+          "t": 401,
+          "level": 26,
+          "idx": 1,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 255,
+          "reason": "w:spark (score=255)"
+        },
+        {
+          "t": 403,
+          "level": 26,
+          "idx": 2,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 458,
+          "reason": "w:zarza (score=458)"
+        },
+        {
+          "t": 407,
+          "level": 27,
+          "idx": 1,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 458,
+          "reason": "w:dagger (score=458)"
+        },
+        {
+          "t": 415,
+          "level": 27,
+          "idx": 2,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 457,
+          "reason": "w:pulse (score=457)"
+        },
+        {
+          "t": 434,
+          "level": 28,
+          "idx": 0,
+          "name": "Dagas de luz",
+          "type": "w",
+          "id": "dagger",
+          "score": 476,
+          "reason": "w:dagger (score=476)"
+        },
+        {
+          "t": 440,
+          "level": 28,
+          "idx": 0,
+          "name": "Mil dagas",
+          "type": "evo",
+          "id": "dagger",
+          "score": 1000,
+          "reason": "evo:dagger (score=1000)"
+        },
+        {
+          "t": 445,
+          "level": 28,
+          "idx": 2,
+          "name": "Mecha larga",
+          "type": "p",
+          "id": "mecha",
+          "score": 555,
+          "reason": "p:mecha (score=555)"
+        },
+        {
+          "t": 450,
+          "level": 28,
+          "idx": 0,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 475,
+          "reason": "w:pulse (score=475)"
+        },
+        {
+          "t": 450,
+          "level": 28,
+          "idx": 1,
+          "name": "Zarzas espinosas",
+          "type": "w",
+          "id": "zarza",
+          "score": 476,
+          "reason": "w:zarza (score=476)"
+        },
+        {
+          "t": 459,
+          "level": 28,
+          "idx": 0,
+          "name": "Jardín espinoso",
+          "type": "evo",
+          "id": "zarza",
+          "score": 1000,
+          "reason": "evo:zarza (score=1000)"
+        },
+        {
+          "t": 461,
+          "level": 29,
+          "idx": 2,
+          "name": "Mecha larga",
+          "type": "p",
+          "id": "mecha",
+          "score": 415,
+          "reason": "p:mecha (score=415)"
+        },
+        {
+          "t": 466,
+          "level": 29,
+          "idx": 0,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 493,
+          "reason": "w:pulse (score=493)"
+        },
+        {
+          "t": 474,
+          "level": 29,
+          "idx": 2,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 440,
+          "reason": "p:savia (score=440)"
+        },
+        {
+          "t": 485,
+          "level": 30,
+          "idx": 2,
+          "name": "Mecha larga",
+          "type": "p",
+          "id": "mecha",
+          "score": 415,
+          "reason": "p:mecha (score=415)"
+        },
+        {
+          "t": 491,
+          "level": 30,
+          "idx": 1,
+          "name": "Pulso de farol",
+          "type": "w",
+          "id": "pulse",
+          "score": 511,
+          "reason": "w:pulse (score=511)"
+        },
+        {
+          "t": 492,
+          "level": 30,
+          "idx": 0,
+          "name": "Corazón del bosque",
+          "type": "evo",
+          "id": "pulse",
+          "score": 1000,
+          "reason": "evo:pulse (score=1000)"
+        },
+        {
+          "t": 503,
+          "level": 30,
+          "idx": 0,
+          "name": "Mecha larga",
+          "type": "p",
+          "id": "mecha",
+          "score": 415,
+          "reason": "p:mecha (score=415)"
+        },
+        {
+          "t": 503,
+          "level": 30,
+          "idx": 0,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 313,
+          "reason": "w:hoz (score=313)"
+        },
+        {
+          "t": 514,
+          "level": 31,
+          "idx": 0,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 403,
+          "reason": "w:spark (score=403)"
+        },
+        {
+          "t": 524,
+          "level": 31,
+          "idx": 2,
+          "name": "Mecha larga",
+          "type": "p",
+          "id": "mecha",
+          "score": 415,
+          "reason": "p:mecha (score=415)"
+        },
+        {
+          "t": 533,
+          "level": 31,
+          "idx": 0,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 421,
+          "reason": "w:spark (score=421)"
+        },
+        {
+          "t": 539,
+          "level": 32,
+          "idx": 2,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 331,
+          "reason": "w:hoz (score=331)"
+        },
+        {
+          "t": 542,
+          "level": 32,
+          "idx": 1,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 439,
+          "reason": "w:spark (score=439)"
+        },
+        {
+          "t": 548,
+          "level": 32,
+          "idx": 1,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 457,
+          "reason": "w:spark (score=457)"
+        },
+        {
+          "t": 548,
+          "level": 32,
+          "idx": 2,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 475,
+          "reason": "w:spark (score=475)"
+        },
+        {
+          "t": 566,
+          "level": 33,
+          "idx": 2,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 493,
+          "reason": "w:spark (score=493)"
+        },
+        {
+          "t": 567,
+          "level": 33,
+          "idx": 1,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 349,
+          "reason": "w:hoz (score=349)"
+        },
+        {
+          "t": 595,
+          "level": 33,
+          "idx": 0,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 367,
+          "reason": "w:hoz (score=367)"
+        },
+        {
+          "t": 598,
+          "level": 34,
+          "idx": 2,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 511,
+          "reason": "w:spark (score=511)"
+        },
+        {
+          "t": 600,
+          "level": 34,
+          "idx": 0,
+          "name": "Tormenta de chispas",
+          "type": "evo",
+          "id": "spark",
+          "score": 1000,
+          "reason": "evo:spark (score=1000)"
+        },
+        {
+          "t": 601,
+          "level": 34,
+          "idx": 2,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 385,
+          "reason": "w:hoz (score=385)"
+        },
+        {
+          "t": 608,
+          "level": 34,
+          "idx": 1,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 320,
+          "reason": "p:savia (score=320)"
+        },
+        {
+          "t": 618,
+          "level": 34,
+          "idx": 0,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 403,
+          "reason": "w:hoz (score=403)"
+        },
+        {
+          "t": 621,
+          "level": 34,
+          "idx": 1,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 320,
+          "reason": "p:savia (score=320)"
+        },
+        {
+          "t": 633,
+          "level": 34,
+          "idx": 1,
+          "name": "Hoz lunar",
+          "type": "w",
+          "id": "hoz",
+          "score": 421,
+          "reason": "w:hoz (score=421)"
+        },
+        {
+          "t": 634,
+          "level": 35,
+          "idx": 0,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 315,
+          "reason": "p:botas (score=315)"
+        },
+        {
+          "t": 638,
+          "level": 35,
+          "idx": 1,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 335,
+          "reason": "p:botas (score=335)"
+        },
+        {
+          "t": 643,
+          "level": 35,
+          "idx": 1,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 335,
+          "reason": "p:botas (score=335)"
+        },
+        {
+          "t": 656,
+          "level": 36,
+          "idx": 1,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 335,
+          "reason": "p:botas (score=335)"
+        },
+        {
+          "t": 657,
+          "level": 36,
+          "idx": 0,
+          "name": "Botas de musgo",
+          "type": "p",
+          "id": "botas",
+          "score": 335,
+          "reason": "p:botas (score=335)"
+        },
+        {
+          "t": 673,
+          "level": 36,
+          "idx": 1,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 275,
+          "reason": "p:aceite (score=275)"
+        },
+        {
+          "t": 678,
+          "level": 36,
+          "idx": 1,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 295,
+          "reason": "p:aceite (score=295)"
+        },
+        {
+          "t": 680,
+          "level": 37,
+          "idx": 0,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 295,
+          "reason": "p:aceite (score=295)"
+        },
+        {
+          "t": 682,
+          "level": 37,
+          "idx": 0,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 295,
+          "reason": "p:aceite (score=295)"
+        },
+        {
+          "t": 699,
+          "level": 37,
+          "idx": 0,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 295,
+          "reason": "p:aceite (score=295)"
+        },
+        {
+          "t": 711,
+          "level": 37,
+          "idx": 0,
+          "name": "Pluma de búho",
+          "type": "p",
+          "id": "pluma",
+          "score": 255,
+          "reason": "p:pluma (score=255)"
+        },
+        {
+          "t": 712,
+          "level": 37,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 714,
+          "level": 38,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 721,
+          "level": 38,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 729,
+          "level": 38,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 729,
+          "level": 38,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 730,
+          "level": 38,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 731,
+          "level": 38,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 734,
+          "level": 38,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 737,
+          "level": 39,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 740,
+          "level": 39,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 756,
+          "level": 39,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 758,
+          "level": 39,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 759,
+          "level": 39,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 761,
+          "level": 39,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 769,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 770,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 774,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 774,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 776,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 780,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 780,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 788,
+          "level": 40,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 797,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 798,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 809,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 811,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 811,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 815,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 815,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 825,
+          "level": 41,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 826,
+          "level": 42,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 831,
+          "level": 42,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 831,
+          "level": 42,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 832,
+          "level": 42,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 838,
+          "level": 42,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 842,
+          "level": 42,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        },
+        {
+          "t": 846,
+          "level": 42,
+          "idx": 0,
+          "name": "Baya del bosque",
+          "type": "heal",
+          "id": null,
+          "score": 15,
+          "reason": "heal:Baya del bosque (score=15)"
+        }
+      ],
+      "skillsUsed": 40,
+      "stuckCount": 4,
+      "dirChanges": 1959,
+      "perfSummary": {
+        "samples": 177,
+        "avgFps": 60,
+        "minFps": 58.070528850164784,
+        "maxFpsDrops": 47,
+        "maxHeapMB": 15
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "screenshots": [
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-start.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-levelup.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-t180s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-t360s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-t540s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-t720s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-t900s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-bosque-elfa-v2-target.png"
+      ]
+    },
+    {
+      "id": "p4-15m-frondoso-caballero",
+      "map": "frondoso",
+      "char": "caballero",
+      "diff": "normal",
+      "mods": [
+        "sinfin"
+      ],
+      "strategy": "adaptativa",
+      "buyShopUpgrades": true,
+      "targetRealSec": 905,
+      "startedAt": "2026-12-05T16:26:33.834Z",
+      "endedAt": "2026-12-05T16:42:13.643Z",
+      "realDurationSec": 905.18,
+      "gameElapsedSec": 892.5009999989177,
+      "outcome": "survived-target",
+      "deathCause": null,
+      "level": 28,
+      "kills": 7547,
+      "coins": 865,
+      "initialHp": 74,
+      "finalHp": 114,
+      "maxHp": 114,
+      "damageTakenEst": 28.5,
+      "maxEnemies": 650,
+      "maxBullets": 17,
+      "maxParticles": 593,
+      "weapons": [
+        {
+          "id": "espada",
+          "lv": 1,
+          "evo": false,
+          "need": "corazon"
+        },
+        {
+          "id": "fuego",
+          "lv": 6,
+          "evo": false,
+          "need": "aceite"
+        },
+        {
+          "id": "arco",
+          "lv": 5,
+          "evo": false,
+          "need": "pluma"
+        },
+        {
+          "id": "luz",
+          "lv": 3,
+          "evo": false,
+          "need": "mecha"
+        },
+        {
+          "id": "spark",
+          "lv": 4,
+          "evo": false,
+          "need": "mecha"
+        }
+      ],
+      "evolutions": [],
+      "passives": [
+        {
+          "id": "pluma",
+          "lv": 1,
+          "max": 5
+        },
+        {
+          "id": "aceite",
+          "lv": 4,
+          "max": 5
+        },
+        {
+          "id": "mecha",
+          "lv": 1,
+          "max": 5
+        },
+        {
+          "id": "savia",
+          "lv": 1,
+          "max": 5
+        },
+        {
+          "id": "corazon",
+          "lv": 2,
+          "max": 5
+        }
+      ],
+      "upgradesChosen": [
+        {
+          "t": 31,
+          "level": 2,
+          "idx": 0,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 280,
+          "reason": "w:fuego (score=280)"
+        },
+        {
+          "t": 53,
+          "level": 3,
+          "idx": 0,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 280,
+          "reason": "w:arco (score=280)"
+        },
+        {
+          "t": 61,
+          "level": 4,
+          "idx": 0,
+          "name": "Rayo sagrado",
+          "type": "w",
+          "id": "luz",
+          "score": 235,
+          "reason": "w:luz (score=235)"
+        },
+        {
+          "t": 73,
+          "level": 5,
+          "idx": 1,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 313,
+          "reason": "w:fuego (score=313)"
+        },
+        {
+          "t": 82,
+          "level": 6,
+          "idx": 1,
+          "name": "Pluma de búho",
+          "type": "p",
+          "id": "pluma",
+          "score": 475,
+          "reason": "p:pluma (score=475)"
+        },
+        {
+          "t": 88,
+          "level": 7,
+          "idx": 1,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 515,
+          "reason": "p:aceite (score=515)"
+        },
+        {
+          "t": 98,
+          "level": 8,
+          "idx": 2,
+          "name": "Mecha larga",
+          "type": "p",
+          "id": "mecha",
+          "score": 515,
+          "reason": "p:mecha (score=515)"
+        },
+        {
+          "t": 108,
+          "level": 9,
+          "idx": 2,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 375,
+          "reason": "p:aceite (score=375)"
+        },
+        {
+          "t": 114,
+          "level": 10,
+          "idx": 0,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 403,
+          "reason": "w:arco (score=403)"
+        },
+        {
+          "t": 129,
+          "level": 11,
+          "idx": 1,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 285,
+          "reason": "w:spark (score=285)"
+        },
+        {
+          "t": 153,
+          "level": 12,
+          "idx": 2,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 421,
+          "reason": "w:fuego (score=421)"
+        },
+        {
+          "t": 169,
+          "level": 13,
+          "idx": 2,
+          "name": "Savia viva",
+          "type": "p",
+          "id": "savia",
+          "score": 300,
+          "reason": "p:savia (score=300)"
+        },
+        {
+          "t": 189,
+          "level": 14,
+          "idx": 2,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 421,
+          "reason": "w:arco (score=421)"
+        },
+        {
+          "t": 227,
+          "level": 15,
+          "idx": 2,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 620,
+          "reason": "p:corazon (score=620)"
+        },
+        {
+          "t": 260,
+          "level": 16,
+          "idx": 1,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 375,
+          "reason": "p:aceite (score=375)"
+        },
+        {
+          "t": 279,
+          "level": 17,
+          "idx": 2,
+          "name": "Corazón de roble",
+          "type": "p",
+          "id": "corazon",
+          "score": 480,
+          "reason": "p:corazon (score=480)"
+        },
+        {
+          "t": 295,
+          "level": 18,
+          "idx": 0,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 403,
+          "reason": "w:spark (score=403)"
+        },
+        {
+          "t": 328,
+          "level": 19,
+          "idx": 2,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 421,
+          "reason": "w:spark (score=421)"
+        },
+        {
+          "t": 364,
+          "level": 20,
+          "idx": 2,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 439,
+          "reason": "w:fuego (score=439)"
+        },
+        {
+          "t": 416,
+          "level": 21,
+          "idx": 0,
+          "name": "Chispas del farol",
+          "type": "w",
+          "id": "spark",
+          "score": 439,
+          "reason": "w:spark (score=439)"
+        },
+        {
+          "t": 469,
+          "level": 22,
+          "idx": 1,
+          "name": "Rayo sagrado",
+          "type": "w",
+          "id": "luz",
+          "score": 403,
+          "reason": "w:luz (score=403)"
+        },
+        {
+          "t": 545,
+          "level": 23,
+          "idx": 1,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 439,
+          "reason": "w:arco (score=439)"
+        },
+        {
+          "t": 616,
+          "level": 23,
+          "idx": 0,
+          "name": "Reloj de arena roto",
+          "type": "relic",
+          "id": "reloj",
+          "score": 900,
+          "reason": "relic:reloj (score=900)"
+        },
+        {
+          "t": 619,
+          "level": 24,
+          "idx": 1,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 457,
+          "reason": "w:fuego (score=457)"
+        },
+        {
+          "t": 682,
+          "level": 25,
+          "idx": 1,
+          "name": "Bola de fuego",
+          "type": "w",
+          "id": "fuego",
+          "score": 475,
+          "reason": "w:fuego (score=475)"
+        },
+        {
+          "t": 719,
+          "level": 26,
+          "idx": 0,
+          "name": "Aceite de farol",
+          "type": "p",
+          "id": "aceite",
+          "score": 375,
+          "reason": "p:aceite (score=375)"
+        },
+        {
+          "t": 781,
+          "level": 27,
+          "idx": 2,
+          "name": "Arco élfico",
+          "type": "w",
+          "id": "arco",
+          "score": 457,
+          "reason": "w:arco (score=457)"
+        },
+        {
+          "t": 841,
+          "level": 28,
+          "idx": 2,
+          "name": "Rayo sagrado",
+          "type": "w",
+          "id": "luz",
+          "score": 421,
+          "reason": "w:luz (score=421)"
+        }
+      ],
+      "skillsUsed": 49,
+      "stuckCount": 4,
+      "dirChanges": 2452,
+      "perfSummary": {
+        "samples": 178,
+        "avgFps": 60,
+        "minFps": 58.08271722062064,
+        "maxFpsDrops": 43,
+        "maxHeapMB": 25
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": [
+          "http://127.0.0.1:4180/audio/music4.mp3 :: net::ERR_ABORTED"
+        ]
+      },
+      "screenshots": [
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-start.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-levelup.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-t180s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-t360s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-t540s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-t720s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-t900s.png",
+        "tests/qa-index-all/gameplay-evidencias/phase4/p4-15m-frondoso-caballero-target.png"
+      ]
+    }
+  ]
+}

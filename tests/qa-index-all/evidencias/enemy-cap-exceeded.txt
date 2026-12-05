@@ -1,0 +1,25 @@
+BUG-ENEMY-CAP — El build de prueba puede superar el límite de 650 enemigos
+Fecha: 2026-12-05
+Objetivo: index-all.html (?test=1&deep=1)
+Método: partida en bosque, campo llenado a 650 con __deep.capEnemies(650) y luego
+spawnFinal(), spawnMini(), quietRing('moth',100) y ringEvent('moth',100).
+
+Resultado crudo (tests/qa-index-all/probe-cap.js):
+{
+  "fill": 650,
+  "afterFinal": 651,
+  "fill2": 651,
+  "afterMini": 652,
+  "fill3": 652,
+  "afterQuietRing": 670,
+  "fill4": 670,
+  "afterRingEvent": 670
+}
+
+Esperado: enemies.length <= MAX_EN (650) en todo momento; los jefes críticos deben
+liberar un hueco (pushEnemyCritical) en lugar de desbordar el array.
+Actual: 651 tras el jefe final, 652 tras un mini-jefe y 670 tras una oleada en anillo.
+
+Causa técnica: index-all.html no incluye pushEnemy()/pushEnemyCritical() del build
+de producción. spawnFinal() y spawnMini() hacen enemies.push(e) sin control; quietRing()
+y ringEvent() permiten hasta MAX_EN+20; las invocaciones del jefe final permiten MAX_EN+60.

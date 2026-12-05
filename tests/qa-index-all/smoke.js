@@ -1,0 +1,32 @@
+const { chromium } = require('playwright');
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:4180';
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + (e.stack || e.message)));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('requestfailed', r => errors.push('reqfail: ' + r.url()));
+  const resp = await page.goto(`${BASE}/index-all.html?test=1&deep=1`, { waitUntil: 'load' });
+  console.log('status', resp.status());
+  await page.waitForFunction(() => window.__svTest && window.__deep, null, { timeout: 15000 });
+  console.log('state', await page.evaluate(() => __svTest.state));
+  console.log('maps', await page.evaluate(() => __svTest.mapIds));
+  console.log('diffs', await page.evaluate(() => __svTest.diffIds));
+  console.log('chars', await page.evaluate(() => __svTest.charIds));
+  console.log('overlays', await page.evaluate(() => __svTest.overlays));
+  console.log('canvas', await page.evaluate(() => ({ w: game.width, h: game.height, cw: game.clientWidth, ch: game.clientHeight })));
+  console.log('title', await page.title());
+  await page.click('#coverPlay');
+  await page.waitForTimeout(400);
+  console.log('after play overlays', await page.evaluate(() => __svTest.overlays));
+  console.log('map cards', await page.locator('#mapCards .mrow').count());
+  await page.evaluate(() => __svTest.newRun('bosque'));
+  await page.waitForTimeout(2500);
+  console.log('run snap', await page.evaluate(() => { const s = __deep.snap(); return { state: s.state, elapsed: s.elapsed, enemies: s.enemies, bullets: s.bullets, player: s.player, fps: s.fps, music: s.music }; }));
+  console.log('errors', errors);
+  await page.screenshot({ path: 'tests/qa-index-all/evidencias/_smoke.png' });
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

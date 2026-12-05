@@ -1,0 +1,1047 @@
+{
+  "startedAt": "2026-12-05T15:25:25.059Z",
+  "iterations": [
+    {
+      "id": "IT1",
+      "name": "Movimiento basico y geometria de mapas",
+      "runs": [
+        {
+          "id": "it1-bosque",
+          "map": "bosque",
+          "char": "farolera",
+          "diff": "normal",
+          "mods": [],
+          "strategy": "equilibrada",
+          "targetRealSec": 30,
+          "startedAt": "2026-12-05T15:25:25.148Z",
+          "endedAt": "2026-12-05T15:25:56.369Z",
+          "realDurationSec": 30.1,
+          "gameElapsedSec": 30.169799999999594,
+          "outcome": "survived-target",
+          "deathCause": null,
+          "level": 1,
+          "kills": 40,
+          "coins": 0,
+          "initialHp": 17,
+          "finalHp": 17,
+          "maxHp": 17,
+          "damageTakenEst": 0,
+          "maxEnemies": 43,
+          "maxBullets": 2,
+          "maxParticles": 67,
+          "weapons": [
+            {
+              "id": "spark",
+              "lv": 1,
+              "evo": false,
+              "need": "mecha"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 46,
+          "stuckCount": 0,
+          "dirChanges": 4,
+          "perfSummary": {
+            "samples": 5,
+            "avgFps": 60,
+            "minFps": 60.000869892366275,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 13
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-bosque-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-bosque-target.png"
+          ]
+        },
+        {
+          "id": "it1-carcel",
+          "map": "carcel",
+          "char": "farolera",
+          "diff": "normal",
+          "mods": [],
+          "strategy": "equilibrada",
+          "targetRealSec": 30,
+          "startedAt": "2026-12-05T15:25:56.431Z",
+          "endedAt": "2026-12-05T15:26:06.612Z",
+          "realDurationSec": 9.17,
+          "gameElapsedSec": 9.108400000011933,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 9.108400000011933,
+            "level": 1,
+            "enemiesTotal": 26,
+            "nearestEnemies": [
+              "ca_preso(d=8,dmg=28)",
+              "ca_preso(d=12,dmg=28)",
+              "ca_preso(d=17,dmg=28)",
+              "ca_preso(d=19,dmg=28)",
+              "ca_preso(d=29,dmg=28)"
+            ],
+            "playerPos": {
+              "x": -93,
+              "y": 85
+            },
+            "lastDecision": {
+              "realSec": 8,
+              "elapsed": 8.3,
+              "hp": 17,
+              "maxHp": 17,
+              "enemies": 26,
+              "near": 16,
+              "keys": "d+s",
+              "angle": 23,
+              "skill": false,
+              "reason": "equilibrada"
+            }
+          },
+          "level": 1,
+          "kills": 5,
+          "coins": 1,
+          "initialHp": 17,
+          "finalHp": 0,
+          "maxHp": 17,
+          "damageTakenEst": 17,
+          "maxEnemies": 27,
+          "maxBullets": 2,
+          "maxParticles": 72,
+          "weapons": [
+            {
+              "id": "spark",
+              "lv": 1,
+              "evo": false,
+              "need": "mecha"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 4,
+          "stuckCount": 0,
+          "dirChanges": 24,
+          "perfSummary": {
+            "samples": 1,
+            "avgFps": 60,
+            "minFps": 60.00618230499536,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 15
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-carcel-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-carcel-gameover.png"
+          ]
+        },
+        {
+          "id": "it1-carretera",
+          "map": "carretera",
+          "char": "farolera",
+          "diff": "normal",
+          "mods": [],
+          "strategy": "equilibrada",
+          "targetRealSec": 30,
+          "startedAt": "2026-12-05T15:26:06.662Z",
+          "endedAt": "2026-12-05T15:26:14.782Z",
+          "realDurationSec": 7.11,
+          "gameElapsedSec": 6.999800000000026,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 6.999800000000026,
+            "level": 1,
+            "enemiesTotal": 24,
+            "nearestEnemies": [
+              "cr_polilla(d=8,dmg=24)",
+              "cr_polilla(d=15,dmg=24)",
+              "cr_polilla(d=20,dmg=24)",
+              "cr_polilla(d=28,dmg=24)",
+              "cr_polilla(d=75,dmg=24)"
+            ],
+            "playerPos": {
+              "x": 401,
+              "y": -8
+            },
+            "lastDecision": {
+              "realSec": 6,
+              "elapsed": 6.3,
+              "hp": 17,
+              "maxHp": 17,
+              "enemies": 24,
+              "near": 8,
+              "keys": "d",
+              "angle": 337,
+              "skill": true,
+              "reason": "equilibrada"
+            }
+          },
+          "level": 1,
+          "kills": 1,
+          "coins": 1,
+          "initialHp": 17,
+          "finalHp": 0,
+          "maxHp": 17,
+          "damageTakenEst": 17,
+          "maxEnemies": 25,
+          "maxBullets": 2,
+          "maxParticles": 34,
+          "weapons": [
+            {
+              "id": "spark",
+              "lv": 1,
+              "evo": false,
+              "need": "mecha"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 10,
+          "stuckCount": 0,
+          "dirChanges": 4,
+          "perfSummary": {
+            "samples": 1,
+            "avgFps": 60,
+            "minFps": 60.002082463542216,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 30
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-carretera-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-carretera-gameover.png"
+          ]
+        },
+        {
+          "id": "it1-ciudad",
+          "map": "ciudad",
+          "char": "farolera",
+          "diff": "normal",
+          "mods": [],
+          "strategy": "equilibrada",
+          "targetRealSec": 30,
+          "startedAt": "2026-12-05T15:26:14.831Z",
+          "endedAt": "2026-12-05T15:26:31.235Z",
+          "realDurationSec": 15.4,
+          "gameElapsedSec": 15.332699999999923,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 15.332699999999923,
+            "level": 1,
+            "enemiesTotal": 46,
+            "nearestEnemies": [
+              "ci_rata(d=7,dmg=19)",
+              "ci_perro(d=23,dmg=26)",
+              "ci_rata(d=24,dmg=19)",
+              "ci_perro(d=25,dmg=26)",
+              "ci_perro(d=26,dmg=26)"
+            ],
+            "playerPos": {
+              "x": 682,
+              "y": 83
+            },
+            "lastDecision": {
+              "realSec": 14,
+              "elapsed": 14.5,
+              "hp": 17,
+              "maxHp": 17,
+              "enemies": 46,
+              "near": 13,
+              "keys": "s",
+              "angle": 90,
+              "skill": false,
+              "reason": "equilibrada"
+            }
+          },
+          "level": 1,
+          "kills": 3,
+          "coins": 1,
+          "initialHp": 17,
+          "finalHp": 0,
+          "maxHp": 17,
+          "damageTakenEst": 17,
+          "maxEnemies": 46,
+          "maxBullets": 2,
+          "maxParticles": 39,
+          "weapons": [
+            {
+              "id": "spark",
+              "lv": 1,
+              "evo": false,
+              "need": "mecha"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 10,
+          "stuckCount": 0,
+          "dirChanges": 9,
+          "perfSummary": {
+            "samples": 3,
+            "avgFps": 60,
+            "minFps": 59.99775682051869,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 17
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-ciudad-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it1-ciudad-gameover.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IT2",
+      "name": "Supervivencia reactiva y habilidades",
+      "runs": [
+        {
+          "id": "it2-mina",
+          "map": "mina",
+          "char": "caballero",
+          "diff": "dificil",
+          "mods": [],
+          "strategy": "adaptativa",
+          "targetRealSec": 45,
+          "startedAt": "2026-12-05T15:26:31.285Z",
+          "endedAt": "2026-12-05T15:27:17.379Z",
+          "realDurationSec": 45.1,
+          "gameElapsedSec": 45.13160000000043,
+          "outcome": "survived-target",
+          "deathCause": null,
+          "level": 1,
+          "kills": 2,
+          "coins": 2,
+          "initialHp": 34,
+          "finalHp": 34,
+          "maxHp": 34,
+          "damageTakenEst": 0,
+          "maxEnemies": 54,
+          "maxBullets": 0,
+          "maxParticles": 41,
+          "weapons": [
+            {
+              "id": "espada",
+              "lv": 1,
+              "evo": false,
+              "need": "corazon"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 31,
+          "stuckCount": 0,
+          "dirChanges": 3,
+          "perfSummary": {
+            "samples": 8,
+            "avgFps": 60,
+            "minFps": 59.99960395966348,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 14
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it2-mina-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it2-mina-target.png"
+          ]
+        },
+        {
+          "id": "it2-encantado",
+          "map": "encantado",
+          "char": "circe",
+          "diff": "media",
+          "mods": [],
+          "strategy": "adaptativa",
+          "targetRealSec": 45,
+          "startedAt": "2026-12-05T15:27:17.443Z",
+          "endedAt": "2026-12-05T15:28:03.598Z",
+          "realDurationSec": 45.12,
+          "gameElapsedSec": 45.19170000000048,
+          "outcome": "survived-target",
+          "deathCause": null,
+          "level": 1,
+          "kills": 25,
+          "coins": 0,
+          "initialHp": 13,
+          "finalHp": 13,
+          "maxHp": 13,
+          "damageTakenEst": 0,
+          "maxEnemies": 56,
+          "maxBullets": 1,
+          "maxParticles": 64,
+          "weapons": [
+            {
+              "id": "fuego",
+              "lv": 1,
+              "evo": false,
+              "need": "aceite"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 149,
+          "stuckCount": 0,
+          "dirChanges": 18,
+          "perfSummary": {
+            "samples": 8,
+            "avgFps": 60,
+            "minFps": 59.99541145393566,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 15
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it2-encantado-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it2-encantado-target.png"
+          ]
+        },
+        {
+          "id": "it2-puerto",
+          "map": "puerto",
+          "char": "capitan",
+          "diff": "normal",
+          "mods": [],
+          "strategy": "adaptativa",
+          "targetRealSec": 45,
+          "startedAt": "2026-12-05T15:28:03.659Z",
+          "endedAt": "2026-12-05T15:28:49.872Z",
+          "realDurationSec": 45.15,
+          "gameElapsedSec": 45.29820000000032,
+          "outcome": "survived-target",
+          "deathCause": null,
+          "level": 1,
+          "kills": 10,
+          "coins": 0,
+          "initialHp": 30,
+          "finalHp": 30,
+          "maxHp": 30,
+          "damageTakenEst": 0,
+          "maxEnemies": 56,
+          "maxBullets": 0,
+          "maxParticles": 45,
+          "weapons": [
+            {
+              "id": "frasco",
+              "lv": 1,
+              "evo": false,
+              "need": "aceite"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 1,
+          "stuckCount": 0,
+          "dirChanges": 29,
+          "perfSummary": {
+            "samples": 8,
+            "avgFps": 60,
+            "minFps": 60.00172596875966,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 17
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it2-puerto-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it2-puerto-target.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IT3",
+      "name": "Recoleccion y seleccion de mejoras",
+      "runs": [
+        {
+          "id": "it3-bosque",
+          "map": "bosque",
+          "char": "elfa",
+          "diff": "normal",
+          "mods": [],
+          "strategy": "recoleccion",
+          "targetRealSec": 90,
+          "startedAt": "2026-12-05T15:28:49.930Z",
+          "endedAt": "2026-12-05T15:30:21.090Z",
+          "realDurationSec": 90.1,
+          "gameElapsedSec": 89.56810000005494,
+          "outcome": "survived-target",
+          "deathCause": null,
+          "level": 2,
+          "kills": 188,
+          "coins": 0,
+          "initialHp": 14,
+          "finalHp": 4,
+          "maxHp": 14,
+          "damageTakenEst": 19,
+          "maxEnemies": 85,
+          "maxBullets": 18,
+          "maxParticles": 183,
+          "weapons": [
+            {
+              "id": "arco",
+              "lv": 1,
+              "evo": false,
+              "need": "pluma"
+            },
+            {
+              "id": "spark",
+              "lv": 1,
+              "evo": false,
+              "need": "mecha"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [
+            {
+              "t": 70,
+              "level": 2,
+              "idx": 0,
+              "name": "Chispas del farol",
+              "type": "w",
+              "id": "spark",
+              "score": 280,
+              "reason": "w:spark (score=280)"
+            }
+          ],
+          "skillsUsed": 248,
+          "stuckCount": 1,
+          "dirChanges": 60,
+          "perfSummary": {
+            "samples": 17,
+            "avgFps": 60,
+            "minFps": 59.99658487584804,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 11
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it3-bosque-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it3-bosque-t45s.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it3-bosque-levelup.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it3-bosque-danger.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it3-bosque-target.png"
+          ]
+        },
+        {
+          "id": "it3-selva",
+          "map": "selva",
+          "char": "maga",
+          "diff": "normal",
+          "mods": [],
+          "strategy": "recoleccion",
+          "targetRealSec": 90,
+          "startedAt": "2026-12-05T15:30:21.155Z",
+          "endedAt": "2026-12-05T15:30:58.392Z",
+          "realDurationSec": 36.24,
+          "gameElapsedSec": 36.187499999976005,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 36.187499999976005,
+            "level": 1,
+            "enemiesTotal": 52,
+            "nearestEnemies": [
+              "mono(d=8,dmg=13)",
+              "root(d=49,dmg=17)",
+              "mono(d=55,dmg=13)",
+              "root(d=75,dmg=17)",
+              "mono(d=109,dmg=13)"
+            ],
+            "playerPos": {
+              "x": 1139,
+              "y": -1073
+            },
+            "lastDecision": {
+              "realSec": 35,
+              "elapsed": 34.9,
+              "hp": 12,
+              "maxHp": 12,
+              "enemies": 46,
+              "near": 1,
+              "keys": "d",
+              "angle": 337,
+              "skill": true,
+              "reason": "recoleccion"
+            }
+          },
+          "level": 1,
+          "kills": 18,
+          "coins": 1,
+          "initialHp": 12,
+          "finalHp": 0,
+          "maxHp": 12,
+          "damageTakenEst": 12,
+          "maxEnemies": 52,
+          "maxBullets": 1,
+          "maxParticles": 54,
+          "weapons": [
+            {
+              "id": "fuego",
+              "lv": 1,
+              "evo": false,
+              "need": "aceite"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 70,
+          "stuckCount": 0,
+          "dirChanges": 6,
+          "perfSummary": {
+            "samples": 7,
+            "avgFps": 60,
+            "minFps": 60.000485990582156,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 14
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it3-selva-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it3-selva-gameover.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IT4",
+      "name": "Comparacion de 5 estrategias",
+      "runs": [
+        {
+          "id": "it4-evasiva",
+          "map": "desierto",
+          "char": "rastreador",
+          "diff": "media",
+          "mods": [],
+          "strategy": "evasiva",
+          "targetRealSec": 90,
+          "startedAt": "2026-12-05T15:30:58.453Z",
+          "endedAt": "2026-12-05T15:32:27.679Z",
+          "realDurationSec": 88.25,
+          "gameElapsedSec": 88.19669999998301,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 88.19669999998301,
+            "level": 1,
+            "enemiesTotal": 90,
+            "nearestEnemies": [
+              "d_cangrejo(d=8,dmg=15)",
+              "d_cangrejo(d=18,dmg=15)",
+              "cobra(d=20,dmg=15)",
+              "d_cangrejo(d=27,dmg=15)",
+              "d_cangrejo(d=32,dmg=15)"
+            ],
+            "playerPos": {
+              "x": -1034,
+              "y": 302
+            },
+            "lastDecision": {
+              "realSec": 86,
+              "elapsed": 86.3,
+              "hp": 1,
+              "maxHp": 16,
+              "enemies": 90,
+              "near": 3,
+              "keys": "a+s",
+              "angle": 158,
+              "skill": false,
+              "reason": "evasiva"
+            }
+          },
+          "level": 1,
+          "kills": 3,
+          "coins": 2,
+          "initialHp": 16,
+          "finalHp": 0,
+          "maxHp": 16,
+          "damageTakenEst": 16,
+          "maxEnemies": 90,
+          "maxBullets": 1,
+          "maxParticles": 16,
+          "weapons": [
+            {
+              "id": "dagger",
+              "lv": 1,
+              "evo": false,
+              "need": "pluma"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 109,
+          "stuckCount": 0,
+          "dirChanges": 57,
+          "perfSummary": {
+            "samples": 17,
+            "avgFps": 60,
+            "minFps": 59.996952084980826,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 14
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": [
+              "http://127.0.0.1:4180/audio/music2.mp3 :: net::ERR_ABORTED"
+            ]
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-evasiva-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-evasiva-t45s.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-evasiva-danger.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-evasiva-gameover.png"
+          ]
+        },
+        {
+          "id": "it4-equilibrada",
+          "map": "desierto",
+          "char": "rastreador",
+          "diff": "media",
+          "mods": [],
+          "strategy": "equilibrada",
+          "targetRealSec": 90,
+          "startedAt": "2026-12-05T15:32:27.742Z",
+          "endedAt": "2026-12-05T15:33:58.829Z",
+          "realDurationSec": 90.1,
+          "gameElapsedSec": 90.1559000000549,
+          "outcome": "survived-target",
+          "deathCause": null,
+          "level": 1,
+          "kills": 7,
+          "coins": 0,
+          "initialHp": 16,
+          "finalHp": 2,
+          "maxHp": 16,
+          "damageTakenEst": 14,
+          "maxEnemies": 91,
+          "maxBullets": 1,
+          "maxParticles": 16,
+          "weapons": [
+            {
+              "id": "dagger",
+              "lv": 1,
+              "evo": false,
+              "need": "pluma"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 161,
+          "stuckCount": 0,
+          "dirChanges": 42,
+          "perfSummary": {
+            "samples": 17,
+            "avgFps": 60,
+            "minFps": 59.998105776659,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 12
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-equilibrada-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-equilibrada-t45s.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-equilibrada-danger.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-equilibrada-target.png"
+          ]
+        },
+        {
+          "id": "it4-recoleccion",
+          "map": "desierto",
+          "char": "rastreador",
+          "diff": "media",
+          "mods": [],
+          "strategy": "recoleccion",
+          "targetRealSec": 90,
+          "startedAt": "2026-12-05T15:33:58.889Z",
+          "endedAt": "2026-12-05T15:34:51.610Z",
+          "realDurationSec": 51.74,
+          "gameElapsedSec": 51.70239999998896,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 51.70239999998896,
+            "level": 1,
+            "enemiesTotal": 61,
+            "nearestEnemies": [
+              "d_cangrejo(d=2,dmg=15)",
+              "d_cangrejo(d=29,dmg=15)",
+              "cobra(d=75,dmg=15)",
+              "cobra(d=97,dmg=15)",
+              "momia(d=102,dmg=14)"
+            ],
+            "playerPos": {
+              "x": -466,
+              "y": -461
+            },
+            "lastDecision": {
+              "realSec": 51,
+              "elapsed": 51.3,
+              "hp": 1,
+              "maxHp": 16,
+              "enemies": 59,
+              "near": 3,
+              "keys": "w",
+              "angle": 247,
+              "skill": true,
+              "reason": "recoleccion"
+            }
+          },
+          "level": 1,
+          "kills": 6,
+          "coins": 1,
+          "initialHp": 16,
+          "finalHp": 0,
+          "maxHp": 16,
+          "damageTakenEst": 16,
+          "maxEnemies": 61,
+          "maxBullets": 1,
+          "maxParticles": 12,
+          "weapons": [
+            {
+              "id": "dagger",
+              "lv": 1,
+              "evo": false,
+              "need": "pluma"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 123,
+          "stuckCount": 0,
+          "dirChanges": 29,
+          "perfSummary": {
+            "samples": 10,
+            "avgFps": 60,
+            "minFps": 59.998221592174296,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 16
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-recoleccion-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-recoleccion-t45s.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-recoleccion-danger.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-recoleccion-gameover.png"
+          ]
+        },
+        {
+          "id": "it4-agresiva",
+          "map": "desierto",
+          "char": "rastreador",
+          "diff": "media",
+          "mods": [],
+          "strategy": "agresiva",
+          "targetRealSec": 90,
+          "startedAt": "2026-12-05T15:34:51.670Z",
+          "endedAt": "2026-12-05T15:36:03.412Z",
+          "realDurationSec": 70.76,
+          "gameElapsedSec": 70.70650000002682,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 70.70650000002682,
+            "level": 1,
+            "enemiesTotal": 94,
+            "nearestEnemies": [
+              "d_murcielago(d=6,dmg=11)",
+              "d_murcielago(d=18,dmg=11)",
+              "momia(d=20,dmg=15)",
+              "d_cangrejo(d=28,dmg=15)",
+              "d_murcielago(d=29,dmg=11)"
+            ],
+            "playerPos": {
+              "x": -712,
+              "y": 458
+            },
+            "lastDecision": {
+              "realSec": 69,
+              "elapsed": 69.5,
+              "hp": 1,
+              "maxHp": 16,
+              "enemies": 94,
+              "near": 8,
+              "keys": "a+w",
+              "angle": 202,
+              "skill": true,
+              "reason": "agresiva"
+            }
+          },
+          "level": 1,
+          "kills": 10,
+          "coins": 2,
+          "initialHp": 16,
+          "finalHp": 0,
+          "maxHp": 16,
+          "damageTakenEst": 16,
+          "maxEnemies": 94,
+          "maxBullets": 1,
+          "maxParticles": 13,
+          "weapons": [
+            {
+              "id": "dagger",
+              "lv": 1,
+              "evo": false,
+              "need": "pluma"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 239,
+          "stuckCount": 0,
+          "dirChanges": 66,
+          "perfSummary": {
+            "samples": 13,
+            "avgFps": 60,
+            "minFps": 59.99776119661297,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 14
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-agresiva-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-agresiva-t45s.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-agresiva-danger.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-agresiva-gameover.png"
+          ]
+        },
+        {
+          "id": "it4-adaptativa",
+          "map": "desierto",
+          "char": "rastreador",
+          "diff": "media",
+          "mods": [],
+          "strategy": "adaptativa",
+          "targetRealSec": 90,
+          "startedAt": "2026-12-05T15:36:03.482Z",
+          "endedAt": "2026-12-05T15:36:39.794Z",
+          "realDurationSec": 35.28,
+          "gameElapsedSec": 35.26529999999968,
+          "outcome": "gameover",
+          "deathCause": {
+            "elapsed": 35.26529999999968,
+            "level": 1,
+            "enemiesTotal": 48,
+            "nearestEnemies": [
+              "d_cangrejo(d=1,dmg=15)",
+              "d_cangrejo(d=10,dmg=15)",
+              "d_cangrejo(d=10,dmg=15)",
+              "cobra(d=71,dmg=15)",
+              "momia(d=111,dmg=14)"
+            ],
+            "playerPos": {
+              "x": 313,
+              "y": 917
+            },
+            "lastDecision": {
+              "realSec": 35,
+              "elapsed": 34.9,
+              "hp": 1,
+              "maxHp": 16,
+              "enemies": 48,
+              "near": 4,
+              "keys": "a+s",
+              "angle": 158,
+              "skill": true,
+              "reason": "adapt->evasiva"
+            }
+          },
+          "level": 1,
+          "kills": 2,
+          "coins": 1,
+          "initialHp": 16,
+          "finalHp": 0,
+          "maxHp": 16,
+          "damageTakenEst": 16,
+          "maxEnemies": 48,
+          "maxBullets": 1,
+          "maxParticles": 12,
+          "weapons": [
+            {
+              "id": "dagger",
+              "lv": 1,
+              "evo": false,
+              "need": "pluma"
+            }
+          ],
+          "evolutions": [],
+          "passives": [],
+          "upgradesChosen": [],
+          "skillsUsed": 137,
+          "stuckCount": 0,
+          "dirChanges": 25,
+          "perfSummary": {
+            "samples": 6,
+            "avgFps": 60,
+            "minFps": 59.997957796517476,
+            "maxFpsDrops": 0,
+            "maxHeapMB": 13
+          },
+          "errors": {
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailed": []
+          },
+          "screenshots": [
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-adaptativa-start.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-adaptativa-danger.png",
+            "tests/qa-index-all/gameplay-evidencias/phase4/it4-adaptativa-gameover.png"
+          ]
+        }
+      ]
+    }
+  ],
+  "endedAt": "2026-12-05T15:36:39.805Z"
+}

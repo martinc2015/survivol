@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-12-05T13:26:43.661Z",
+  "target": "index-all.html",
+  "bugs": {
+    "chars": {
+      "total": 16,
+      "ids": [
+        "farolera",
+        "rastreador",
+        "guardian",
+        "elfa",
+        "maga",
+        "caballero",
+        "druida",
+        "clerica",
+        "nigromante",
+        "alquimista",
+        "circe",
+        "cazador",
+        "preso",
+        "valentina",
+        "capitan",
+        "minero"
+      ],
+      "unlocked": [
+        "farolera",
+        "rastreador",
+        "guardian",
+        "elfa",
+        "maga",
+        "caballero",
+        "druida",
+        "clerica",
+        "nigromante",
+        "alquimista",
+        "circe",
+        "cazador",
+        "preso",
+        "valentina",
+        "capitan",
+        "minero"
+      ],
+      "cards": 16,
+      "lockedCards": 0,
+      "startStates": {
+        "farolera": {
+          "disabled": false,
+          "display": "none"
+        },
+        "rastreador": {
+          "disabled": false,
+          "display": "none"
+        },
+        "guardian": {
+          "disabled": false,
+          "display": "none"
+        },
+        "elfa": {
+          "disabled": false,
+          "display": "none"
+        },
+        "maga": {
+          "disabled": false,
+          "display": "none"
+        },
+        "caballero": {
+          "disabled": false,
+          "display": "none"
+        },
+        "druida": {
+          "disabled": false,
+          "display": "none"
+        },
+        "clerica": {
+          "disabled": false,
+          "display": "none"
+        },
+        "nigromante": {
+          "disabled": false,
+          "display": "none"
+        },
+        "alquimista": {
+          "disabled": false,
+          "display": "none"
+        },
+        "circe": {
+          "disabled": false,
+          "display": "none"
+        },
+        "cazador": {
+          "disabled": false,
+          "display": "none"
+        },
+        "preso": {
+          "disabled": false,
+          "display": "none"
+        },
+        "valentina": {
+          "disabled": false,
+          "display": "none"
+        },
+        "capitan": {
+          "disabled": false,
+          "display": "none"
+        },
+        "minero": {
+          "disabled": false,
+          "display": "none"
+        }
+      },
+      "screenshot": "tests/qa-index-all/evidencias/repro-chars-before.png"
+    },
+    "cap": {
+      "zero": 26,
+      "fill650": 650,
+      "afterFinal": 650,
+      "afterMini": 650,
+      "afterQuiet": 650,
+      "afterRing": 650,
+      "afterFinalSummon": 650,
+      "maxEn": 650,
+      "screenshots": [
+        "tests/qa-index-all/evidencias/repro-cap-final-before.png",
+        "tests/qa-index-all/evidencias/repro-cap-mini-before.png",
+        "tests/qa-index-all/evidencias/repro-cap-before.png"
+      ]
+    },
+    "cover": {
+      "es": {
+        "lang": "es",
+        "bg": "url(\"http://127.0.0.1:4180/img/2.png\")",
+        "url": "http://127.0.0.1:4180/img/2.png",
+        "img": {
+          "ok": true,
+          "w": 2172,
+          "h": 724
+        },
+        "screenshot": "tests/qa-index-all/evidencias/repro-cover-es-before.png"
+      },
+      "en": {
+        "lang": "en",
+        "bg": "url(\"http://127.0.0.1:4180/img/2-en.png\")",
+        "url": "http://127.0.0.1:4180/img/2-en.png",
+        "img": {
+          "ok": true,
+          "w": 2172,
+          "h": 724
+        },
+        "screenshot": "tests/qa-index-all/evidencias/repro-cover-en-before.png"
+      }
+    }
+  },
+  "errors": {
+    "pageerror": [],
+    "console": [],
+    "requestfailed": []
+  }
+}

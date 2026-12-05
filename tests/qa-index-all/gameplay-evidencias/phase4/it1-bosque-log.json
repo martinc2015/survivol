@@ -1,0 +1,289 @@
+{
+  "result": {
+    "id": "it1-bosque",
+    "map": "bosque",
+    "char": "farolera",
+    "diff": "normal",
+    "mods": [],
+    "strategy": "equilibrada",
+    "targetRealSec": 30,
+    "startedAt": "2026-12-05T15:25:25.148Z",
+    "endedAt": null,
+    "realDurationSec": 30.1,
+    "gameElapsedSec": 30.169799999999594,
+    "outcome": "survived-target",
+    "deathCause": null,
+    "level": 1,
+    "kills": 40,
+    "coins": 0,
+    "initialHp": 17,
+    "finalHp": 17,
+    "maxHp": 17,
+    "damageTakenEst": 0,
+    "maxEnemies": 43,
+    "maxBullets": 2,
+    "maxParticles": 67,
+    "weapons": [
+      {
+        "id": "spark",
+        "lv": 1,
+        "evo": false,
+        "need": "mecha"
+      }
+    ],
+    "evolutions": [],
+    "passives": [],
+    "upgradesChosen": [],
+    "skillsUsed": 46,
+    "stuckCount": 0,
+    "dirChanges": 4,
+    "perfSummary": {
+      "samples": 5,
+      "avgFps": 60,
+      "minFps": 60.000869892366275,
+      "maxFpsDrops": 0,
+      "maxHeapMB": 13
+    },
+    "errors": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    "screenshots": [
+      "tests/qa-index-all/gameplay-evidencias/phase4/it1-bosque-start.png",
+      "tests/qa-index-all/gameplay-evidencias/phase4/it1-bosque-target.png"
+    ]
+  },
+  "perfSamples": [
+    {
+      "realSec": 5,
+      "elapsed": 5.3,
+      "fpsCur": 60.001466109283264,
+      "fpsAvg": 60.00226408605653,
+      "fpsDrops": 0,
+      "enemies": 23,
+      "bullets": 1,
+      "particles": 8,
+      "pickups": 9,
+      "heapMB": 13
+    },
+    {
+      "realSec": 10,
+      "elapsed": 10.3,
+      "fpsCur": 60.002183806311805,
+      "fpsAvg": 60.00178545141559,
+      "fpsDrops": 0,
+      "enemies": 34,
+      "bullets": 1,
+      "particles": 8,
+      "pickups": 17,
+      "heapMB": 13
+    },
+    {
+      "realSec": 15,
+      "elapsed": 15.4,
+      "fpsCur": 60.000869892366275,
+      "fpsAvg": 60.00123370795018,
+      "fpsDrops": 0,
+      "enemies": 33,
+      "bullets": 2,
+      "particles": 10,
+      "pickups": 23,
+      "heapMB": 13
+    },
+    {
+      "realSec": 20,
+      "elapsed": 20.5,
+      "fpsCur": 60.00494930557492,
+      "fpsAvg": 60.00474800398899,
+      "fpsDrops": 0,
+      "enemies": 37,
+      "bullets": 1,
+      "particles": 15,
+      "pickups": 30,
+      "heapMB": 13
+    },
+    {
+      "realSec": 25,
+      "elapsed": 25.6,
+      "fpsCur": 60.001009877746306,
+      "fpsAvg": 60.001295319407404,
+      "fpsDrops": 0,
+      "enemies": 39,
+      "bullets": 1,
+      "particles": 13,
+      "pickups": 37,
+      "heapMB": 13
+    }
+  ],
+  "decisionsLog": [
+    {
+      "realSec": 2,
+      "elapsed": 2.3,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 24,
+      "near": 4,
+      "keys": "d",
+      "angle": 0,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 4,
+      "elapsed": 4.3,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 20,
+      "near": 3,
+      "keys": "d",
+      "angle": 0,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 6,
+      "elapsed": 6.4,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 22,
+      "near": 1,
+      "keys": "d",
+      "angle": 0,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 8,
+      "elapsed": 8.4,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 29,
+      "near": 0,
+      "keys": "d",
+      "angle": 0,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 10,
+      "elapsed": 10.5,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 34,
+      "near": 0,
+      "keys": "d",
+      "angle": 0,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 12,
+      "elapsed": 12.5,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 31,
+      "near": 0,
+      "keys": "d",
+      "angle": 0,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 14,
+      "elapsed": 14.5,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 29,
+      "near": 0,
+      "keys": "d+s",
+      "angle": 45,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 16,
+      "elapsed": 16.6,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 31,
+      "near": 4,
+      "keys": "s",
+      "angle": 90,
+      "skill": true,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 18,
+      "elapsed": 18.6,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 36,
+      "near": 3,
+      "keys": "s",
+      "angle": 90,
+      "skill": true,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 20,
+      "elapsed": 20.7,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 37,
+      "near": 0,
+      "keys": "s",
+      "angle": 90,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 23,
+      "elapsed": 22.8,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 38,
+      "near": 0,
+      "keys": "s",
+      "angle": 90,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 25,
+      "elapsed": 24.9,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 40,
+      "near": 3,
+      "keys": "d+s",
+      "angle": 45,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 27,
+      "elapsed": 26.9,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 40,
+      "near": 3,
+      "keys": "d",
+      "angle": 0,
+      "skill": false,
+      "reason": "equilibrada"
+    },
+    {
+      "realSec": 29,
+      "elapsed": 28.9,
+      "hp": 17,
+      "maxHp": 17,
+      "enemies": 42,
+      "near": 0,
+      "keys": "d",
+      "angle": 337,
+      "skill": false,
+      "reason": "equilibrada"
+    }
+  ]
+}
