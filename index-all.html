@@ -2253,6 +2253,11 @@ const SFX=(()=>{
   // Música 2: ambiente del segundo mapa (desierto). Se copia el tema para que los mapas de Pesadilla que
   // usan la base musical del desierto (Ciudad Muerta, Mina) conserven su música sintetizada.
   THEMES.desierto=Object.assign({},THEMES.desierto,{file:'audio/music2.mp3'});
+  // Música 3: ambiente del tercer mapa (selva). Los mapas de Pesadilla derivados (Bosque Encantado, Puerto)
+  // conservan su música sintetizada.
+  THEMES.selva=Object.assign({},THEMES.selva,{file:'audio/music3.mp3'});
+  // Música 4: ambiente del cuarto mapa (frondoso). Cárcel conserva su música sintetizada.
+  THEMES.frondoso=Object.assign({},THEMES.frondoso,{file:'audio/music4.mp3'});
   function mStepTheme(T,s,t){
     const bar=(s>>4)&7,st=s&15,L=M.lvl,root=T.roots[bar],third=T.thirds[bar],sd=stepDur(L),B=M.bus,c={st,L,root,sd,t,B};
     T.bass(c);T.perc(c);

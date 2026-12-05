@@ -12,7 +12,7 @@ test.describe('Audio', () => {
   test('Los MP3 existen, se sirven y tienen tamaño real', async () => {
     const browser = await chromium.launch();
     const h = await bootDeep(browser);
-    for (const f of ['audio/music1.mp3', 'audio/music2.mp3']) {
+    for (const f of ['audio/music1.mp3', 'audio/music2.mp3', 'audio/music3.mp3', 'audio/music4.mp3']) {
       const r = await h.ctx.request.get(`${BASE}/${f}`);
       expect(r.status(), f).toBe(200);
       expect(r.headers()['content-type']).toContain('audio/mpeg');
@@ -22,7 +22,7 @@ test.describe('Audio', () => {
     await h.ctx.close(); await browser.close();
   });
 
-  test('Tema por mapa: bosque→music1 (50%), desierto→music2, sintetizados sin archivo', async () => {
+  test('Tema por mapa: bosque→music1 (50%), desierto→music2, selva→music3, frondoso→music4, sintetizados sin archivo', async () => {
     const browser = await chromium.launch();
     const h = await bootDeep(browser);
     const page = h.page;
@@ -40,7 +40,11 @@ test.describe('Audio', () => {
     expect(themes.bosque).toEqual({ file: 'audio/music1.mp3', vol: 0.5, theme: 'bosque' });
     expect(themes.desierto.file).toBe('audio/music2.mp3');
     expect(themes.desierto.vol).toBeNull();
-    for (const id of ['menu', 'selva', 'frondoso', 'encantado', 'ciudad', 'carcel', 'carretera', 'puerto', 'mina']) {
+    expect(themes.selva.file).toBe('audio/music3.mp3');
+    expect(themes.selva.vol).toBeNull();
+    expect(themes.frondoso.file).toBe('audio/music4.mp3');
+    expect(themes.frondoso.vol).toBeNull();
+    for (const id of ['menu', 'encantado', 'ciudad', 'carcel', 'carretera', 'puerto', 'mina']) {
       expect(themes[id].file, `${id} debe ser sintetizado`).toBeNull();
     }
     await h.ctx.close(); await browser.close();
@@ -86,7 +90,7 @@ test.describe('Audio', () => {
     await h.ctx.close(); await browser.close();
   });
 
-  test('Cambio bosque→desierto→selva en partida: MP3, MP3 y sintetizador', async () => {
+  test('Cambio bosque→desierto→selva→frondoso→encantado en partida: MP3 1..4 y sintetizador', async () => {
     const browser = await chromium.launch();
     const h = await bootDeep(browser);
     const page = h.page;
@@ -95,24 +99,47 @@ test.describe('Audio', () => {
     await page.click('#mapNextBtn');
     await page.waitForSelector('#charOverlay:not(.hidden)');
     await page.click('#startCharBtn');
-    await page.waitForTimeout(800);
+    await page.waitForFunction(() => { const m = window.__svTest.music; return m.theme === 'bosque' && m.ready >= 3 && m.time > 0.15; });
     const bosque = await h.info();
     await page.evaluate(() => window.__svTest.musicTheme('desierto'));
-    await page.waitForTimeout(900);
+    await page.waitForFunction(() => { const m = window.__svTest.music; return m.theme === 'desierto' && m.ready >= 3 && m.time > 0.15; });
     const desierto = await h.info();
     await page.evaluate(() => window.__svTest.musicTheme('selva'));
-    await page.waitForTimeout(1200);
+    await page.waitForFunction(() => { const m = window.__svTest.music; return m.theme === 'selva' && m.ready >= 3 && m.time > 0.15; });
     const selva = await h.info();
-    console.log('SWITCH', JSON.stringify({ bosque: [bosque.file, bosque.src, bosque.paused], desierto: [desierto.file, desierto.src, desierto.paused], selva: [selva.file, selva.paused, selva.synthSteps] }));
+    await page.evaluate(() => window.__svTest.musicTheme('frondoso'));
+    await page.waitForFunction(() => { const m = window.__svTest.music; return m.theme === 'frondoso' && m.ready >= 3 && m.time > 0.15; });
+    const frondoso = await h.info();
+    await page.evaluate(() => window.__svTest.musicTheme('encantado'));
+    await page.waitForTimeout(1200);
+    const encantado = await h.info();
+    console.log('SWITCH', JSON.stringify({
+      bosque: [bosque.file, bosque.src, bosque.paused, bosque.ready, bosque.error],
+      desierto: [desierto.file, desierto.src, desierto.paused, desierto.ready, desierto.error],
+      selva: [selva.file, selva.src, selva.paused, selva.ready, selva.error],
+      frondoso: [frondoso.file, frondoso.src, frondoso.paused, frondoso.ready, frondoso.error],
+      encantado: [encantado.file, encantado.paused, encantado.synthSteps],
+    }));
     expect(bosque.file).toBe('audio/music1.mp3');
     expect(bosque.paused).toBe(false);
     expect(desierto.file).toBe('audio/music2.mp3');
     expect(desierto.src).toContain('audio/music2.mp3');
     expect(desierto.paused).toBe(false);
-    expect(selva.file).toBeNull();
-    expect(selva.paused).toBe(true); // el MP3 se detiene al pasar a un tema sintetizado
-    expect(selva.synthSteps).toBeGreaterThan(0);
-    expect(h.errors).toEqual([]);
+    expect(selva.file).toBe('audio/music3.mp3');
+    expect(selva.src).toContain('audio/music3.mp3');
+    expect(selva.paused).toBe(false);
+    expect(selva.error).toBe(0);
+    expect(selva.ready).toBeGreaterThanOrEqual(3);
+    expect(frondoso.file).toBe('audio/music4.mp3');
+    expect(frondoso.src).toContain('audio/music4.mp3');
+    expect(frondoso.paused).toBe(false);
+    expect(frondoso.error).toBe(0);
+    expect(frondoso.ready).toBeGreaterThanOrEqual(3);
+    expect(encantado.file).toBeNull();
+    expect(encantado.paused).toBe(true); // el MP3 se detiene al pasar a un tema sintetizado
+    expect(encantado.synthSteps).toBeGreaterThan(0);
+    // Al cambiar FM.el.src en caliente sin Range en server.js, Chromium puede abortar la descarga previa (ERR_ABORTED).
+    expect(h.errors.filter(e => !/audio\/music\d+\.mp3 net::ERR_ABORTED/.test(e))).toEqual([]);
     await h.ctx.close(); await browser.close();
   });
 
