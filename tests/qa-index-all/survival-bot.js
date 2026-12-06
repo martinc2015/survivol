@@ -9,8 +9,7 @@ const { BotController } = require('./bot/decision');
 const { chooseUpgrade } = require('./bot/upgrade-policy');
 
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:4180';
-const EVID_DIR = path.resolve(__dirname, 'gameplay-evidencias', 'phase4');
-fs.mkdirSync(EVID_DIR, { recursive: true });
+const DEFAULT_EVID_DIR = path.resolve(__dirname, 'gameplay-evidencias', 'phase4');
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -25,11 +24,15 @@ async function runSession(opts = {}) {
     targetRealSec = 60,
     tickMs = 90,
     buyShopUpgrades = false,
+    shopMaxBuys = Infinity,
     recordVideo = false,
     traceOnFail = true,
     screenshotIntervalSec = 60,
-    browser: externalBrowser = null
+    browser: externalBrowser = null,
+    evidDir = DEFAULT_EVID_DIR
   } = opts;
+  const EVID_DIR = evidDir;
+  fs.mkdirSync(EVID_DIR, { recursive: true });
 
   const ownBrowser = !externalBrowser;
   const browser = externalBrowser || await chromium.launch({ headless: true });
@@ -67,6 +70,30 @@ async function runSession(opts = {}) {
   const perfSamples = [];
   const screenshots = [];
 
+  const statusPath = path.join(EVID_DIR, `${id}-status.json`);
+  const writeStatus = (extra = {}) => {
+    try {
+      const stNow = extra.st || null;
+      const payload = {
+        id, map, char, diff, mods,
+        phase: extra.phase || 'running',
+        startedAt: result.startedAt,
+        updatedAt: new Date().toISOString(),
+        targetRealSec,
+        realElapsedSec: Math.round(((Date.now() - tStartSafe) / 1000) * 10) / 10,
+        gameElapsedSec: stNow && typeof stNow.elapsed === 'number' ? Math.round(stNow.elapsed * 10) / 10 : result.gameElapsedSec,
+        outcome: result.outcome,
+        level: stNow ? stNow.level : result.level,
+        kills: stNow ? stNow.kills : result.kills,
+        hp: stNow && stNow.player ? Math.round(stNow.player.hp * 10) / 10 : result.finalHp,
+        maxHp: stNow && stNow.player ? stNow.player.maxHp : result.maxHp,
+        enemies: stNow && stNow.counts ? stNow.counts.enemies : null,
+        state: stNow ? stNow.state : null,
+      };
+      fs.writeFileSync(statusPath, JSON.stringify(payload, null, 2));
+    } catch (e) {}
+  };
+
   let result = {
     id, map, char, diff, mods, strategy, buyShopUpgrades,
     targetRealSec,
@@ -97,6 +124,8 @@ async function runSession(opts = {}) {
     errors: logs,
     screenshots
   };
+  const tStartSafe = Date.now();
+  writeStatus({ phase: 'starting' });
 
   async function releaseAllKeys() {
     for (const k of Array.from(heldKeys)) {
@@ -129,16 +158,21 @@ async function runSession(opts = {}) {
     if (buyShopUpgrades) {
       await page.click('#coverShopBtn');
       await page.waitForSelector('#shopOverlay:not(.hidden)', { timeout: 5000 });
-      // Buy available upgrades via real UI clicks (up to 40 clicks)
+      // Buy available upgrades via real UI clicks (limited by shopMaxBuys; Infinity = buy all available)
+      let buys = 0;
       for (let step = 0; step < 60; step++) {
+        if (buys >= shopMaxBuys) break;
         const hasCan = await page.locator('#shopCards .tile.can').count();
         if (!hasCan) break;
         await page.locator('#shopCards .tile.can').first().click();
         await sleep(30);
+        let didBuy = false;
         while (await page.locator('#buyBtn:not(:disabled)').count()) {
           await page.click('#buyBtn');
           await sleep(25);
+          didBuy = true;
         }
+        if (didBuy) buys++;
       }
       await page.click('#shopBackBtn');
       await sleep(150);
@@ -226,6 +260,7 @@ async function runSession(opts = {}) {
         const endShot = path.join(EVID_DIR, `${id}-${result.outcome}.png`);
         await page.screenshot({ path: endShot }).catch(() => {});
         screenshots.push(path.relative(path.resolve(__dirname, '..', '..'), endShot).replace(/\\/g, '/'));
+        writeStatus({ phase: 'done', st });
         break;
       }
 
@@ -320,6 +355,7 @@ async function runSession(opts = {}) {
           skill: dec.useSkill,
           reason: dec.reason
         });
+        writeStatus({ phase: 'running', st });
       }
 
       await sleep(tickMs);
@@ -330,6 +366,7 @@ async function runSession(opts = {}) {
       const finShot = path.join(EVID_DIR, `${id}-target.png`);
       await page.screenshot({ path: finShot }).catch(() => {});
       screenshots.push(path.relative(path.resolve(__dirname, '..', '..'), finShot).replace(/\\/g, '/'));
+      writeStatus({ phase: 'done', st: null });
     }
 
     result.realDurationSec = Math.round(((Date.now() - tStart) / 1000) * 100) / 100;
@@ -355,6 +392,7 @@ async function runSession(opts = {}) {
   } catch (err) {
     result.outcome = 'error';
     result.error = String(err && err.stack || err);
+    writeStatus({ phase: 'error' });
     if (traceOnFail) {
       const trPath = path.join(EVID_DIR, `${id}-trace.zip`);
       await context.tracing.stop({ path: trPath }).catch(() => {});
@@ -388,4 +426,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { runSession, EVID_DIR };
+module.exports = { runSession, EVID_DIR: DEFAULT_EVID_DIR };

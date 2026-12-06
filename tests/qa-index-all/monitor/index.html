@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA Monitor - Survivol Guardian 30m</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background:#0b0c14; color:#e8e6f0; margin:0; padding:20px; }
+    h1 { color:#ffb347; margin-bottom:8px; }
+    .sub { color:#9693ab; margin-bottom:20px; font-size:14px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:20px; }
+    .panel { background:#151528; border:1px solid #2c2a42; border-radius:8px; padding:16px; }
+    .panel h2 { margin-top:0; color:#ffe2a8; font-size:18px; }
+    .bar { background:#222; border-radius:4px; height:20px; overflow:hidden; margin:8px 0; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#4a9eff,#6bb3ff); transition:width 0.3s; }
+    .bar-fill.easy { background:linear-gradient(90deg,#4ade80,#86efac); }
+    .bar-fill.hard { background:linear-gradient(90deg,#f87171,#fca5a5); }
+    .stat { font-size:13px; margin:4px 0; color:#c9c3d6; }
+    .stat b { color:#fff; }
+    .map-list { margin-top:12px; }
+    .map-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #2c2a42; font-size:13px; }
+    .map-row:last-child { border-bottom:none; }
+    .badge { padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; }
+    .badge.pending { background:#333; color:#888; }
+    .badge.running { background:#1e3a5f; color:#60a5fa; }
+    .badge.done { background:#1a3d1a; color:#4ade80; }
+    .badge.error { background:#3d1a1a; color:#f87171; }
+    .badge.gameover { background:#3d2a1a; color:#fbbf24; }
+    .badge.won, .badge.survived-target { background:#1a3d1a; color:#4ade80; }
+    .overall { background:#1a1a2e; border:2px solid #4a9eff; border-radius:8px; padding:20px; margin-bottom:24px; }
+    .overall h2 { margin-top:0; color:#4a9eff; }
+    .overall-stats { display:flex; flex-wrap:wrap; gap:24px; }
+    .overall-stat { text-align:center; }
+    .overall-stat .num { font-size:32px; font-weight:700; color:#fff; }
+    .overall-stat .label { font-size:12px; color:#9693ab; text-transform:uppercase; }
+    #lastUpdate { color:#666; font-size:12px; margin-top:16px; }
+  </style>
+</head>
+<body>
+  <h1>🎮 QA Monitor — Guardian 30min (Easy / Normal / Hard)</h1>
+  <p class="sub">Actualización automática cada 2 segundos. No cierres este servidor mientras corren las pruebas.</p>
+
+  <div class="overall">
+    <h2>Progreso General</h2>
+    <div class="overall-stats">
+      <div class="overall-stat"><div class="num" id="totalDone">0</div><div class="label">Completadas (de 30)</div></div>
+      <div class="overall-stat"><div class="num" id="totalRunning">0</div><div class="label">En ejecución</div></div>
+      <div class="overall-stat"><div class="num" id="totalPending">30</div><div class="label">Pendientes</div></div>
+      <div class="overall-stat"><div class="num" id="totalPct">0%</div><div class="label">Progreso</div></div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+    <p class="stat">Servidor tiempo: <b id="serverTime">-</b></p>
+  </div>
+
+  <div class="grid">
+    <div class="panel" id="panel-easy">
+      <h2>🟢 FÁCIL (easy)</h2>
+      <div class="bar"><div class="bar-fill easy" id="bar-easy" style="width:0%"></div></div>
+      <p class="stat">Completadas: <b id="easy-done">0</b>/10 | En ejecución: <b id="easy-run">0</b></p>
+      <div class="map-list" id="list-easy"></div>
+    </div>
+    <div class="panel" id="panel-normal">
+      <h2>🟡 NORMAL</h2>
+      <div class="bar"><div class="bar-fill" id="bar-normal" style="width:0%"></div></div>
+      <p class="stat">Completadas: <b id="normal-done">0</b>/10 | En ejecución: <b id="normal-run">0</b></p>
+      <div class="map-list" id="list-normal"></div>
+    </div>
+    <div class="panel" id="panel-hard">
+      <h2>🔴 DIFÍCIL (hard)</h2>
+      <div class="bar"><div class="bar-fill hard" id="bar-hard" style="width:0%"></div></div>
+      <p class="stat">Completadas: <b id="hard-done">0</b>/10 | En ejecución: <b id="hard-run">0</b></p>
+      <div class="map-list" id="list-hard"></div>
+    </div>
+  </div>
+
+  <p id="lastUpdate">Última actualización: -</p>
+
+  <script>
+    const MAPS = ['bosque','desierto','selva','frondoso','encantado','ciudad','carcel','carretera','puerto','mina'];
+    const DIFFS = ['easy','normal','hard'];
+
+    function getStatusFor(diff, map, statusFiles, resultFiles) {
+      // Check result files first
+      const resFile = resultFiles.find(r => r.file.includes(`guardian-${diff === 'normal' ? 'results' : diff + '-results'}`) || (diff === 'normal' && r.file === 'run-long30m-all-maps-guardian-results.json'));
+      if (resFile && resFile.data && resFile.data.results) {
+        const found = resFile.data.results.find(x => x.map === map);
+        if (found) return { state: 'done', data: found };
+      }
+      // Check status files
+      const suffix = diff === 'normal' ? '' : `-${diff}`;
+      const statusId = `long30m-${map}-guardian${suffix}`;
+      const st = statusFiles.find(s => s.id === statusId);
+      if (st) {
+        if (st.phase === 'done' || st.phase === 'error') return { state: st.phase, data: st };
+        return { state: 'running', data: st };
+      }
+      return { state: 'pending', data: null };
+    }
+
+    function render() {
+      fetch('/api/status').then(r => r.json()).then(({statusFiles, resultFiles, serverTime}) => {
+        document.getElementById('serverTime').textContent = serverTime || '-';
+        let totalDone = 0, totalRun = 0;
+        DIFFS.forEach(diff => {
+          const listEl = document.getElementById(`list-${diff}`);
+          let done = 0, run = 0;
+          let html = '';
+          MAPS.forEach(map => {
+            const info = getStatusFor(diff, map, statusFiles, resultFiles);
+            let badge = 'pending', badgeText = 'Pendiente', extra = '';
+            if (info.state === 'done') {
+              done++; totalDone++;
+              const d = info.data;
+              badge = d.outcome || 'done';
+              badgeText = d.outcome === 'survived-target' ? 'Superó 30min' : (d.outcome === 'gameover' ? 'Game Over' : (d.outcome || 'Hecho'));
+              extra = `<div style="font-size:11px;color:#888;margin-top:2px">lvl ${d.level||'?'} | kills ${d.kills||0} | ${Math.round((d.gameElapsedSec||0))}s</div>`;
+            } else if (info.state === 'running') {
+              run++; totalRun++;
+              badge = 'running';
+              const d = info.data;
+              const pct = d.targetRealSec ? Math.min(100, Math.round((d.realElapsedSec||0) / d.targetRealSec * 100)) : 0;
+              badgeText = `En curso ${pct}%`;
+              extra = `<div style="font-size:11px;color:#888;margin-top:2px">lvl ${d.level||'?'} | kills ${d.kills||0} | HP ${d.hp||'?'}/${d.maxHp||'?'}</div>`;
+            } else if (info.state === 'error') {
+              badge = 'error';
+              badgeText = 'Error';
+            }
+            html += `<div class="map-row"><div><b>${map}</b>${extra}</div><span class="badge ${badge}">${badgeText}</span></div>`;
+          });
+          listEl.innerHTML = html;
+          document.getElementById(`${diff}-done`).textContent = done;
+          document.getElementById(`${diff}-run`).textContent = run;
+          document.getElementById(`bar-${diff}`).style.width = (done / 10 * 100) + '%';
+        });
+        document.getElementById('totalDone').textContent = totalDone;
+        document.getElementById('totalRunning').textContent = totalRun;
+        document.getElementById('totalPending').textContent = 30 - totalDone - totalRun;
+        document.getElementById('totalPct').textContent = Math.round(totalDone / 30 * 100) + '%';
+        document.getElementById('overallBar').style.width = (totalDone / 30 * 100) + '%';
+        document.getElementById('lastUpdate').textContent = 'Última actualización: ' + new Date().toLocaleTimeString();
+      }).catch(e => {
+        document.getElementById('lastUpdate').textContent = 'Error al actualizar: ' + e.message;
+      });
+    }
+    render();
+    setInterval(render, 2000);
+  </script>
+</body>
+</html>

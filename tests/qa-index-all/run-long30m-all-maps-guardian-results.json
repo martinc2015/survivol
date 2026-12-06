@@ -1,0 +1,467 @@
+{
+  "startedAt": "2026-12-06T16:11:11.594Z",
+  "results": [
+    {
+      "map": "bosque",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 270.5,
+      "gameElapsedSec": 267.42670000025885,
+      "level": 7,
+      "kills": 575,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 267.42670000025885,
+        "level": 7,
+        "enemiesTotal": 250,
+        "nearestEnemies": [
+          "m_reina_av(d=13,dmg=29)",
+          "babosa(d=50,dmg=11)",
+          "abeja(d=54,dmg=7)",
+          "babosa(d=56,dmg=11)",
+          "moth(d=61,dmg=7)"
+        ],
+        "playerPos": {
+          "x": -805,
+          "y": -975
+        },
+        "lastDecision": {
+          "realSec": 269,
+          "elapsed": 266.2,
+          "hp": 12,
+          "maxHp": 25,
+          "enemies": 250,
+          "near": 9,
+          "keys": "d+w",
+          "angle": 293,
+          "skill": false,
+          "reason": "adapt->boss-evade"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "desierto",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 121.79,
+      "gameElapsedSec": 121.1022999999903,
+      "level": 2,
+      "kills": 35,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 121.1022999999903,
+        "level": 2,
+        "enemiesTotal": 146,
+        "nearestEnemies": [
+          "d_hiena(d=1,dmg=20)",
+          "d_hiena(d=11,dmg=20)",
+          "d_hiena(d=11,dmg=20)",
+          "d_hiena(d=17,dmg=20)",
+          "d_hiena(d=18,dmg=20)"
+        ],
+        "playerPos": {
+          "x": -44,
+          "y": -324
+        },
+        "lastDecision": {
+          "realSec": 121,
+          "elapsed": 120.3,
+          "hp": 5,
+          "maxHp": 25,
+          "enemies": 146,
+          "near": 59,
+          "keys": "a+w",
+          "angle": 225,
+          "skill": false,
+          "reason": "adapt->evasiva"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": [
+          "http://127.0.0.1:4180/audio/music2.mp3 :: net::ERR_ABORTED"
+        ]
+      },
+      "error": null
+    },
+    {
+      "map": "selva",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 86.11,
+      "gameElapsedSec": 85.91650000000652,
+      "level": 1,
+      "kills": 27,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 85.91650000000652,
+        "level": 1,
+        "enemiesTotal": 99,
+        "nearestEnemies": [
+          "s_tucan(d=1,dmg=14)",
+          "s_tucan(d=7,dmg=14)",
+          "s_tucan(d=10,dmg=14)",
+          "s_tucan(d=14,dmg=14)",
+          "mono(d=23,dmg=13)"
+        ],
+        "playerPos": {
+          "x": 422,
+          "y": -381
+        },
+        "lastDecision": {
+          "realSec": 86,
+          "elapsed": 85.9,
+          "hp": 11,
+          "maxHp": 25,
+          "enemies": 99,
+          "near": 39,
+          "keys": "w",
+          "angle": 247,
+          "skill": false,
+          "reason": "adapt->evasiva"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "frondoso",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 86.66,
+      "gameElapsedSec": 86.49800000003027,
+      "level": 1,
+      "kills": 23,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 86.49800000003027,
+        "level": 1,
+        "enemiesTotal": 88,
+        "nearestEnemies": [
+          "lobo(d=7,dmg=22)",
+          "lobo(d=17,dmg=22)",
+          "lobo(d=28,dmg=22)",
+          "lobo(d=48,dmg=22)",
+          "lobo(d=69,dmg=22)"
+        ],
+        "playerPos": {
+          "x": -203,
+          "y": 34
+        },
+        "lastDecision": {
+          "realSec": 86,
+          "elapsed": 85.8,
+          "hp": 3,
+          "maxHp": 25,
+          "enemies": 88,
+          "near": 7,
+          "keys": "a+s",
+          "angle": 158,
+          "skill": false,
+          "reason": "adapt->evasiva"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "encantado",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 70.87,
+      "gameElapsedSec": 70.27660000000277,
+      "level": 2,
+      "kills": 25,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 70.27660000000277,
+        "level": 2,
+        "enemiesTotal": 83,
+        "nearestEnemies": [
+          "en_lobo(d=8,dmg=30)",
+          "en_rata(d=11,dmg=17)",
+          "en_lobo(d=21,dmg=30)",
+          "en_polilla(d=23,dmg=17)",
+          "en_polilla(d=26,dmg=17)"
+        ],
+        "playerPos": {
+          "x": -108,
+          "y": -301
+        },
+        "lastDecision": {
+          "realSec": 69,
+          "elapsed": 69.1,
+          "hp": 25,
+          "maxHp": 25,
+          "enemies": 83,
+          "near": 48,
+          "keys": "w",
+          "angle": 247,
+          "skill": false,
+          "reason": "adapt->evasiva"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "ciudad",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 65.54,
+      "gameElapsedSec": 65.45409999990638,
+      "level": 1,
+      "kills": 37,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 65.45409999990638,
+        "level": 1,
+        "enemiesTotal": 90,
+        "nearestEnemies": [
+          "ci_perro(d=9,dmg=26)",
+          "ci_perro(d=18,dmg=26)",
+          "ci_perro(d=35,dmg=26)",
+          "moth(d=37,dmg=13)",
+          "moth(d=42,dmg=13)"
+        ],
+        "playerPos": {
+          "x": -284,
+          "y": -496
+        },
+        "lastDecision": {
+          "realSec": 65,
+          "elapsed": 65.4,
+          "hp": 25,
+          "maxHp": 25,
+          "enemies": 90,
+          "near": 33,
+          "keys": "w",
+          "angle": 270,
+          "skill": false,
+          "reason": "adapt->evasiva"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "carcel",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 34.6,
+      "gameElapsedSec": 34.5513000000235,
+      "level": 1,
+      "kills": 18,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 34.5513000000235,
+        "level": 1,
+        "enemiesTotal": 48,
+        "nearestEnemies": [
+          "moth(d=0,dmg=14)",
+          "moth(d=7,dmg=14)",
+          "moth(d=7,dmg=14)",
+          "moth(d=8,dmg=14)",
+          "moth(d=8,dmg=14)"
+        ],
+        "playerPos": {
+          "x": -97,
+          "y": -478
+        },
+        "lastDecision": {
+          "realSec": 33,
+          "elapsed": 32.8,
+          "hp": 25,
+          "maxHp": 25,
+          "enemies": 45,
+          "near": 27,
+          "keys": "d+s",
+          "angle": 23,
+          "skill": false,
+          "reason": "adapt->evasiva"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "carretera",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 9.49,
+      "gameElapsedSec": 9.451200000047704,
+      "level": 1,
+      "kills": 6,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 9.451200000047704,
+        "level": 1,
+        "enemiesTotal": 32,
+        "nearestEnemies": [
+          "moth(d=3,dmg=16)",
+          "moth(d=10,dmg=16)",
+          "moth(d=16,dmg=16)",
+          "moth(d=25,dmg=16)",
+          "moth(d=35,dmg=16)"
+        ],
+        "playerPos": {
+          "x": 350,
+          "y": -20
+        },
+        "lastDecision": {
+          "realSec": 8,
+          "elapsed": 8.4,
+          "hp": 25,
+          "maxHp": 25,
+          "enemies": 25,
+          "near": 6,
+          "keys": "a+w",
+          "angle": 225,
+          "skill": false,
+          "reason": "adapt->recoleccion/kite"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "puerto",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 98.97,
+      "gameElapsedSec": 98.31999999993766,
+      "level": 2,
+      "kills": 83,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 98.31999999993766,
+        "level": 2,
+        "enemiesTotal": 89,
+        "nearestEnemies": [
+          "pu_marinero(d=27,dmg=47)",
+          "pu_marinero(d=30,dmg=47)",
+          "pu_marinero(d=41,dmg=47)",
+          "pu_pez(d=47,dmg=37)",
+          "pu_gaviota(d=55,dmg=28)"
+        ],
+        "playerPos": {
+          "x": -438,
+          "y": 130
+        },
+        "lastDecision": {
+          "realSec": 98,
+          "elapsed": 97.9,
+          "hp": 25,
+          "maxHp": 25,
+          "enemies": 88,
+          "near": 8,
+          "keys": "d+w",
+          "angle": 293,
+          "skill": false,
+          "reason": "adapt->equilibrada"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    },
+    {
+      "map": "mina",
+      "char": "guardian",
+      "ok": true,
+      "outcome": "gameover",
+      "realDurationSec": 91.43,
+      "gameElapsedSec": 91.31940000003151,
+      "level": 1,
+      "kills": 19,
+      "finalHp": 0,
+      "maxHp": 25,
+      "deathCause": {
+        "elapsed": 91.31940000003151,
+        "level": 1,
+        "enemiesTotal": 111,
+        "nearestEnemies": [
+          "mi_rata(d=8,dmg=32)",
+          "mi_rata(d=25,dmg=32)",
+          "mi_rata(d=34,dmg=32)",
+          "mi_rata(d=58,dmg=32)",
+          "mi_rata(d=64,dmg=30)"
+        ],
+        "playerPos": {
+          "x": -84,
+          "y": -13
+        },
+        "lastDecision": {
+          "realSec": 90,
+          "elapsed": 90.1,
+          "hp": 25,
+          "maxHp": 25,
+          "enemies": 111,
+          "near": 3,
+          "keys": "w",
+          "angle": 247,
+          "skill": false,
+          "reason": "adapt->equilibrada"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null
+    }
+  ]
+}

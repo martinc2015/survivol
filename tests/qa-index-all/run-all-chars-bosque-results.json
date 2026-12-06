@@ -1,0 +1,512 @@
+{
+  "startedAt": null,
+  "finishedAt": "2026-12-06T15:25:44.181Z",
+  "results": [
+    {
+      "char": "farolera",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 89.25740000012648,
+      "level": 3,
+      "kills": 169,
+      "finalHp": 17,
+      "maxHp": 17,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "spark",
+          "lv": 2,
+          "evo": false,
+          "need": "mecha"
+        },
+        {
+          "id": "pulse",
+          "lv": 1,
+          "evo": false,
+          "need": "savia"
+        }
+      ],
+      "passives": []
+    },
+    {
+      "char": "rastreador",
+      "ok": true,
+      "outcome": "gameover",
+      "gameElapsedSec": 67.73199999993076,
+      "level": 1,
+      "kills": 39,
+      "finalHp": 0,
+      "maxHp": 16,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "dagger",
+          "lv": 1,
+          "evo": false,
+          "need": "pluma"
+        }
+      ],
+      "passives": []
+    },
+    {
+      "char": "guardian",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 89.60629999988801,
+      "level": 2,
+      "kills": 105,
+      "finalHp": 25,
+      "maxHp": 25,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "pulse",
+          "lv": 1,
+          "evo": false,
+          "need": "savia"
+        },
+        {
+          "id": "craneo",
+          "lv": 1,
+          "evo": false,
+          "need": "botas"
+        }
+      ],
+      "passives": []
+    },
+    {
+      "char": "elfa",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 88.53029999981644,
+      "level": 4,
+      "kills": 307,
+      "finalHp": 8.82196999997139,
+      "maxHp": 14,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "arco",
+          "lv": 1,
+          "evo": false,
+          "need": "pluma"
+        },
+        {
+          "id": "spark",
+          "lv": 2,
+          "evo": false,
+          "need": "mecha"
+        }
+      ],
+      "passives": [
+        {
+          "id": "savia",
+          "lv": 1,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "maga",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 88.69670000010252,
+      "level": 4,
+      "kills": 226,
+      "finalHp": 32,
+      "maxHp": 32,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "fuego",
+          "lv": 1,
+          "evo": false,
+          "need": "aceite"
+        },
+        {
+          "id": "spark",
+          "lv": 1,
+          "evo": false,
+          "need": "mecha"
+        }
+      ],
+      "passives": [
+        {
+          "id": "aceite",
+          "lv": 1,
+          "max": 5
+        },
+        {
+          "id": "corazon",
+          "lv": 1,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "caballero",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 90.19640000000732,
+      "level": 1,
+      "kills": 60,
+      "finalHp": 34,
+      "maxHp": 34,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "espada",
+          "lv": 1,
+          "evo": false,
+          "need": "corazon"
+        }
+      ],
+      "passives": []
+    },
+    {
+      "char": "druida",
+      "ok": true,
+      "outcome": "gameover",
+      "gameElapsedSec": 61.48629999988227,
+      "level": 3,
+      "kills": 198,
+      "finalHp": 0,
+      "maxHp": 19,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "zarza",
+          "lv": 2,
+          "evo": false,
+          "need": "savia"
+        }
+      ],
+      "passives": [
+        {
+          "id": "savia",
+          "lv": 1,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "clerica",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 89.58670000003093,
+      "level": 2,
+      "kills": 188,
+      "finalHp": 18,
+      "maxHp": 18,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "luz",
+          "lv": 1,
+          "evo": false,
+          "need": "mecha"
+        },
+        {
+          "id": "hoz",
+          "lv": 1,
+          "evo": false,
+          "need": "lente"
+        }
+      ],
+      "passives": []
+    },
+    {
+      "char": "nigromante",
+      "ok": true,
+      "outcome": "gameover",
+      "gameElapsedSec": 78.85870000002886,
+      "level": 2,
+      "kills": 151,
+      "finalHp": 0,
+      "maxHp": 13,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "craneo",
+          "lv": 1,
+          "evo": false,
+          "need": "botas"
+        },
+        {
+          "id": "luz",
+          "lv": 1,
+          "evo": false,
+          "need": "mecha"
+        }
+      ],
+      "passives": []
+    },
+    {
+      "char": "alquimista",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 89.06219999988814,
+      "level": 3,
+      "kills": 256,
+      "finalHp": 15,
+      "maxHp": 15,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "frasco",
+          "lv": 1,
+          "evo": false,
+          "need": "aceite"
+        },
+        {
+          "id": "craneo",
+          "lv": 1,
+          "evo": false,
+          "need": "botas"
+        }
+      ],
+      "passives": [
+        {
+          "id": "aceite",
+          "lv": 1,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "circe",
+      "ok": true,
+      "outcome": "gameover",
+      "gameElapsedSec": 80.55550000012445,
+      "level": 3,
+      "kills": 170,
+      "finalHp": 0,
+      "maxHp": 13,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "fuego",
+          "lv": 1,
+          "evo": false,
+          "need": "aceite"
+        }
+      ],
+      "passives": [
+        {
+          "id": "savia",
+          "lv": 1,
+          "max": 5
+        },
+        {
+          "id": "aceite",
+          "lv": 1,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "cazador",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 89.13949999979253,
+      "level": 3,
+      "kills": 243,
+      "finalHp": 24,
+      "maxHp": 60,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "arco",
+          "lv": 1,
+          "evo": false,
+          "need": "pluma"
+        }
+      ],
+      "passives": [
+        {
+          "id": "corazon",
+          "lv": 2,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "preso",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 89.53930000000716,
+      "level": 2,
+      "kills": 82,
+      "finalHp": 34,
+      "maxHp": 44,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "pulse",
+          "lv": 1,
+          "evo": false,
+          "need": "savia"
+        }
+      ],
+      "passives": [
+        {
+          "id": "corazon",
+          "lv": 1,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "valentina",
+      "ok": true,
+      "outcome": "survived-target",
+      "gameElapsedSec": 88.66120000005486,
+      "level": 4,
+      "kills": 243,
+      "finalHp": 7,
+      "maxHp": 17,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "luz",
+          "lv": 2,
+          "evo": false,
+          "need": "mecha"
+        }
+      ],
+      "passives": [
+        {
+          "id": "mecha",
+          "lv": 2,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "char": "capitan",
+      "ok": true,
+      "outcome": "gameover",
+      "gameElapsedSec": 22.850400000047458,
+      "level": 1,
+      "kills": 39,
+      "finalHp": 0,
+      "maxHp": 30,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "frasco",
+          "lv": 1,
+          "evo": false,
+          "need": "aceite"
+        }
+      ],
+      "passives": []
+    },
+    {
+      "char": "minero",
+      "ok": true,
+      "outcome": "gameover",
+      "gameElapsedSec": 89.45110000003089,
+      "level": 2,
+      "kills": 122,
+      "finalHp": 0,
+      "maxHp": 30,
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailed": []
+      },
+      "error": null,
+      "weapons": [
+        {
+          "id": "pico",
+          "lv": 1,
+          "evo": false,
+          "need": "corazon"
+        }
+      ],
+      "passives": [
+        {
+          "id": "savia",
+          "lv": 1,
+          "max": 5
+        }
+      ]
+    }
+  ]
+}

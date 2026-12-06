@@ -505,3 +505,147 @@ La **Fase 4** resolvió la limitación de las fases anteriores (donde el automat
 - [`tests/qa-index-all/gameplay-phase4-results.json`](tests/qa-index-all/gameplay-phase4-results.json)
 - [`tests/qa-index-all/gameplay-phase4-summary.md`](tests/qa-index-all/gameplay-phase4-summary.md)
 - Capturas, logs de decisiones y videos: `tests/qa-index-all/gameplay-evidencias/phase4/`
+
+---
+
+## FASE 5 — PLAYTHROUGH INTEGRAL DE MAPAS Y PERSONAJES (PARCIAL / EN CURSO)
+
+**Fecha de inicio:** 2026-12-06 (sesión local)  
+**Commit base verificado:** b6a586 Agregar bot inteligente y auditorías integrales de Survivol (rama main, repo en survivol/)  
+**Versión probada:** index-all.html?test=1&deep=1 (servidor QA local 	ests/qa-index-all/server.js, puerto 4180).  
+**Código de juego modificado:** NO (index.html e index-all.html sin cambios).  
+**Commit/push:** NO.
+
+### 1) Resumen ejecutivo (estado real)
+
+- Se preparó la infraestructura de Fase 5 para la matriz completa **10 mapas × 16 personajes = 160 partidas**.
+- Se reutilizó el bot inteligente de Fase 4 (	ests/qa-index-all/survival-bot.js + ot/perception.js + ot/decision.js + ot/upgrade-policy.js) con entradas reales de teclado/click (WASD, Espacio, selección de mejoras por click/teclas).
+- Se ejecutaron partidas reales completas (velocidad normal, sin acelerar tiempo) en index-all.html.
+- **Estado al momento de este informe:** 13 combinaciones completadas + 1 en ejecución (lote Bosque en curso) + 146 pendientes. La ejecución continúa de forma resumible por checkpoints.
+- No se marcaron escenarios como completados por solo abrir menú/iniciar unos segundos: cada resultado registrado corresponde a ejecución real hasta victoria natural, derrota natural o alcance de 30 minutos reales.
+
+### 2) Infraestructura creada/reutilizada
+
+- Runner Fase 5: 	ests/qa-index-all/phase5-runner.js (matriz, checkpoints, reanudación, resumen).
+- Bot (reutilizado): 	ests/qa-index-all/survival-bot.js (parche mínimo no-funcional de compatibilidad: export EVID_DIR por defecto + soporte evidDir opcional para Phase 5; sin cambio de lógica de juego).
+- Evidencias Fase 5: 	ests/qa-index-all/gameplay-evidencias/phase5/.
+- Matriz/checkpoint: 	ests/qa-index-all/phase5-matrix.json, 	ests/qa-index-all/phase5-results.json, 	ests/qa-index-all/phase5-checkpoint.json, 	ests/qa-index-all/phase5-summary.md.
+- Logs por lote: 	ests/qa-index-all/gameplay-evidencias/phase5/batch-*.log.
+
+### 3) Inventario real usado (confirmado en index-all.html)
+
+**Mapas (10):** bosque, desierto, selva, frondoso, encantado, ciudad, carcel, carretera, puerto, mina.  
+**Personajes (16):** farolera, rastreador, guardian, elfa, maga, caballero, druida, clerica, nigromante, alquimista, circe, cazador, preso, valentina, capitan, minero.  
+(10 base + 6 pesadilla; IDs tomados del código actual, no hardcodeados de auditorías previas).
+
+### 4) Metodología aplicada
+
+- Matriz principal: **normal**, sin modificadores, velocidad real, 	argetRealSec=1800 (30 min) por combinación; fin válido antes si hay victoria o derrota natural.
+- Configuración de tienda consistente/documentada: uyShopUpgrades=true (compra automática de mejoras disponibles al inicio de la partida mediante flujo real de tienda del bot, misma política en todas las partidas registradas).
+- Capturas por partida: inicio, periódicas (120s), levelup, peligro, fin (victoria/derrota/target).
+- Log por partida: JSON con decisiones, muestras de rendimiento, errores de consola/página/request.
+- Checkpoint tras cada partida (matriz + resultados + resumen).
+- No se usó invencibilidad, teletransporte, spawn manual, XP/HP artificial, salto de tiempo ni finalización forzada.
+- Ejecución secuencial de gameplay real (sin paralelizar partidas).
+
+### 5) Resultados reales completados (Bosque, modo normal)
+
+| Mapa | Personaje | Resultado | Tiempo real (s) | Tiempo juego (s) | Nivel | Kills | HP final | Max enemigos | FPS prom | Evidencia |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| bosque | farolera | VICTORIA | 635.95 | 619 | 30 | 4382 | 57/57 | 75 | 60 | p5-bosque-farolera-a2-* |
+| bosque | rastreador | 30 MINUTOS ALCANZADOS | 1800.15 | 1784 | 38 | 26115 | 136/136 | 650 | 60 | p5-bosque-rastreador-a2-* |
+| bosque | guardian | DERROTA | 1136.04 | 1124 | 24 | 8479 | 0/65 | 650 | 60 | p5-bosque-guardian-a2-* |
+| bosque | elfa | 30 MINUTOS ALCANZADOS | 1800.15 | 1781 | 41 | 23806 | 154/154 | 650 | 60 | p5-bosque-elfa-a2-* |
+| bosque | maga | VICTORIA | 1400.21 | 1384 | 36 | 17460 | 112/112 | 464 | 60 | p5-bosque-maga-a2-* |
+| bosque | caballero | VICTORIA | 1482.17 | 1463 | 39 | 17512 | 114/114 | 648 | 60 | p5-bosque-caballero-a2-* |
+| bosque | druida | 30 MINUTOS ALCANZADOS | 1800.21 | 1786 | 33 | 25193 | 159/159 | 480 | 60 | p5-bosque-druida-a2-* |
+| bosque | cleriga/clerica | VICTORIA | 817.61 | 802 | 30 | 7006 | 78/78 | 159 | 60 | p5-bosque-clerica-a2-* |
+| bosque | nigromante | VICTORIA | 793.46 | 779 | 28 | 6305 | 53/53 | 255 | 60 | p5-bosque-nigromante-a2-* |
+| bosque | alquimista | VICTORIA | 676.73 | 660 | 27 | 5168 | 95/95 | 124 | 60 | p5-bosque-alquimista-a2-* |
+| bosque | circe | 30 MINUTOS ALCANZADOS | 1800.14 | 1781 | 39 | 25615 | 113/113 | 579 | 60 | p5-bosque-circe-a2-* |
+| bosque | cazador | VICTORIA | 1018.30 | 1004 | 29 | 10065 | 100/100 | 300 | 60 | p5-bosque-cazador-a2-* |
+| bosque | preso | 30 MINUTOS ALCANZADOS | 1800.16 | 1785 | 34 | 24448 | 104/104 | 616 | 60 | p5-bosque-preso-a2-* |
+
+> Nota: "cleriga/clerica" en tabla refiere al ID real clerica (Hermana Serafina). La fila usa el ID real en evidencia.
+
+### 6) Hallazgos / observaciones (fase parcial)
+
+- **Sin errores de consola/página detectados** en las partidas registradas hasta este corte (según logs de Playwright por sesión).
+- **Rendimiento estable** en sesiones largas: FPS promedio 60 en todas las corridas registradas; picos de enemigos llegaron a 650 (cap observado) sin caída de FPS promedio.
+- **Cap de enemigos observado en 650** en varias sesiones largas (rastreador/guardian/elfa/caballero/preso), consistente con el límite esperado MAX_EN=650.
+- **Victoria natural confirmada** en 7/13 corridas completadas (boss final derrotado / estado won).
+- **Derrota natural confirmada** en 1/13 (guardian, gameover real con HP 0).
+- **30 minutos alcanzados sin victoria** en 5/13 (rastreador/elfa/druida/circe/preso): la partida siguió en juego hasta 30 min reales. Esto NO se marca como bug automáticamente; es compatible con diseño donde ganar requiere derrotar al jefe final. Requiere clasificación: posible limitación de estrategia del bot para cerrar jefe en esas combinaciones, o combate prolongado legítimo. Pendiente de revisión visual de capturas y reproducción dirigida.
+- **Sin evidencia de corrupcion de estado entre partidas** en el lote completado: cada corrida inició y terminó con registro propio.
+
+### 7) Bugs confirmados hasta el corte
+
+- Ningún bug de juego **confirmado** nuevo en este corte parcial (solo observaciones). Los casos "30 min sin victoria" quedan como **sospecha/observación a reproducir**, no como bug confirmado.
+
+### 8) Diferencias index-all.html vs index.html
+
+- No se detectaron diferencias funcionales nuevas en este corte (no hubo corrección de código). La auditoría se ejecutó en index-all.html; cualquier bug futuro debe reproducirse allí y luego contrastarse con index.html antes de proponer fix.
+
+### 9) Cobertura pendiente (matriz principal)
+
+Pendientes al corte: **147 combinaciones** (incluyendo 1 en ejecución de Bosque y el resto de mapas completos).
+- Bosque: 2 pendientes/en ejecución (valentina/minero o según checkpoint final del lote en curso) + 14 ya registrados en matriz/lote.
+- Desierto, Selva, Frondoso, Encantado, Ciudad, Cárcel, Carretera, Puerto, Mina: 16/16 pendientes cada uno.
+
+### 10) Pruebas complementarias pendientes
+
+- Dificultades fácil/media/difícil (distribuidas por mapas/personajes).
+- Modificadores veloz/rocosos/horda/sincura/cristal/sinfin/diario (pruebas representativas).
+- Derrotas forzadas legítimas (difícil/agresivo) para validar Game Over/recompensas/reinicio.
+- Regresión de fixes Fase 1 (personajes pesadilla bloqueados, MAX_EN=650, portada EN).
+- Repetición de casos sospechosos (30 min sin matar jefe).
+
+### 11) Cómo reanudar
+
+Desde survivol/ con servidor QA activo en 4180:
+
+`powershell
+node tests/qa-index-all/phase5-runner.js --limit=4
+node tests/qa-index-all/phase5-runner.js --map=desierto --limit=4
+`
+
+El runner retoma automáticamente desde phase5-matrix.json (omite combinaciones ya completadas).
+
+### 12) Nota operativa
+
+- Durante la ejecución se detectó disco C: lleno (0 bytes). Se preservaron los videos grandes de Fase 4 copiándolos a G:\survivol-qa-backup\phase4-videos y luego se eliminó la copia local para liberar espacio; no se descartaron (hay copia de respaldo en G:). Esto no modificó código de juego.
+
+
+---
+
+## FASE 6 — BALANCE, ESTABILIDAD Y ANÁLISIS COMPARATIVO
+
+**Estado:** PENDIENTE (no ejecutada). Phase 5 sigue en ejecución autónoma en segundo plano (runner secuencial, sin --limit, checkpoints por partida). No se ejecutan runners de gameplay simultáneos.
+
+### Prerrequisitos cumplidos
+- Phase 5 en curso con matriz reanudable (160 combos, 13 válidas preservadas, 147 pendientes al relanzar; valentina/bosque recuperada a PENDIENTE sin resultado válido).
+- Servidor QA correcto activo: tests/deep/server.js puerto 4180 (inyecta window.__deep).
+- Bot existente reutilizable: tests/qa-index-all/survival-bot.js + bot/perception.js + bot/decision.js + bot/upgrade-policy.js.
+
+### Configuración prevista para Fase 6 (diagnóstico, no corrección)
+- Target: index-all.html; contrastar hallazgos con index.html (fuente de verdad). Sin modificar ninguno.
+- Modo normal, dificultad intermedia real (opción central), sin modificadores especiales.
+- Perfil de tienda moderado, idéntico y documentado (no maximizado). Registrar por separado runs sin mejoras y con mejoras de tienda.
+- 30 min reales máx cuando corresponda; también tandas 3-5/10/15/20 min. Velocidad normal. Personaje vulnerable.
+- Sin invencibilidad, sin XP artificial, sin teleports, sin eliminación forzada, sin alterar stats por API.
+- 1 partida por vez, checkpoints, reanudable, fallos técnicos separados de derrotas.
+
+### Artefactos preparados (vacíos, sin métricas inventadas)
+- tests/qa-index-all/phase6-results.json
+- tests/qa-index-all/phase6-summary.md
+- tests/qa-index-all/phase6-balance-report.md
+
+### Iteraciones previstas (cuando Phase 5 termine)
+1. Finalizar/analizar matriz principal personajes×mapas (Phase 5) y baseline.
+2. Detectar patrones de dificultad/desequilibrios.
+3. Investigar personajes/armas/pasivos con resultados extremos.
+4. Estudiar jefes/enemigos/situaciones de combate difíciles.
+5. Regresión y validación de hallazgos con nuevas ejecuciones.
+
+### Hallazgos de Fase 6
+- Ninguno aún (fase no ejecutada). No se inventan métricas ni conclusiones.
