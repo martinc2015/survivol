@@ -15,7 +15,7 @@ module.exports = defineConfig({
     viewport: { width: 1280, height: 720 },
   },
   webServer: {
-    // server.cjs sirve igual que serve.js y además inyecta window.__pw, que usa game.spec.cjs.
+    // server.cjs sirve el juego estático y además inyecta window.__pw, que usa game.spec.cjs.
     command: 'node tests/server.cjs',
     url: 'http://127.0.0.1:4173/index.html',
     reuseExistingServer: true,

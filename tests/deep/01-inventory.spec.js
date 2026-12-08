@@ -31,11 +31,11 @@ test('Inventario real: mapas, dificultades, personajes, armas, pasivos, evolucio
   expect(inv.finals.length, 'jefes finales').toBe(10);
   expect(inv.kinds.length, 'clases de enemigo (incluye jefes/minis)').toBe(302);
   expect(inv.constants.DURATION).toBe(1800);
-  expect(inv.constants.MAX_EN).toBe(650);
+  expect(inv.constants.MAX_EN).toBe(560);
   expect(inv.constants.MAXW).toBe(6);
   expect(inv.constants.MAXP).toBe(6);
   expect(inv.constants.WMAX).toBe(8);
-  expect(inv.constants.ENEMY_DAMAGE_MULTIPLIER).toBe(3);
+  expect(inv.constants.ENEMY_DAMAGE_MULTIPLIER).toBe(2.75);
 
   // Integridad referencial
   const mapIds = new Set(inv.maps.map(m => m.id));

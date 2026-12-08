@@ -173,7 +173,7 @@ test('El tope de enemigos MAX_EN se respeta globalmente (cluster, anillos, brood
     for(const e of enemies.slice())damageEnemy(e,1e6,0,0);
     const afterBrood=enemies.length;
     // split
-    enemies.length=0; for(let i=0;i<650;i++){const e=makeEnemy('b_oruga',rand(-50,50),rand(-50,50));e.hp=e.maxHp=10;enemies.push(e)}
+    enemies.length=0; for(let i=0;i<MAX_EN;i++){const e=makeEnemy('b_oruga',rand(-50,50),rand(-50,50));e.hp=e.maxHp=10;enemies.push(e)}
     for(const e of enemies.slice())damageEnemy(e,1e6,0,0);
     const afterSplit=enemies.length;
     // matar libera capacidad y vuelve a spawnear

@@ -34,10 +34,10 @@ test.describe('1-2 Portada y menú principal', () => {
     await screenshot(page, 'main-01-cover.png');
     await expect(page.locator('#coverOverlay')).toBeVisible();
     const bg = await page.evaluate(() => getComputedStyle(document.getElementById('coverOverlay')).backgroundImage);
-    expect(bg).toContain('1.png');
+    expect(bg).toContain('1.webp');
     const play = await page.evaluate(() => { const b=document.getElementById('coverPlay'); const r=b.getBoundingClientRect(); const s=getComputedStyle(b); return {tag:b.tagName, bg:s.backgroundImage, w:r.width,h:r.height, vis:r.width>0&&r.height>0}; });
     expect(play.tag).toBe('BUTTON');
-    expect(play.bg).toContain('2.png');
+    expect(play.bg).toContain('2.webp');
     expect(play.vis).toBeTruthy();
 
     // click fuera del boton no inicia
