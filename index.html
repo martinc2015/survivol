@@ -4190,8 +4190,6 @@ function hurtPlayer(d){
   if(shieldLeft>0){shieldLeft--;player.inv=1.0;hurtFlash=.15;SFX.play('pick');toast(t('toast.shield'),t('toast.shieldAbsorb')+(shieldLeft?tf('toast.shieldLeft',{n:shieldLeft}):''));for(let i=0;i<12;i++)addP(player.x,player.y,rand(-60,60),rand(-60,60),rand(.25,.45),i%2?'#c49aff':'#f1ddff',0,1);return}
   d=Math.max(1,Math.round(d*MM.armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*.4)));player.hp-=d;relicHurt();SFX.play('hurt');player.inv=1.0+MM.inv;hurtFlash=.35;shake=Math.max(shake,3.5);
   for(let i=0;i<8;i++)addP(player.x,player.y,rand(-60,60),rand(-70,10),rand(.25,.45),'#ff5b6a',90,1);
-  // Respiro anti-swarm: empuja un poco a enemigos muy cercanos al recibir golpe.
-  for(const e of enemies){if(e.dead)continue;const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||1;if(d<42){const k=(42-d)*2.2;e.x+=dx/d*k;e.y+=dy/d*k}}
   if(player.hp<=0){
     if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast(t('toast.revive'),t('toast.reviveDesc'));
       rings.push({t:0,dur:.5,R:90,dmg:0,kb:160,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});return}
@@ -5273,6 +5271,10 @@ if(new URLSearchParams(location.search).get('test')==='1'){
     poison(d){poisonHurt(d)},
     get zoneInfo(){return{n:zones.length,in:znIn,speed:ZN.speed,cd:ZN.cd,kinds:[...new Set(zones.map(z=>z.k))],list:zones.map(z=>({x:z.x,y:z.y,r:z.r,k:z.k}))}},
     teleport(x,y){if(player){player.x=x;player.y=y}},
+    // Prueba de golpes: rodea al personaje de enemigos reales y saca los que estén lejos.
+    spawnAround(n,r,kind){if(!player)return 0;for(let i=0;i<n;i++){const a=i/n*TAU;enemies.push(makeEnemy(kind||'moth',player.x+Math.cos(a)*r,player.y+Math.sin(a)*r))}return enemies.length},
+    killFar(r){if(!player)return;for(const e of enemies)if(!e.K.final&&Math.hypot(e.x-player.x,e.y-player.y)>r){e.dead=true;e.hp=0}},
+    enemyPos(r){if(!player)return [];return enemies.filter(e=>!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<r).map(e=>({id:e.id,x:e.x,y:e.y}))},
     // Mercader: genera n ubicaciones y las verifica con un recorrido propio (grilla de 3 px con el radio real del jugador).
     merchCheck(n){const res={n,solid:0,outLane:0,unreach:0,far:0};const lane=!!curMap().lane;
       const G=3,R=170,S=2*Math.ceil(R/G)+1,c=(S-1)/2,seen=new Uint8Array(S*S),px=player.x,py=player.y,q=[c*S+c];seen[c*S+c]=1;

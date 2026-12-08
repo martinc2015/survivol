@@ -83,7 +83,7 @@ test.describe('Carga y contenido', () => {
     expect(await T(page, 'T.mapIds')).toEqual(MAPS);
     expect(await T(page, 'T.diffIds')).toEqual(DIFFS);
     expect((await T(page, 'T.charIds')).length).toBe(16);
-    expect(await T(page, 'T.balance')).toEqual({ COIN_RATE: 0.1, XP_RATE: 0.3, MAP_STEP: 1.2, FINAL_HP_MUL: 2, ENEMY_DAMAGE_MULTIPLIER: 3, RUN_STIPEND: 12, MAP_COIN_STEP: 1.44 });
+    expect(await T(page, 'T.balance')).toEqual({ COIN_RATE: 0.1, XP_RATE: 0.3, MAP_STEP: 1.2, FINAL_HP_MUL: 2, ENEMY_DAMAGE_MULTIPLIER: 2.75, RUN_STIPEND: 12, MAP_COIN_STEP: 1.44 });
   });
 
   test('index-all.html: todo desbloqueado y guardado aparte', async ({ page }) => {
