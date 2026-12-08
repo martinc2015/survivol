@@ -3675,7 +3675,7 @@ function skillTick(dt){
   if(skillCd>0)skillCd=Math.max(0,skillCd-dt);
   if(keys[' ']){keys[' ']=false;useSkill()}
   if(skillDash){const d=skillDash;d.t-=dt;player.x+=d.x*330*dt;player.y+=d.y*330*dt;player.inv=Math.max(player.inv,.12);collidePlayer();addP(player.x,player.y,rand(-8,8),rand(-8,8),.25,'#9ffbe6',0,1);if(d.t<=0)skillDash=null}
-  if(skillHint>0){skillHint-=dt;if(skillHint<=0){const S=curSkill();toast(tf('skill.hint',{n:rl(S.n)}),t('skill.hintD'))}}
+  if(skillHint>0){skillHint-=dt;if(skillHint<=0&&!COARSE){const S=curSkill();toast(tf('skill.hint',{n:rl(S.n)}),t('skill.hintD'))}}
 }
 // ---- Mercader errante ----
 let merch=null;
