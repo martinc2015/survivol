@@ -1,4 +1,4 @@
-// Main Playwright survival bot runner for Survivol Phase 4.
+﻿// Main Playwright survival bot runner for Survivol Phase 4.
 // Uses real Playwright keyboard/click inputs; reads game state via window.__deep (read-only).
 
 const fs = require('fs');
@@ -29,7 +29,8 @@ async function runSession(opts = {}) {
     traceOnFail = true,
     screenshotIntervalSec = 60,
     browser: externalBrowser = null,
-    evidDir = DEFAULT_EVID_DIR
+    evidDir = DEFAULT_EVID_DIR,
+    seedMaxMeta = false
   } = opts;
   const EVID_DIR = evidDir;
   fs.mkdirSync(EVID_DIR, { recursive: true });
@@ -45,13 +46,20 @@ async function runSession(opts = {}) {
   }
 
   const context = await browser.newContext(ctxOpts);
-  await context.addInitScript(() => {
-    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+  await context.addInitScript((cfg) => {
+    try {
+      localStorage.clear(); sessionStorage.clear();
+      if (cfg && cfg.seedMaxMeta) {
+        const ups = {vida:5,savia:3,armadura:5,resist:4,escudo:2,jugosas:3,sedbayas:4,revive:1,poder:5,ritmo:5,crit:5,letal:5,area:5,pspd:5,paso:5,iman:3,sabio:5,semilla:3,skip:3,mano:3,avaricia:5,fortuna:5,magnet:3,suerte:5,xp:5,oro:5};
+        const meta = {bank:999999,ups,wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},boss:{},codex:{}};
+        localStorage.setItem('sombras-meta-TEST', JSON.stringify(meta));
+      }
+    } catch (e) {}
     window.__rejections = [];
     window.__errlog = [];
     addEventListener('unhandledrejection', e => { try { window.__rejections.push(String(e.reason && e.reason.stack || e.reason)); } catch (_) {} });
     window.addEventListener('error', e => { try { window.__errlog.push(String(e.message || e)); } catch (_) {} });
-  });
+  }, { seedMaxMeta: !!opts.seedMaxMeta });
 
   if (traceOnFail) {
     await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => {});
@@ -427,3 +435,4 @@ if (require.main === module) {
 }
 
 module.exports = { runSession, EVID_DIR: DEFAULT_EVID_DIR };
+

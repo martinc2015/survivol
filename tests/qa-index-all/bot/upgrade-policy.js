@@ -1,4 +1,4 @@
-// Upgrade & level-up selection policy for Survivol survival bot.
+﻿// Upgrade & level-up selection policy for Survivol survival bot.
 // Scores each option based on real metadata, current gear, HP, elapsed time, and strategy.
 
 const HIGH_TIER_WEAPONS = new Set(['orb', 'pulse', 'arco', 'fuego', 'rayo', 'luz', 'craneo', 'hoz', 'spark']);
@@ -43,7 +43,8 @@ function scoreOption(opt, state, strategy) {
     let score = 180;
     if (HIGH_TIER_WEAPONS.has(opt.id)) score += 55;
     if (opt.evoNeed && pIds.has(opt.evoNeed)) score += 50;
-    if (state.gear.w.length < 3) score += 45; // Build arsenal early
+    if (state.gear.w.length < 2) score += 90; // Build arsenal early
+    else if (state.gear.w.length < 3) score += 45;
     if (strategy === 'agresiva' || strategy === 'equilibrada') score += 20;
     return score;
   }
@@ -54,23 +55,24 @@ function scoreOption(opt, state, strategy) {
     const isExisting = pIds.has(opt.id);
     if (neededForEvo.has(opt.id)) {
       // Unlocks evolution for an equipped weapon!
-      score += isExisting ? 120 : 280;
+      score += isExisting ? 140 : 300;
     }
     if (DEFENSIVE_PASSIVES.has(opt.id)) {
-      score += (hpRatio < 0.75 || strategy === 'evasiva') ? 160 : 95;
-      if (opt.id === 'botas') score += 70; // Speed helps kiting on all strategies
-      if (opt.id === 'corazon') score += 95; // +20 max HP + 20 heal prevents one-shots!
-      if (opt.id === 'savia') score += 55; // Sustain
+      score += (hpRatio < 0.80 || strategy === 'evasiva') ? 190 : 140;
+      if (opt.id === 'botas') score += 110; // Speed helps kiting on all strategies
+      if (opt.id === 'corazon') score += 150; // +20 max HP + 20 heal prevents one-shots!
+      if (opt.id === 'savia') score += 100; // Sustain
+      // Early game: survivability is king
+      if (state.level <= 6) score += 60;
     }
     if (OFFENSIVE_PASSIVES.has(opt.id)) {
-      score += (strategy === 'agresiva' || strategy === 'equilibrada') ? 85 : 45;
-      if (opt.id === 'espejo' || opt.id === 'mecha' || opt.id === 'aceite') score += 40;
+      score += (strategy === 'agresiva' || strategy === 'equilibrada') ? 75 : 40;
+      if (opt.id === 'espejo' || opt.id === 'mecha' || opt.id === 'aceite') score += 35;
     }
     if (UTILITY_PASSIVES.has(opt.id)) {
-      if (opt.id === 'iman' && strategy === 'recoleccion') score += 110;
-      else if (opt.id === 'iman') score += 35;
+      if (opt.id === 'iman') score += (strategy === 'recoleccion' ? 120 : 70);
     }
-    if (isExisting) score += 20;
+    if (isExisting) score += 25;
     return score;
   }
 
@@ -97,3 +99,4 @@ function chooseUpgrade(state, strategy) {
 }
 
 module.exports = { chooseUpgrade, scoreOption };
+
