@@ -50,6 +50,14 @@ jobs:
           sed -i "s|VER: [0-9.]*|VER: ${{ steps.version.outputs.version }}|" index.html
           sed -i "s|Publicado: [^<]*|Publicado: ${{ steps.pubdate.outputs.pubdate }}|" index.html
 
+      # Solo se publica lo que usa la página: el juego (index.html, img/, audio/) y la lista de tareas.
+      # Tests, evidencias de QA, informes e index-all.html (build de prueba) no van al sitio.
+      - name: Stage site files
+        run: |
+          mkdir -p _site
+          cp index.html tareas.html _site/
+          cp -r img audio _site/
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -57,7 +65,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           name: github-pages
-          path: '.'
+          path: '_site'
 
   # Publica el artefacto de "build". Si falla, se reintenta solo este job
   # ("Re-run failed jobs") y reutiliza el artefacto ya subido, sin recompilar.

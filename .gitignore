@@ -8,3 +8,22 @@ blob-report/
 # Archivos comprimidos de respaldo locales
 survivol.rar
 *.rar
+
+# Resultados de QA / auditoría: quedan en disco pero no se commitean (ver AGENTS.md)
+QA_INDEX_ALL_*REPORT.md
+tests/qa-index-all/evidencias/
+tests/qa-index-all/gameplay-evidencias/
+tests/qa-index-all/*.log
+tests/qa-index-all/*-results*.json
+tests/qa-index-all/results*.json
+tests/qa-index-all/*-summary.*
+tests/qa-index-all/*-checkpoint.json
+tests/qa-index-all/*-matrix.json
+tests/qa-index-all/phase4-prolonged-batch*.json
+tests/qa-index-all/gameplay-phase3-long10*.json
+tests/qa-index-all/phase6-balance-report.md
+tests/qa-index-all/diff-lines.txt
+tests/deep/*.png
+tests/deep/_last-*.txt
+tests/**/probe*.js
+*.webm

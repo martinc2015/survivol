@@ -21,11 +21,11 @@ const click = (page, selector, index = 0) =>
   page.evaluate(([s, i]) => { const el = document.querySelectorAll(s)[i]; if (!el) throw new Error('no existe ' + s + '[' + i + ']'); el.click(); }, [selector, index]);
 
 /** Recorre los menús reales: portada → mapa → dificultad → personaje → jugar. */
-async function startRun(page, { file = 'index-test.html', map = 'bosque', diff = 'normal', charIndex = 0, unlockAllChars = false } = {}) {
+async function startRun(page, { file = 'index-all.html', map = 'bosque', diff = 'normal', charIndex = 0, unlockAllChars = false } = {}) {
   await page.goto(`/${file}?test=1`);
   await page.waitForFunction(() => !!window.__svTest);
   if (unlockAllChars) {
-    // index-test.html desbloquea CHARS antes de que se agreguen los 6 personajes de Pesadilla
+    // index-all.html desbloquea CHARS antes de que se agreguen los 6 personajes de Pesadilla
     // (comportamiento heredado de v1.370): se desbloquean por el guardado de prueba y se recarga.
     await page.evaluate(() => {
       const k = 'sombras-meta-TEST', m = JSON.parse(localStorage.getItem(k) || 'null') || {};
@@ -78,7 +78,7 @@ test.describe('Carga y contenido', () => {
   });
 
   test('datos: 10 mapas, 3 dificultades, 16 personajes y balance de v1.370 intacto', async ({ page }) => {
-    await page.goto('/index-test.html?test=1');
+    await page.goto('/index-all.html?test=1');
     await page.waitForFunction(() => !!window.__svTest);
     expect(await T(page, 'T.mapIds')).toEqual(MAPS);
     expect(await T(page, 'T.diffIds')).toEqual(DIFFS);
@@ -86,8 +86,8 @@ test.describe('Carga y contenido', () => {
     expect(await T(page, 'T.balance')).toEqual({ COIN_RATE: 0.1, XP_RATE: 0.3, MAP_STEP: 1.2, FINAL_HP_MUL: 2, ENEMY_DAMAGE_MULTIPLIER: 3, RUN_STIPEND: 12, MAP_COIN_STEP: 1.44 });
   });
 
-  test('index-test.html: todo desbloqueado y guardado aparte', async ({ page }) => {
-    await page.goto('/index-test.html?test=1');
+  test('index-all.html: todo desbloqueado y guardado aparte', async ({ page }) => {
+    await page.goto('/index-all.html?test=1');
     await page.waitForFunction(() => !!window.__svTest);
     await expect(page).toHaveTitle(/\[TEST\]/);
     await click(page, '#coverPlay');
@@ -260,8 +260,8 @@ test.describe('Botón FPS y HUD', () => {
     expect(await T(page, 'T.state')).toBe('paused');
   });
 
-  for (const vp of [{ w: 1920, h: 1080, fps: true }, { w: 1366, h: 768, fps: true }, { w: 844, h: 390, fps: true }, { w: 390, h: 844, fps: false }, { w: 320, h: 568, fps: false }]) {
-    test(`HUD ${vp.w}x${vp.h}: se dibuja sin errores (botón FPS ${vp.fps ? 'visible' : 'oculto en pantalla angosta'})`, async ({ browser }) => {
+  for (const vp of [{ w: 1920, h: 1080, fps: true }, { w: 1366, h: 768, fps: true }, { w: 844, h: 390, fps: false }, { w: 390, h: 844, fps: false }, { w: 320, h: 568, fps: false }]) {
+    test(`HUD ${vp.w}x${vp.h}: se dibuja sin errores (botón FPS ${vp.fps ? 'visible' : 'oculto en táctil o pantalla angosta'})`, async ({ browser }) => {
       const mobile = vp.w < 900;
       const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: mobile, hasTouch: mobile });
       const page = await ctx.newPage();

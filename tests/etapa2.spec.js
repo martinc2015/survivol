@@ -19,7 +19,7 @@ const click = (page, selector, index = 0) =>
   page.evaluate(([s, i]) => { const el = document.querySelectorAll(s)[i]; if (!el) throw new Error('no existe ' + s + '[' + i + ']'); el.click(); }, [selector, index]);
 
 async function startRun(page, { base = '', map = 'bosque', diff = 'normal', charId = null, unlockAllChars = false } = {}) {
-  await page.goto(`${base}/index-test.html?test=1`);
+  await page.goto(`${base}/index-all.html?test=1`);
   await page.waitForFunction(() => !!window.__svTest);
   if (unlockAllChars) {
     await page.evaluate(() => {
@@ -102,7 +102,7 @@ test.describe('Mercader: siempre en un lugar transitable y alcanzable', () => {
 // ---------------------------------------------------------------- Habilidades de Pesadilla
 test.describe('Habilidades propias de los personajes de Pesadilla', () => {
   test('todos los personajes tienen su propia habilidad (ninguno cae en la de la farolera)', async ({ page }) => {
-    await page.goto('/index-test.html?test=1');
+    await page.goto('/index-all.html?test=1');
     await page.waitForFunction(() => !!window.__svTest);
     const chars = await T(page, 'T.charIds'), skills = await T(page, 'T.skillIds');
     for (const c of chars) expect(skills, `habilidad de ${c}`).toContain(c);
@@ -321,7 +321,7 @@ test.describe('Reinicio de partida y HUD', () => {
   }
 
   for (const vp of [{ w: 1280, h: 720 }, { w: 390, h: 844 }, { w: 844, h: 390 }]) {
-    test(`index-test ${vp.w}x${vp.h}: el cartel MODO TEST no tapa el botón de habilidad`, async ({ browser }) => {
+    test(`index-all ${vp.w}x${vp.h}: el cartel MODO TEST no tapa el botón de habilidad`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.w < 900, hasTouch: vp.w < 900 });
       const page = await ctx.newPage();
       await startRun(page);
@@ -356,7 +356,7 @@ test.describe('Música MP3 del primer mapa', () => {
     const body = await r.body();
     expect(body.length).toBeGreaterThan(100000);
     expect(body.slice(0, 3).toString()).toBe('ID3');
-    for (const f of ['/index.html', '/index-test.html']) {
+    for (const f of ['/index.html', '/index-all.html']) {
       const html = await (await request.get(f)).text();
       expect(html).toContain("file:'" + MUSIC + "'");
       expect(html).not.toMatch(/data:audio\/mpeg;base64/);
@@ -364,7 +364,7 @@ test.describe('Música MP3 del primer mapa', () => {
   });
 
   test('no arranca sin interacción del usuario (autoplay)', async ({ page }) => {
-    await page.goto('/index-test.html?test=1');
+    await page.goto('/index-all.html?test=1');
     await page.waitForFunction(() => !!window.__svTest);
     await wait(500);
     const m = await T(page, 'T.music');
@@ -513,19 +513,22 @@ test.describe('Música MP3 del primer mapa', () => {
     await page.waitForFunction(() => !window.__svTest.music.paused, null, { timeout: 10000 });
     await T(page, 'T.finishRun(true)');
     await T(page, "T.musicTheme('menu')");
-    await T(page, "T.newRun('selva')"); await T(page, "T.musicTheme('selva')");
+    // Selva y Frondoso también tienen MP3 propio (music3/music4): se prueba con un mapa de música sintetizada.
+    await T(page, "T.newRun('encantado')"); await T(page, "T.musicTheme('encantado')");
     const s0 = (await T(page, 'T.music')).synthSteps; await wait(700);
     const m = await T(page, 'T.music');
-    expect(m.theme).toBe('selva'); expect(m.file).toBe(null);
+    expect(m.theme).toBe('encantado'); expect(m.file).toBe(null);
     expect(m.paused, 'el MP3 queda detenido').toBe(true);
     expect(m.time).toBeLessThan(0.05);
-    expect(m.synthSteps, 'la música de la selva suena').toBeGreaterThan(s0);
+    expect(m.synthSteps, 'la música del bosque encantado suena').toBeGreaterThan(s0);
   });
 
   test('las pistas anteriores siguen sonando en los demás mapas y en el menú', async ({ page }) => {
     await startRun(page, { map: 'desierto' });
     await userGesture(page);
-    for (const id of ['menu', ...MAPS.filter(m => m !== 'bosque' && m !== 'desierto')]) {
+    // Mapas con MP3 propio: bosque (music1), desierto (music2), selva (music3) y frondoso (music4).
+    const MP3_MAPS = ['bosque', 'desierto', 'selva', 'frondoso'];
+    for (const id of ['menu', ...MAPS.filter(m => !MP3_MAPS.includes(m))]) {
       await T(page, `T.musicTheme(${JSON.stringify(id)})`);
       const s0 = (await T(page, 'T.music')).synthSteps; await wait(450);
       const m = await T(page, 'T.music');
@@ -567,7 +570,7 @@ test.describe('Música MP3 del segundo mapa', () => {
     const body = await r.body();
     expect(body.length).toBeGreaterThan(100000);
     expect(body.slice(0, 3).toString()).toBe('ID3');
-    for (const f of ['/index.html', '/index-test.html']) {
+    for (const f of ['/index.html', '/index-all.html']) {
       const html = await (await request.get(f)).text();
       expect(html).toContain("file:'" + MUSIC2 + "'");
     }
