@@ -280,6 +280,16 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 .book-actions button:active{transform:translateY(2px)}
 .book-actions button:disabled{filter:grayscale(1) brightness(.6);opacity:.7;cursor:default}
 .book-actions button.ghost.sel{filter:none}
+/* Botón de Mejoras al morir: pulso dorado y saldo visible para que se note que se puede gastar. */
+#shopEndBtn{animation:endShopPulse 1.7s ease-in-out infinite;color:#ffe9a8}
+#shopEndBtn:hover{color:#fff6cf}
+#shopEndBtn .end-coin-n{display:inline-flex;align-items:center;gap:5px;margin-left:9px;padding:1px 8px;background:linear-gradient(#ffd27a,#e08a35);border:1px solid #ffe7b0;color:#2a1606;font-weight:900;letter-spacing:.02em;text-shadow:none;vertical-align:middle}
+#shopEndBtn .end-coin-n img{width:14px;height:14px;image-rendering:pixelated}
+@keyframes endShopPulse{0%,100%{filter:drop-shadow(0 0 2px #ffb347aa)}50%{filter:drop-shadow(0 0 14px #ffd45aee)}}
+@media(max-width:760px){#shopEndBtn .end-coin-n{margin-left:6px;padding:1px 6px}}
+/* En celular las acciones del fin de partida van arriba del libro para que se vean sin scrollear. */
+@media(max-width:760px){#endOverlay .book-actions{order:-1;margin:0 0 10px!important}}
+@media(prefers-reduced-motion:reduce){#shopEndBtn{animation:none}}
 /* Libro: alto fijo (misma altura en todas las pestañas); cada página desplaza por dentro */
 .book{height:min(680px,calc(100vh - 110px));grid-template-rows:minmax(0,1fr)}
 .page{max-height:none;min-height:0}
@@ -753,7 +763,7 @@ function applyStaticI18n(){
  if(g('shopBackBtn'))g('shopBackBtn').textContent=t('book.shop.back');
  if(g('cfgBackBtn'))g('cfgBackBtn').textContent=t('book.cfg.back');
  if(g('againBtn'))g('againBtn').textContent=t('book.end.again');
- if(g('shopEndBtn'))g('shopEndBtn').textContent=t('book.end.shop');
+ if(g('shopEndBtn'))g('shopEndBtn').innerHTML=endShopLabel();
  if(g('endMenuBtn'))g('endMenuBtn').textContent=t('book.end.menu');
  if(g('charEyebrow'))g('charEyebrow').textContent=t('book.char.eye');
  if(g('charTitle'))g('charTitle').textContent=t('book.char.title');
@@ -5132,6 +5142,8 @@ function finish(won){endRecords();SFX.music.rewind();
   state=won?'won':'gameover';recordRun(won);bankRun();SFX.play(won?'win':'lose');
   renderEnd(won);UI.end.classList.remove('hidden');$('endOverlay').scrollTop=0;
 }
+// Etiqueta del botón de Mejoras al morir: muestra el saldo del banco para invitar a gastarlo.
+function endShopLabel(){return t('book.end.shop')+'<span class="end-coin-n"><img alt="" src="'+iconURL('coin')+'">'+(meta.bank|0)+'</span>'}
 function renderEnd(won){
   const ch=CHARS.find(c=>c.id===selectedChar)||CHARS[0],m=curMap(),d=curDiff();
   const row=(l,v)=>'<div class="strow"><span>'+l+'</span><b>'+v+'</b></div>';
@@ -5149,6 +5161,7 @@ function renderEnd(won){
     '<div class="d-sec"><h4>'+t('end.weapons')+'</h4><div class="gearrow">'+(ws||t('end.none'))+'</div></div>'+
     (ps?'<div class="d-sec"><h4>'+t('end.runUpgrades')+'</h4><div class="gearrow">'+ps+'</div></div>':'');
   $('endRight').style.animation='none';void $('endRight').offsetWidth;$('endRight').style.animation='';
+  $('shopEndBtn').innerHTML=endShopLabel();$('shopEndBtn').title=tf('shop.merchSub',{n:meta.bank|0});
 }
 function loop(now){
   // Nunca negativo: al reanudar desde un clic, "last" puede quedar apenas por delante del sello del cuadro.
@@ -5384,7 +5397,7 @@ function renderCfg(){
   $('cfgWipe').onclick=()=>{if(!cfgReset){cfgReset=true;renderCfg();setTimeout(()=>{if(cfgReset){cfgReset=false;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}},4000);return}cfgReset=false;Object.assign(meta,freshMeta());selectedChar='farolera';saveMeta();SFX.play('pick');renderCfg()};
   $('cfgDef').onclick=()=>{Object.assign(CFG,{lang:LANG,sfx:1,mus:1,bright:50,shake:true,nums:true,flash:true,pauseBlur:true});saveCfg();SFX.setVol(1,1);renderCfg()};
 }
-$('shopBackBtn').addEventListener('click',()=>{if(shopFrom==='cover'){hideOverlays();showCover()}else if(shopFrom==='end'){hideOverlays();UI.end.classList.remove('hidden')}else showCharSelect()});
+$('shopBackBtn').addEventListener('click',()=>{if(shopFrom==='cover'){hideOverlays();showCover()}else if(shopFrom==='end'){hideOverlays();$('shopEndBtn').innerHTML=endShopLabel();UI.end.classList.remove('hidden')}else showCharSelect()});
 $('backMenuBtn').addEventListener('click',()=>{if(charBack==='map')showMapSelect();else{hideOverlays();showCover()}});
 $('tabMaps').addEventListener('click',()=>{mapTab='maps';SFX.init();SFX.play('move');renderMapCards()});$('tabItems').addEventListener('click',()=>{mapTab='items';SFX.init();SFX.play('move');renderMapCards()});$('tabAch').addEventListener('click',()=>{mapTab='ach';SFX.init();SFX.play('move');renderMapCards()});$('tabBes').addEventListener('click',()=>{mapTab='bes';SFX.init();SFX.play('move');renderMapCards()});
 $('mapNextBtn').addEventListener('click',()=>{if(!diffUnlocked(selectedMap,selectedDiff))return;charBack='map';SFX.init();showCharSelect()});
