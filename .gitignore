@@ -27,3 +27,11 @@ tests/deep/*.png
 tests/deep/_last-*.txt
 tests/**/probe*.js
 *.webm
+
+# QA no versionada: corridas de auditoría y runners manuales
+tests/qa-dynamic-audit-*/
+tests/qa-index-all/monitor-30m.html
+tests/qa-index-all/phase5-runner.js
+tests/qa-index-all/phase6-runner.js
+tests/qa-index-all/run-all-bots-30m.js
+tests/qa-index-all/run-phase5-then-phase6.ps1

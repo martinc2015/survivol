@@ -4443,7 +4443,7 @@ function sceneURL(m){
 function applyMapBg(){const u=sceneURL(curMap());for(const id of ['mapOverlay','charOverlay'])$(id).style.setProperty('--mapbg',u)}
 // ---- Ítems: 10 comunes desde el inicio; los otros 8 se desbloquean jugando en cada mapa ----
 const ITEM_UNLOCK={orb:{ach:'bosque_res'},iman:{ach:'bosque_win'},rayo:{ach:'desierto_res'},espejo:{ach:'desierto_win'},prisma:{ach:'selva_res'},obsidiana:{ach:'selva_win'},lente:{ach:'frondoso_res'},ojo:{ach:'frondoso_win'}};
-const maxBest=()=>Math.max(0,...Object.values(meta.best)),starsN=()=>Object.keys(meta.wins).length;
+const starsN=()=>Object.keys(meta.wins).length;
 const msv=(m,k)=>(meta.ms[m]&&meta.ms[m][k])|0;
 const ACH_NAMES={
   bosque:['Paseo tranquilo','Alba en la pradera','Pradera sin descanso','Pradera implacable','Cazador de la pradera','Guardián del prado'],
@@ -4505,7 +4505,6 @@ Object.assign(ARCH,{
   ["....bbbbb....","...bBBBBBb...","..bBWWBWWBb..",".bBBBBBBBBBb.","BBBBBBBBBBBBB","BEBBBBBBBBBEB","BBBBBBBBBBBBB","..dd.....dd..",".dddd...dddd."])
 });
 // ---- Datos: enemigos (20 por mapa) ----
-const NH=(a)=>a; // atajo
 const NMX=[
 // ================= BOSQUE ENCANTADO =================
 ['en_polilla','encantado','bat',['Polilla lúgubre','Mourning moth'],PL('#8a7ab0','#d8c8f0','#ffd04a'),[],10,[44,54],3,3,[.1,1],'fly',4,0,12,[3,5]],
@@ -4931,7 +4930,6 @@ function renderItemsTab(){
     (un&&WDEF[selectedItem]?'<div class="d-sec"><h4>'+t('items.evolution')+'</h4><div style="font-size:13px">'+tf('items.evoWith',{weapon:WDEF[selectedItem].evo.name,passive:PDEF[WDEF[selectedItem].evo.need].name})+(isUnlocked(WDEF[selectedItem].evo.need)?'':' <i>'+t('items.lockedTag')+'</i>')+'</div></div>':'')+
     '<div class="d-sec"><h4>'+t('items.appears')+'</h4><div style="font-size:13px">'+(un?t('items.appearsYes'):t('items.appearsNo'))+'</div></div>';
 }
-const hasPlayed=mid=>meta.best[mid]!=null;
 const diffUnlocked=(mid,did)=>true;
 const mapUnlocked=mid=>DIFFS.some(d=>diffUnlocked(mid,d.id));
 const prevMapName=mid=>{const mm=MAPS.find(x=>x.id===mid);if(mm&&mm.group==='pesadilla')return MAPS.find(x=>x.id==='frondoso').name;const i=MAPS.findIndex(m=>m.id===mid);return i>0?MAPS[i-1].name:''};

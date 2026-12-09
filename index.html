@@ -4466,7 +4466,7 @@ function sceneURL(m){
 function applyMapBg(){const u=sceneURL(curMap());for(const id of ['mapOverlay','charOverlay'])$(id).style.setProperty('--mapbg',u)}
 // ---- Ítems: 10 comunes desde el inicio; los otros 8 se desbloquean jugando en cada mapa ----
 const ITEM_UNLOCK={orb:{ach:'bosque_res'},iman:{ach:'bosque_win'},rayo:{ach:'desierto_res'},espejo:{ach:'desierto_win'},prisma:{ach:'selva_res'},obsidiana:{ach:'selva_win'},lente:{ach:'frondoso_res'},ojo:{ach:'frondoso_win'}};
-const maxBest=()=>Math.max(0,...Object.values(meta.best)),starsN=()=>Object.keys(meta.wins).length;
+const starsN=()=>Object.keys(meta.wins).length;
 const msv=(m,k)=>(meta.ms[m]&&meta.ms[m][k])|0;
 const ACH_NAMES={
   bosque:['Paseo tranquilo','Alba en la pradera','Pradera sin descanso','Pradera implacable','Cazador de la pradera','Guardián del prado'],
@@ -4528,7 +4528,6 @@ Object.assign(ARCH,{
   ["....bbbbb....","...bBBBBBb...","..bBWWBWWBb..",".bBBBBBBBBBb.","BBBBBBBBBBBBB","BEBBBBBBBBBEB","BBBBBBBBBBBBB","..dd.....dd..",".dddd...dddd."])
 });
 // ---- Datos: enemigos (20 por mapa) ----
-const NH=(a)=>a; // atajo
 const NMX=[
 // ================= BOSQUE ENCANTADO =================
 ['en_polilla','encantado','bat',['Polilla lúgubre','Mourning moth'],PL('#8a7ab0','#d8c8f0','#ffd04a'),[],10,[44,54],3,3,[.1,1],'fly',4,0,12,[3,5]],
