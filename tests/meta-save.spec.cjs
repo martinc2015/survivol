@@ -39,7 +39,7 @@ async function openShopFromEndAndSelectResist(page) {
   await page.waitForFunction(() => !document.getElementById('shopOverlay').classList.contains('hidden'));
   const tile = page.locator('#shopCards button.tile', { hasText: 'Reflejos de luna' });
   if (await tile.count() > 0) await tile.first().click();
-  else await page.locator('#shopCards button.tile').nth(3).click();
+  else await page.locator('#shopCards button.tile[data-upg="resist"]').click();
   await page.waitForTimeout(100);
 }
 
@@ -102,7 +102,7 @@ test.describe('Mejora permanente: Reflejos de luna (resist)', () => {
     await c.page.waitForFunction(() => !document.getElementById('shopOverlay').classList.contains('hidden'));
     const tile = c.page.locator('#shopCards button.tile', { hasText: 'Reflejos de luna' });
     if (await tile.count() > 0) await tile.first().click();
-    else await c.page.locator('#shopCards button.tile').nth(3).click();
+    else await c.page.locator('#shopCards button.tile[data-upg="resist"]').click();
     await c.page.waitForTimeout(100);
     const afterReload = await readResistUI(c.page);
     expect(afterReload.level).toBe('1 / 4');
@@ -153,7 +153,7 @@ test.describe('Mejora permanente: Reflejos de luna (resist)', () => {
     await c.page.waitForFunction(() => !document.getElementById('shopOverlay').classList.contains('hidden'));
     const tile = c.page.locator('#shopCards button.tile', { hasText: 'Reflejos de luna' });
     if (await tile.count() > 0) await tile.first().click();
-    else await c.page.locator('#shopCards button.tile').nth(3).click();
+    else await c.page.locator('#shopCards button.tile[data-upg="resist"]').click();
     await c.page.waitForTimeout(100);
     const sameSession = await readResistUI(c.page);
     expect(sameSession.level).toBe('0 / 4');
@@ -164,7 +164,7 @@ test.describe('Mejora permanente: Reflejos de luna (resist)', () => {
     await c.page.waitForFunction(() => !document.getElementById('shopOverlay').classList.contains('hidden'));
     const tile2 = c.page.locator('#shopCards button.tile', { hasText: 'Reflejos de luna' });
     if (await tile2.count() > 0) await tile2.first().click();
-    else await c.page.locator('#shopCards button.tile').nth(3).click();
+    else await c.page.locator('#shopCards button.tile[data-upg="resist"]').click();
     await c.page.waitForTimeout(100);
     const afterReload = await readResistUI(c.page);
     expect(afterReload.level).toBe('0 / 4');
@@ -197,7 +197,7 @@ test.describe('Mejora permanente: Reflejos de luna (resist)', () => {
     await c.page.waitForFunction(() => !document.getElementById('shopOverlay').classList.contains('hidden'));
     const tile2 = c.page.locator('#shopCards button.tile', { hasText: 'Reflejos de luna' });
     if (await tile2.count() > 0) await tile2.first().click();
-    else await c.page.locator('#shopCards button.tile').nth(3).click();
+    else await c.page.locator('#shopCards button.tile[data-upg="resist"]').click();
     await c.page.waitForTimeout(100);
     const afterReload = await readResistUI(c.page);
     expect(afterReload.level).toBe('0 / 4');

@@ -158,9 +158,14 @@ h1{font:400 clamp(28px,5vw,42px)/1.05 Georgia,serif;color:var(--amber-hi);margin
 .ghost.sel{border-color:var(--amber);color:var(--amber-hi);box-shadow:inset 0 0 0 1px #06070d,0 0 14px #ff9b3d44}
 .card:disabled{opacity:.5;cursor:default}
 .card:disabled:hover{border-color:#3a3350;box-shadow:inset 0 0 0 1px #06070d;transform:none}
-#shopBank{display:flex;justify-content:center;align-items:center;gap:2px}
+#shopBank{position:relative;z-index:6;display:flex;justify-content:center;align-items:center;gap:6px;font:900 clamp(22px,5vw,30px)/1 'Trebuchet MS',Verdana,sans-serif;letter-spacing:.01em;color:#2a1606;background:linear-gradient(#ffd27a,#e08a35);border:2px solid #7a5420;box-shadow:0 0 12px #ff9b3d66;padding:5px 12px}
+#shopBank .coin-i{width:clamp(18px,4vw,26px);height:clamp(18px,4vw,26px);margin:0}
 .modal.wide{width:min(560px,100%);margin:auto}
 h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
+/* Monedas grandes en la pantalla de mejoras (nivel/cofre/mercader), web y móvil. */
+.lvl-coins{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:100%;margin:4px auto 12px;padding:6px 16px;background:linear-gradient(#ffd27a,#e08a35);border:2px solid #7a5420;box-shadow:0 0 0 2px #06070d,0 0 20px #ff9b3d44;color:#2a1606;font:900 clamp(30px,7vw,46px)/1 'Trebuchet MS',Verdana,sans-serif;letter-spacing:.02em}
+.lvl-coins img{width:clamp(28px,6vw,42px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 1px 0 #fff6)}
+@media(max-height:520px){.lvl-coins{font-size:clamp(22px,5vw,30px);padding:4px 12px;margin:2px auto 8px}.lvl-coins img{width:clamp(22px,5vw,28px)}}
 .modal .lvl-sub{font:italic 14px Georgia,serif;color:var(--muted);margin:0 auto 12px}
 .cards{display:flex;flex-direction:column;gap:8px;text-align:left}
 .card{position:relative;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;width:100%;padding:10px 36px 10px 10px;background:linear-gradient(#15142a,#0d0d1a);border:1px solid #3a3350;color:var(--cream);box-shadow:inset 0 0 0 1px #06070d;transition:border-color .12s,transform .12s,box-shadow .12s;text-align:left}
@@ -377,6 +382,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="lvlOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lvlTitle"><div class="modal wide">
 <div class="eyebrow" id="lvlEyebrow">¡Subiste de nivel!</div>
 <h1 class="lvl-h" id="lvlTitle">Nivel 2</h1>
+<div class="lvl-coins" id="lvlCoinsWrap"><img class="coin-i" id="lvlCoinIco" alt="" src=""><span id="lvlCoins" aria-live="polite">0</span></div>
 <p class="lvl-sub" id="lvlSub">Elegí una mejora para tu farol</p>
 <div class="cards" id="lvlCards"></div>
 <div class="row"><button class="ghost" id="rerollBtn">Barajar</button><button class="ghost" id="skipBtn">Saltar · +XP</button></div>
@@ -3622,7 +3628,10 @@ function openShop(){
   merch.st=1;const pool=SHOP.filter(s=>!s.can||s.can());const picks=[];
   while(picks.length<4&&pool.length)picks.push(pool.splice((Math.random()*pool.length)|0,1)[0]);
   state='levelup';joy=null;joyId=null;
-  choice={shop:true,chest:false,relic:false,opts:picks.map(s=>({type:'buy',id:s.id,cost:Math.max(1,Math.round(s.c*mapCoinMul()))}))};showChoice();SFX.play('chest');
+  // Ofertas ordenadas de menor a mayor precio para que se vean primero las más baratas.
+  const opts=picks.map(s=>({type:'buy',id:s.id,cost:Math.max(1,Math.round(s.c*mapCoinMul()))}));
+  opts.sort((a,b)=>a.cost-b.cost);
+  choice={shop:true,chest:false,relic:false,opts};showChoice();SFX.play('chest');
 }
 function shopBuy(i,o){
   if(!shopCan(o.id)){toast(t('shop.merchTitle'),t('shop.noEffect'));SFX.play('skip');showChoice();return}
@@ -4045,6 +4054,7 @@ function applyChoice(o){
 function actualizarContadorMonedas(){
   $('shopBank')?$('shopBank').innerHTML='<img class="coin-i" style="margin:0" alt="" src="'+iconURL('coin')+'"> '+meta.bank:$('bank')?$('bank').textContent=meta.bank:void 0;
   $('endCoins')?$('endCoins').textContent=coins:void 0;
+  $('lvlCoins')?$('lvlCoins').textContent=coins:void 0;
 }
 function collect(p){
   // Evitar que la misma moneda se contabilice dos veces
@@ -5016,7 +5026,7 @@ function showMapSelect(){mapTab='maps';diffMsg='';hideOverlays();renderMapCards(
 function showCharSelect(){hideOverlays();if(charBack==='map')applyMapBg();else $('charOverlay').style.removeProperty('--mapbg');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});const only=charBack==='cover';$('startCharBtn').style.display=only?'none':'';$('shopBtn').style.display=only?'none':'';$('charOverlay').classList.remove('hidden');renderCharCards();}
 
 /* ================= Elección de mejora al subir de nivel ================= */
-const LV={ov:$('lvlOverlay'),cards:$('lvlCards'),eyebrow:$('lvlEyebrow'),title:$('lvlTitle'),sub:$('lvlSub'),reroll:$('rerollBtn'),skip:$('skipBtn')};
+const LV={ov:$('lvlOverlay'),cards:$('lvlCards'),eyebrow:$('lvlEyebrow'),title:$('lvlTitle'),sub:$('lvlSub'),coins:$('lvlCoins'),coinsWrap:$('lvlCoinsWrap'),coinIco:$('lvlCoinIco'),reroll:$('rerollBtn'),skip:$('skipBtn')};
 let lvlSel=0,lvlLock=0;
 function cardInfo(o){
   if(o.type==='buy')return shopCard(o);
@@ -5044,6 +5054,7 @@ function showChoice(){
   LV.eyebrow.textContent=c.shop?t('shop.merchEye'):c.relic?t('lvl.relicEyebrow'):c.chest?t('lvl.chestEyebrow'):t('lvl.eyebrow');
   LV.title.textContent=c.shop?t('shop.merchTitle'):c.relic?t('lvl.relicTitle'):c.chest?t('lvl.chestTitle'):tf('lvl.title',{n:level-pendLv+1});
   LV.sub.textContent=c.shop?tf('shop.merchSub',{n:coins}):c.relic?t('lvl.relicSub'):evo?t('lvl.subEvo'):c.chest?t('lvl.subChest'):t('lvl.sub');
+  if(LV.coins){LV.coins.textContent=coins;if(LV.coinIco)LV.coinIco.src=iconURL('coin');if(LV.coinsWrap){const lbl=tf('shop.coins',{n:coins});LV.coinsWrap.title=lbl;LV.coinsWrap.setAttribute('aria-label',lbl)}}
   LV.cards.innerHTML='';
   c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='evo'||o.type==='relic'?' evo':'');b.innerHTML=cardHTML(o,i);
     b.addEventListener('click',()=>pick(i));b.addEventListener('mouseenter',()=>selCard(i,false));LV.cards.appendChild(b)});
@@ -5276,13 +5287,17 @@ function renderShop(){
   const sv=$('shopCards').parentNode.scrollTop;
   $('shopBank').innerHTML='<img class="coin-i" style="margin:0" alt="" src="'+iconURL('coin')+'"> '+meta.bank;
   const list=$('shopCards');list.innerHTML='';
-  for(const [cid,cname] of MCATS){
+  // Categorías y mejoras ordenadas de menor a mayor precio (las mejoras al máximo van al final).
+  const minCost=cat=>{let m=Infinity;for(const id in MDEF){const d=MDEF[id];if(d.cat!==cat)continue;const lv=mlv(id);if(lv>=d.max)continue;m=Math.min(m,mcost(id,lv))}return m};
+  const cats=[...MCATS].sort((a,b)=>minCost(a[0])-minCost(b[0]));
+  for(const [cid,cname] of cats){
     const h=document.createElement('div');h.className='pg-cat';h.textContent=cname;list.appendChild(h);
     const g=document.createElement('div');g.className='tiles';list.appendChild(g);
-    for(const id in MDEF){
-      const d=MDEF[id];if(d.cat!==cid)continue;
-      const lv=mlv(id),maxed=lv>=d.max,can=!maxed&&meta.bank>=mcost(id,lv);
-      const b=document.createElement('button');b.type='button';b.className='tile'+(id===selectedUp?' sel':'')+(can?' can':'');
+    const ids=Object.keys(MDEF).filter(id=>MDEF[id].cat===cid);
+    ids.sort((a,b)=>{const A=MDEF[a],B=MDEF[b],la=mlv(a),lb=mlv(b),ma=la>=A.max,mb=lb>=B.max;if(ma!==mb)return ma?1:-1;return mcost(a,la)-mcost(b,lb)});
+    for(const id of ids){
+      const d=MDEF[id];const lv=mlv(id),maxed=lv>=d.max,can=!maxed&&meta.bank>=mcost(id,lv);
+      const b=document.createElement('button');b.type='button';b.dataset.upg=id;b.className='tile'+(id===selectedUp?' sel':'')+(can?' can':'');
       b.innerHTML='<span class="tic"><img alt="" src="'+iconURL(d.icon)+'"></span><span class="tnm">'+d.name+'</span>'+tpips(lv,d.max)+(maxed?'<span class="bdg">★</span>':can?'<span class="bdg">●</span>':'');
       b.addEventListener('click',()=>{selectedUp=id;SFX.init();SFX.play('move');renderShop()});
       g.appendChild(b);
