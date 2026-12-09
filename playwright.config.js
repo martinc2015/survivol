@@ -12,7 +12,11 @@ module.exports = defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     browserName: 'chromium',
+    headless: true,
     viewport: { width: 1280, height: 720 },
+    launchOptions: {
+      args: ['--mute-audio'],
+    },
   },
   webServer: {
     // server.cjs sirve el juego estático y además inyecta window.__pw, que usa game.spec.cjs.

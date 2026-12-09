@@ -5,9 +5,11 @@ async function openGame(browser, opts = {}) {
   if (opts.failSave) {
     await context.addInitScript(() => {
       const orig = Storage.prototype.setItem;
+      window.__saveFail = false;
       window.__saveFailCount = 0;
+      window.__setSaveFail = (on) => { window.__saveFail = !!on; };
       Storage.prototype.setItem = function(k, v) {
-        if (k === 'sombras-meta-v1') { window.__saveFailCount++; throw new Error('Simulated QuotaExceededError'); }
+        if (k === 'sombras-meta-v1' && window.__saveFail) { window.__saveFailCount++; throw new Error('Simulated QuotaExceededError'); }
         return orig.call(this, k, v);
       };
     });
@@ -131,6 +133,7 @@ test.describe('Mejora permanente: Reflejos de luna (resist)', () => {
     const before = await readResistUI(c.page);
     expect(before.level).toBe('0 / 4');
 
+    await c.page.evaluate(() => window.__setSaveFail(true));
     await buyViaUI(c.page);
 
     const afterBuy = await readResistUI(c.page);
@@ -179,6 +182,7 @@ test.describe('Mejora permanente: Reflejos de luna (resist)', () => {
     const before = await readResistUI(c.page);
     expect(before.level).toBe('0 / 4');
 
+    await c.page.evaluate(() => window.__setSaveFail(true));
     await buyViaUI(c.page);
 
     const afterBuy = await readResistUI(c.page);
@@ -231,6 +235,7 @@ test.describe('Mejora permanente: Reflejos de luna (resist)', () => {
     const buyTextBefore = await buyBtn.textContent();
     expect(buyTextBefore).toContain('100');
 
+    await c.page.evaluate(() => window.__setSaveFail(true));
     await buyBtn.click();
     await c.page.waitForTimeout(200);
 

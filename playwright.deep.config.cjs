@@ -15,6 +15,9 @@ module.exports = defineConfig({
     actionTimeout: 15_000,
     trace: 'off',
     video: 'off',
+    launchOptions: {
+      args: ['--mute-audio'],
+    },
   },
   webServer: {
     command: 'node tests/deep/server.js',

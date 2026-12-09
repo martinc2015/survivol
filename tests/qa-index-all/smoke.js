@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:4180';
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
   const errors = [];

@@ -30,3 +30,70 @@ git remote -v
 ```
 
 Resultado esperado: nombre/correo de `martinc2015` y remote con `martinc2015@github.com`.
+
+## Ejecución y Pruebas de SURVIVOL
+
+### 1. Entorno obligatorio de pruebas
+- Utilizar Playwright para todas las pruebas visuales y funcionales.
+- Utilizar Chromium como navegador predeterminado.
+- Ejecutar siempre en modo HEADLESS, completamente en segundo plano.
+- No abrir ventanas visibles del navegador.
+- No lanzar el juego directamente en el escritorio.
+- No utilizar el navegador habitual del usuario para realizar pruebas.
+- No ejecutar el juego de forma interactiva en la sesión de Windows del usuario.
+
+### 2. Prioridad: no utilizar la PC del usuario
+- Priorizar un entorno aislado, remoto o contenedor independiente para ejecutar Playwright y Chromium.
+- No utilizar procesos locales de Windows para ejecutar el juego cuando exista una alternativa aislada disponible.
+- No confundir headless con ejecución remota: un Chromium headless ejecutado localmente sigue utilizando la PC del usuario.
+- Si no existe un entorno aislado disponible, informar esta limitación y utilizar la ejecución local únicamente cuando sea necesaria.
+
+### 3. Protección de sonido
+Si por alguna razón resulta necesario ejecutar pruebas en la PC local:
+- Desactivar completamente el audio de Chromium.
+- Iniciar Chromium con la opción `--mute-audio`.
+- No permitir que el juego reproduzca música, efectos ni sonidos durante las pruebas.
+- No modificar el volumen general de Windows.
+- No modificar dispositivos de audio ni configuraciones globales del sistema operativo.
+
+### 4. Configuración Playwright
+Mantener como configuración predeterminada:
+- `browserName: 'chromium'`.
+- `headless: true`.
+- Audio silenciado explícitamente.
+- Sin ventanas visibles.
+- Sin reproducción de audio.
+
+Las configuraciones individuales de tests no pueden anular estas restricciones.
+
+### 5. Aplicación permanente
+Estas reglas deben respetarse en:
+- Auditorías.
+- Tests funcionales.
+- Tests de regresión.
+- Pruebas de gameplay.
+- Bots de supervivencia.
+- Tests de rendimiento.
+- Capturas y validaciones visuales.
+- Cualquier futura ejecución del juego.
+
+### 6. Reglas permanentes de ejecución y pruebas
+
+**Siempre utilizar Playwright + Chromium para las pruebas.**
+- Ejecutar en modo headless, sin ventanas visibles.
+- Priorizar un entorno aislado que no utilice la PC del usuario.
+- Si es necesario utilizar la PC, ejecutar Chromium en segundo plano con `--headless` y `--mute-audio`.
+- Nunca abrir el juego directamente en el escritorio.
+- No reproducir música ni efectos de sonido durante las pruebas.
+- No modificar el volumen general de Windows.
+
+**Estas reglas aplican para:**
+- Auditorías.
+- Tests funcionales y de regresión.
+- Pruebas de gameplay.
+- Bots de supervivencia.
+- Tests de rendimiento.
+- Capturas y validaciones visuales.
+- Cualquier futura ejecución del juego.
+
+**Restricciones eliminadas:** Las restricciones temporales de la tarea anterior (no ejecutar Playwright, no abrir Chromium, no modificar index.html) ya no aplican. El proyecto SURVIVOL mantiene sus configuraciones de prueba estándar (Playwright + Chromium headless, sin audio) de manera permanente.

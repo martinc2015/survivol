@@ -3047,11 +3047,29 @@ const mcost=(id,lv)=>Math.round(MDEF[id].base*(1+lv*.9));
 function metaMods(){return{hp:8*mlv('vida'),spd:1+.03*mlv('paso'),dmg:1+.04*mlv('poder'),rate:1+.03*mlv('ritmo'),mag:1+.12*mlv('iman'),xp:1+.06*mlv('sabio'),coin:1+.08*mlv('avaricia'),regen:.1*mlv('savia'),revive:mlv('revive')>0,
   armor:1-.03*mlv('armadura'),inv:.1*mlv('resist'),healAmt:1+.2*mlv('jugosas'),berry:1+.5*mlv('sedbayas'),crit:.02*mlv('crit'),critMul:.08*mlv('letal'),area:1+.04*mlv('area'),pspd:1+.04*mlv('pspd'),luck:1+.08*mlv('fortuna'),skip:.25+.1*mlv('skip')}}
 let MM=metaMods(),reviveLeft=0,shieldLeft=0,freeRerolls=0,coinFrac=0,runBanked=false,buffs={dmg:0,regen:0,spd:0};
+
+// Función auxiliar transaccional: deposita monedas pendientes de forma atómica.
+// Calcula pending = coins - bankedPart, intenta guardarlas en meta.bank,
+// y si falla, restaura exactamente el saldo anterior. Nunca pierde monedas del HUD.
+function depositarMonedasPendientes(){
+  const pending = coins - bankedPart;
+  if(pending <= 0)return true; // sin pendientes: no-op exitoso, sin cambios
+  const bankBefore = meta.bank; // save original value
+  meta.bank += pending;
+  const success = saveMeta();
+  if(success){
+    bankedPart = coins;
+    return true;
+  }else{
+    meta.bank = bankBefore; // restore exactly
+    return false;
+  }
+}
 const COIN_RATE=.1; // economía: 10% de las monedas originales (-90%)
 const MAP_COIN_STEP=1.44; // cada mapa paga x1,44 más que el anterior (los enemigos suben x1,2 en vida y daño)
 const mapCoinMul=()=>Math.pow(MAP_COIN_STEP,tierIdx());
 const RUN_STIPEND=12; // monedas base por llegar hasta el jefe; se paga proporcional al tiempo sobrevivido
-function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n}
+function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n;actualizarContadorMonedas();depositarMonedasPendientes()}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
 let lastChar='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0;
 function grantAch(a){meta.ach[a.id]=1;if(a.coins)meta.bank+=a.coins}
@@ -3063,17 +3081,18 @@ function recordRun(won){
   meta.bd[wonKey(selectedMap,selectedDiff)]=Math.max(meta.bd[wonKey(selectedMap,selectedDiff)]|0,Math.floor(elapsed));
   const mst=meta.ms[selectedMap]||(meta.ms[selectedMap]={kills:0,boss:0});mst.kills+=kills;mst.boss+=run.boss;
   const st=meta.stats;st.games++;st.kills+=kills;st.boss+=run.boss;st.jefes=(st.jefes|0)+run.jefes;st.brk+=run.brk;st.coins+=coins;st.maxLv=Math.max(st.maxLv,level);
-  lastAch=[];for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id)}
-  lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);saveMeta();
+  lastAch=[];const achBankBefore=meta.bank,achGranted=[];for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id);achGranted.push(a.id)}
+  lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);if(!saveMeta()){meta.bank=achBankBefore;for(const id of achGranted)delete meta.ach[id];lastAch=lastAch.filter(id=>achGranted.indexOf(id)<0)}
 }
-function bankRun(){if(runBanked||!player)return 0;runBanked=true;const g=coins-bankedPart;meta.bank+=g;bankedPart=coins;saveMeta();return g}
+function bankRun(){if(runBanked||!player)return;const deposited=depositarMonedasPendientes();if(deposited)runBanked=true}
 function settleRun(won){
   // Registra la partida (si hubo gameplay real) y luego deposita las monedas. Una sola vez por partida.
   if(!runRec&&player&&((state==='playing'||state==='paused'||state==='levelup'||state==='won'||state==='gameover')&&elapsed>=1||won))recordRun(!!won);
-  return bankRun();
+  bankRun();
 }
-function savePartial(){if(!player||runBanked||(state!=='playing'&&state!=='paused'&&state!=='levelup'))return;const d=coins-bankedPart;if(d>0){meta.bank+=d;bankedPart=coins}evalAch();saveMeta()}
-addEventListener('pagehide',savePartial);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePartial()});
+function savePartial(){if(!player||(state!=='playing'&&state!=='paused'&&state!=='levelup'))return;depositarMonedasPendientes();evalAch()}
+addEventListener('pagehide',savePartial);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePartial()});// Also save on beforeunload to prevent loss
+window.addEventListener('beforeunload',()=>{savePartial();saveMeta()});
 const xpFor=l=>Math.floor((5+l*3.2+l*l*.28)*1.4);
 
 function resize(){
@@ -3716,7 +3735,7 @@ function kill(e){
   e.dead=true;kills++;if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
-  if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
+  if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
   else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});pickups.push({type:'chest',x:e.x+14,y:e.y+5,t:0,pull:false,sp:0,relic:1});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)pickups.push({type:'heal',x:e.x+rand(-10,10),y:e.y+rand(-10,10),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
   else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:Math.max(2,Math.round(K.dmg/2)),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});if(Math.random()<.3)pickups.push({type:'chest',x:e.x+8,y:e.y+4,t:0,pull:false,sp:0,relic:1});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
   else{dropGem(e.x,e.y,e.kid?K.xp*.4:K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0})}
@@ -4021,13 +4040,20 @@ function applyChoice(o){
   }
   else if(o.type==='relic')takeRelic(o.id);
   else if(o.type==='heal')heal(30);
-  else coins+=10;
+  else{coins+=10;actualizarContadorMonedas();depositarMonedasPendientes()}
+}
+function actualizarContadorMonedas(){
+  $('shopBank')?$('shopBank').innerHTML='<img class="coin-i" style="margin:0" alt="" src="'+iconURL('coin')+'"> '+meta.bank:$('bank')?$('bank').textContent=meta.bank:void 0;
+  $('endCoins')?$('endCoins').textContent=coins:void 0;
 }
 function collect(p){
+  // Evitar que la misma moneda se contabilice dos veces
+  if(p.type==='coin'&&p.collected)return;
+  if(p.type==='coin')p.collected=true;
   if(p.type==='gem'){SFX.play('gem',p.v);addP(p.x,p.y,0,-20,.25,p.v>=20?'#ffcf5a':p.v>=5?'#c9a0ff':'#9ffbe6',0,1);gainXp(p.v*XP_RATE*MM.xp*curDiff().xp*WX.xp*RX.xp*MOD.mul*comboMul())}
-  else if(p.type==='coin'){addCoins(p.v||1);SFX.play('coin');for(let i=0;i<3;i++)addP(p.x,p.y,rand(-25,25),rand(-40,-10),.35,'#ffd77a',40,1)}
+  else if(p.type==='coin'){addCoins(p.v||1);SFX.play('coin');for(let i=0;i<3;i++)addP(p.x,p.y,rand(-25,25),rand(-40,-10),.35,'#ffd77a',40,1);actualizarContadorMonedas()}
   else if(p.type==='pouch')openPouch(p);
-  else if(p.type==='chest'){pendChest++;if(p.relic)pendRelic++;SFX.play('chest');for(let i=0;i<16;i++)addP(p.x,p.y,rand(-50,50),rand(-80,-20),rand(.4,.7),i%2?'#ffcf5a':'#fff0b0',60,1)}
+  else if(p.type==='chest'){pendChest++;if(p.relic)pendRelic++;SFX.play('chest');for(let i=0;i<16;i++)addP(p.x,p.y,rand(-50,50),rand(-80,-20),rand(.4,.7),i%2?'#ffcf5a':'#fff0b0',60,1);actualizarContadorMonedas()}
   else{heal(25);SFX.play('heal')}
 }
 // Bolsita de cuero: monedas o un buff suave y temporal para esta partida.
@@ -4933,7 +4959,7 @@ const diffUnlocked=(mid,did)=>{const mm=MAPS.find(x=>x.id===mid);if(mm&&mm.group
 const mapUnlocked=mid=>DIFFS.some(d=>diffUnlocked(mid,d.id));
 const prevMapName=mid=>{const mm=MAPS.find(x=>x.id===mid);if(mm&&mm.group==='pesadilla')return MAPS.find(x=>x.id==='frondoso').name;const i=MAPS.findIndex(m=>m.id===mid);return i>0?MAPS[i-1].name:''};
 function fixSel(){if(!diffUnlocked(selectedMap,selectedDiff)){const d=DIFFS.find(x=>diffUnlocked(selectedMap,x.id));if(d)selectedDiff=d.id}}
-function evalAch(){let ch=false;for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);ch=true}if(ch)saveMeta()}
+function evalAch(){const bankBefore=meta.bank,granted=[];for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);granted.push(a.id)}if(granted.length&&!saveMeta()){meta.bank=bankBefore;for(const id of granted)delete meta.ach[id]}}
 function renderAchTab(){
   const c=$('mapCards');c.innerHTML='';
   const grp=(title,list)=>{const h=document.createElement('div');h.className='pg-cat';h.textContent=title+' · '+list.filter(a=>meta.ach[a.id]).length+'/'+list.length;c.appendChild(h);
@@ -5147,6 +5173,23 @@ if(new URLSearchParams(location.search).get('test')==='1'){
     // Segunda etapa: mercader, habilidades, zonas, veneno, elixir, PWM y música (solo para las pruebas).
     get skillId(){const S=curSkill();return Object.keys(SKILLS).find(k=>SKILLS[k]===S)},get skillIds(){return Object.keys(SKILLS)},
     get skillMax(){return skillMax},get coins(){return coins},setCoins(n){coins=n},get pwmSize(){return PWM.size},
+    // Hook de pruebas de monedas (solo ?test=1): usa flujo real collect/addCoins/deposit/saveMeta.
+    get bank(){return meta.bank},get bankedPart(){return bankedPart},get runBanked(){return runBanked},get coinFrac(){return coinFrac},
+    coinSnap(){return {coins,bank:meta.bank,bankedPart,runBanked,coinFrac,ls:(()=>{try{return JSON.parse(localStorage.getItem('sombras-meta-v1')||'null')}catch{return null}})()}},
+    coinMult(){return COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()},
+    rawForCoins(n){const m=this.coinMult()||1;return (n - coinFrac + 0.0001) / m},
+    spawnCoinPickup(v){if(!player)return null;const p={type:'coin',x:player.x,y:player.y,v:v==null?1:v,t:0,pull:false,sp:0};pickups.push(p);return {v:p.v}},
+    collectNearestCoin(){const p=pickups.find(q=>q.type==='coin'&&!q.dead&&!q.collected);if(!p)return false;p.dead=true;collect(p);return true},
+    collectCoinByIndex(i){const p=pickups.filter(q=>q.type==='coin'&&!q.dead&&!q.collected)[i];if(!p)return false;p.dead=true;collect(p);return true},
+    collectCoinValue(v){return this.spawnCoinPickup(v)&&this.collectNearestCoin()},
+    collectNCoins(n){const v=this.rawForCoins(n);return !!(this.spawnCoinPickup(v)&&this.collectNearestCoin())},
+    collectCoinTwice(){if(!player)return null;const p={type:'coin',x:player.x,y:player.y,v:this.rawForCoins(1),t:0,pull:false,sp:0};const before=this.coinSnap();collect(p);const mid=this.coinSnap();collect(p);const after=this.coinSnap();return {before,mid,after,collected:p.collected}},
+    callSavePartial(){savePartial();return this.coinSnap()},
+    callBankRun(){bankRun();return this.coinSnap()},
+    applyGoldChoice(){applyChoice({type:'gold'});return this.coinSnap()},
+    seedSeenForTest(n){for(let i=0;i<n;i++)meta.seen['seed'+i]=1;return Object.keys(meta.seen).length},
+    achOf(id){return meta.ach[id]|0},
+    killFinalBossForTest(){if(!player)return null;spawnFinal();if(!finalBoss)return null;const K=finalBoss.K,kind=finalBoss.kind;const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));const before=this.coinSnap();damageEnemy(finalBoss,1e9,0,0);return {before,after:this.coinSnap(),bn,achId:'jf_'+kind}},
     get protections(){return player?{hp:player.hp,maxHp:player.maxHp,inv:player.inv,shield:shieldLeft,revive:reviveLeft}:null},
     setProtections(o){if(!player)return;if(o.hp!=null)player.hp=o.hp;if(o.inv!=null)player.inv=o.inv;if(o.shield!=null)shieldLeft=o.shield;if(o.revive!=null)reviveLeft=o.revive;if(o.testInv!=null)player._testInv=!!o.testInv},
     poison(d){poisonHurt(d)},
