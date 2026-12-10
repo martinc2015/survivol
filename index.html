@@ -378,7 +378,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:16 hs | Tincho García</div>
+<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:18 hs | Tincho García</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -5315,7 +5315,15 @@ if(new URLSearchParams(location.search).get('test')==='1'){
     hudSnap(){const d=hudC.getImageData(0,0,hudCv.width,hudCv.height).data,o=[];for(let i=3;i<d.length;i+=4)o.push(d[i]>0?1:0);return{w:hudCv.width,h:hudCv.height,a:o}},
     rollShop(){merch={x:player.x,y:player.y,t:75,st:0,dw:0};openShop();const ids=choice.opts.map(o=>o.id);closeShop();merch=null;return ids},
     newRun(map){selectedMap=map;startGame();if(player)player._testInv=true},
-    setMusicVol(v){CFG.mus=v;SFX.setVol(CFG.sfx,CFG.mus)},musicTheme(id){SFX.music.setTheme(id)},musicSeek(t){SFX.music.seekFile(t)},musicRate(r){SFX.music.rateFile(r)}
+    setMusicVol(v){CFG.mus=v;SFX.setVol(CFG.sfx,CFG.mus)},musicTheme(id){SFX.music.setTheme(id)},musicSeek(t){SFX.music.seekFile(t)},musicRate(r){SFX.music.rateFile(r)},
+    grantRelic(id){takeRelic(id);return relics.slice()},
+    buyShop(id){coins=Math.max(coins,999);this.openShopWith(id);pick(0);return {state,shield:shieldLeft,log:runLog.map(e=>e.kind+':'+e.id)}},
+    pauseText(){if(state==='playing')pauseGame();else if(state==='paused')fillPauseBuild();return ($('pauseBuild')&&$('pauseBuild').textContent)||''},
+    findBlock(maxR){const px=player.x,py=player.y,R=maxR||420;for(let r=28;r<=R;r+=12)for(let i=0;i<18;i++){const a=i/18*TAU,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;if(spotBlocked(x,y,0))return {x,y}}return null},
+    placeOn(x,y){player.x=x;player.y=y;collidePlayer();return {x:player.x,y:player.y,inside:!!solidAt(player.x,player.y,-1)}},
+    spawnWalker(x,y){const e=makeEnemy('root',x,y);enemies.push(e);const rad=Math.max(3,e.r*.65);return {id:e.id,x:e.x,y:e.y,mode:e.K.mode,inside:spotBlocked(e.x,e.y,rad)}},
+    walkInto(id,tx,ty){const e=enemies.find(q=>q.id===id);if(!e)return null;const rad=Math.max(3,e.r*.65);for(let i=0;i<36;i++){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*4;e.y+=dy/d*4;if(!FLY_MODE[e.K.mode])collideActor(e,rad)}return {x:e.x,y:e.y,inside:spotBlocked(e.x,e.y,rad),dist:Math.hypot(e.x-tx,e.y-ty)}},
+    shotAt(tx,ty){bullets.length=0;for(const w of gear.w)w.cd=99;const a=Math.atan2(ty-player.y,tx-player.x);shoot('spark',player.x,player.y,a,320,3,1,99);let stopped=false;for(let i=0;i<60;i++){weapons(.04);if(!bullets.some(b=>!b.dead)){stopped=true;break}}bullets=compact(bullets,b=>!b.dead);return {stopped,left:bullets.length}}
   };
 }
 document.addEventListener('keydown',e=>{
