@@ -378,7 +378,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:09 hs | Tincho García</div>
+<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:10 hs | Tincho García</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -4246,7 +4246,8 @@ function updateFpsHud(){
   let s=0;for(let i=0;i<n;i++)s+=fpsWin[i];
   const ms=s/n;
   if(FPS_HUD.style.display!=='block')FPS_HUD.style.display='block';
-  FPS_HUD.textContent='FPS '+fpsCur.toFixed(0)+' AVG '+fpsAvg.toFixed(0)+' FRAME '+(ms<10?ms.toFixed(1):ms.toFixed(1))+'ms MAX '+fpsMaxMs.toFixed(0)+' DROPS '+fpsDrops+' ENE '+enemies.length+' PROJ '+bullets.length+' PART '+particles.length;
+  const dps=elapsed>1?run.dmg/elapsed:0,pow=typeof powerScore==='function'?powerScore():0;
+  FPS_HUD.textContent='FPS '+fpsCur.toFixed(0)+' AVG '+fpsAvg.toFixed(0)+' FRAME '+ms.toFixed(1)+'ms MAX '+fpsMaxMs.toFixed(0)+' DROPS '+fpsDrops+' ENE '+enemies.length+' PROJ '+bullets.length+' PART '+particles.length+' DPS '+dps.toFixed(0)+' LV '+(level|0)+' POD '+pow;
 }
 
 /* ================= Configuración (se guarda en el navegador) ================= */
@@ -5110,7 +5111,7 @@ function renderCharCards(){
     SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards();
   };
 }
-function startGame(){fpsVis=false;FPS_HUD.style.display='none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
+function startGame(){fpsVis=new URLSearchParams(location.search).get('test')==='1';FPS_HUD.style.display=fpsVis?'block':'none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
 function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
 function finish(won){endRecords();SFX.music.rewind();
   if(player&&!runRec){const f=won?1:Math.min(1,elapsed/curMap().bossT);coins+=Math.round(RUN_STIPEND*mapCoinMul()*f)}
