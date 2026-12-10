@@ -378,7 +378,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:12 hs | Tincho García</div>
+<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:13 hs | Tincho García</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -388,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 </section>
 <section id="cfgOverlay" class="overlay hidden">
 </section>
-<section id="pauseOverlay" class="overlay hidden"><div class="modal"><div class="eyebrow" id="pauseEyebrow">Pausa</div><h1 id="pauseTitle">El farol espera</h1><p id="pauseDesc">Las sombras no se mueven mientras descansás.</p><button class="primary" id="resumeBtn">Continuar</button><div class="row"><button class="ghost" id="fsBtn">Pantalla completa</button><button class="ghost" id="sndBtn">Sonido: sí</button><button class="ghost" id="musicBtn">Música: sí</button><button class="ghost" id="restartBtn">↻ Reiniciar</button><button class="ghost quit" id="quitBtn">Salir al menú principal</button></div><div class="hint" id="pauseHint">P o Esc: pausa · F: pantalla completa · M: sonido · N: música</div></div></section>
+<section id="pauseOverlay" class="overlay hidden"><div class="modal"><div class="eyebrow" id="pauseEyebrow">Pausa</div><h1 id="pauseTitle">El farol espera</h1><p id="pauseDesc">Las sombras no se mueven mientras descansás.</p><button class="primary" id="resumeBtn">Continuar</button><div class="row"><button class="ghost" id="fsBtn">Pantalla completa</button><button class="ghost" id="sndBtn">Sonido: sí</button><button class="ghost" id="musicBtn">Música: sí</button><button class="ghost" id="restartBtn">↻ Reiniciar</button><button class="ghost quit" id="quitBtn">Salir al menú principal</button></div><div id="pauseBuild" class="hint" style="text-align:left;max-width:440px;margin:8px auto 0"></div><div class="hint" id="pauseHint">P o Esc: pausa · F: pantalla completa · M: sonido · N: música</div></div></section>
 <section id="lvlOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lvlTitle"><div class="modal wide">
 <div class="eyebrow" id="lvlEyebrow">¡Subiste de nivel!</div>
 <h1 class="lvl-h" id="lvlTitle">Nivel 2</h1>
@@ -3142,7 +3142,7 @@ function makeVig(rgb,a){const VW=W+1,VH=H+1,c=mk(VW,VH),g=c.getContext('2d'),r=M
 
 function resetGame(){
   run={dmg:0,boss:0,jefes:0,brk:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
-  pendLv=0;pendChest=0;rerollCost=2;choice=null;
+  pendLv=0;pendChest=0;rerollCost=2;choice=null;runLog=[];
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
   MM=metaMods();{const B=ch.bonus||{};if(B.dmg)MM.dmg*=B.dmg;if(B.coin)MM.coin*=B.coin;if(B.xp)MM.xp*=B.xp;if(B.luck)MM.luck*=B.luck;if(B.armor)MM.armor*=B.armor;if(B.crit)MM.crit+=B.crit}buffs={dmg:0,regen:0,spd:0};reviveLeft=MM.revive?1:0;shieldLeft=mlv('escudo');freeRerolls=mlv('mano');xp=Math.floor(xpNeed*.2*mlv('semilla'));coinFrac=0;runBanked=false;
@@ -3307,7 +3307,28 @@ function drawWeather(){
 const POI_R=40,POI_T={oasis:'heal',arroyo:'heal',fuente:'heal',pantano:'heal',molino:'heal',
   templo:'altar',zigurat:'altar',idolo:'altar',capilla:'altar',circulo:'altar',bruja:'altar',piramide:'altar',cementerio:'altar',huesos:'altar'};
 const POI_COL={heal:'#5fe08a',altar:'#ff5a5a',cofre:'#ffcf5a'};
-let poiState=new Map(),poiList=[],poiScan=0,poiDw=0,poiAm=null,pendRelic=0,lastRelic=false,relics=[];
+let poiState=new Map(),poiList=[],poiScan=0,poiDw=0,poiAm=null,pendRelic=0,lastRelic=false,relics=[],runLog=[];
+function rememberRun(kind,id){if(!runLog.some(e=>e.kind===kind&&e.id===id))runLog.push({kind,id})}
+function ledgerRows(){
+  const rows=[];
+  for(const e of runLog){
+    if(e.kind==='relic'){const r=RELICS.find(q=>q.id===e.id);if(r)rows.push({ic:r.ic,name:rl(r.n),desc:rl(r.d)+' · '+rl(r.c)})}
+    else if(e.kind==='shop'){const s=SHOP.find(q=>q.id===e.id);if(s)rows.push({ic:s.ic,name:rl(s.n),desc:rl(s.d)})}
+  }
+  if(shieldLeft>0)rows.push({ic:'mirror',name:LANG==='en'?'Shield':'Escudo',desc:(LANG==='en'?shieldLeft+' charge'+(shieldLeft>1?'s':''):shieldLeft+' carga'+(shieldLeft>1?'s':''))});
+  if(reviveLeft>0)rows.push({ic:'spark',name:LANG==='en'?'Revive':'Revivir',desc:LANG==='en'?'Ready':'Listo'});
+  return rows;
+}
+function metaUpsLine(){
+  const bits=[];for(const id in MDEF){const lv=mlv(id);if(lv>0)bits.push(MDEF[id].name+' '+lv)}
+  return bits.length?(LANG==='en'?'Shop: ':'Tienda: ')+bits.join(' · '):'';
+}
+function ledgerHTML(){
+  const rows=ledgerRows(),metaLine=metaUpsLine();
+  if(!rows.length&&!metaLine)return '';
+  return rows.map(r=>'<div><b>'+r.name+'</b> — '+r.desc+'</div>').join('')+(metaLine?'<div style="margin-top:6px">'+metaLine+'</div>':'');
+}
+function fillPauseBuild(){const el=$('pauseBuild');if(el)el.innerHTML=ledgerHTML()}
 const freshRX=()=>({dmg:1,area:1,speed:1,magnet:1,cd:1,crit:0,critMul:0,noRegen:0,hurt:1,coin:1,xp:1,life:0,thorn:0,storm:0,aura:0,furia:0,stT:3,auT:0,kc:0});
 let RX=freshRX();
 function resetExtras(){poiState=new Map();poiList=[];poiScan=0;poiDw=0;poiAm=null;pendRelic=0;lastRelic=false;relics=[];RX=freshRX()}
@@ -3332,7 +3353,7 @@ const RELICS=[
 const rl=a=>LANG==='en'?a[1]:a[0];
 function relicOptions(){const pool=RELICS.filter(r=>!relics.includes(r.id)).map(r=>({type:'relic',id:r.id}));const out=[];while(out.length<3&&pool.length)out.push(pool.splice((Math.random()*pool.length)|0,1)[0]);return out}
 function relicCard(o){const r=RELICS.find(q=>q.id===o.id);return{icon:r.ic,name:rl(r.n),tag:t('relic.tag'),tc:'evo',desc:rl(r.d),ev:t('relic.cost')+rl(r.c),lv:0,max:0}}
-function takeRelic(id){const r=RELICS.find(q=>q.id===id);if(!r||relics.includes(id))return;relics.push(id);meta.stats.relics=(meta.stats.relics|0)+1;r.fx();recalc();toast(t('relic.tag'),rl(r.n));SFX.play('evolve');shake=Math.max(shake,3);
+function takeRelic(id){const r=RELICS.find(q=>q.id===id);if(!r||relics.includes(id))return;relics.push(id);rememberRun('relic',id);meta.stats.relics=(meta.stats.relics|0)+1;r.fx();recalc();toast(t('relic.tag'),rl(r.n));SFX.play('evolve');shake=Math.max(shake,3);
   for(let i=0;i<30;i++){const a=rand(0,TAU),s=rand(30,100);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.8),i%2?'#ffcf5a':'#fff0b0',0,1)}}
 function relicStats(){stats.dmg*=RX.dmg;stats.area*=RX.area;stats.speed*=RX.speed;stats.magnet*=RX.magnet;stats.cd*=RX.cd*ZN.cd;stats.speed*=ZN.speed;stats.crit+=RX.crit;stats.critMul+=RX.critMul;if(RX.noRegen)stats.regen=0}
 function relicHurt(){combo=Math.floor(combo*.5);if(RX.thorn)explode(player.x,player.y,54,18,'violet')}
@@ -3661,7 +3682,7 @@ function shopBuy(i,o){
   if(coins<o.cost){toast(t('shop.merchTitle'),t('shop.noCoins'));SFX.play('skip');return}
   // Se cobra solo si la compra se completó (fn devuelve false cuando no pudo aplicar nada).
   if(SHOP.find(q=>q.id===o.id).fn()===false){toast(t('shop.merchTitle'),t('shop.noEffect'));SFX.play('skip');showChoice();return}
-  coins-=o.cost;SFX.play('pick');choice.opts.splice(i,1);
+  coins-=o.cost;if(o.id!=='pocion'&&o.id!=='reliquia')rememberRun('shop',o.id);SFX.play('pick');choice.opts.splice(i,1);
   if(!choice.opts.length)closeShop();else showChoice();
 }
 function closeShop(){LV.ov.classList.add('hidden');choice=null;state='playing';last=performance.now();player.inv=Math.max(player.inv,.5);if(merch){merch.st=2;merch.t=Math.min(merch.t,8)}}
@@ -5144,7 +5165,7 @@ function renderCharCards(){
   };
 }
 function startGame(){fpsVis=new URLSearchParams(location.search).get('test')==='1';FPS_HUD.style.display=fpsVis?'block':'none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
-function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
+function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';fillPauseBuild();UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
 function finish(won){endRecords();SFX.music.rewind();
   if(player&&!runRec){const f=won?1:Math.min(1,elapsed/curMap().bossT);coins+=Math.round(RUN_STIPEND*mapCoinMul()*f)}
   state=won?'won':'gameover';recordRun(won);bankRun();SFX.play(won?'win':'lose');
