@@ -3782,7 +3782,8 @@ const gridPool=[];
 function buildGrid(){for(const a of grid.values()){a.length=0;gridPool.push(a)}grid.clear();const add=e=>{if(e.dead)return;const k=gkey(Math.floor(e.x/CELL),Math.floor(e.y/CELL));let a=grid.get(k);if(!a){a=gridPool.pop()||[];grid.set(k,a)}a.push(e)};for(const e of enemies)add(e);for(const e of brks)add(e)}
 function query(x,y,r,cb){const m=r+18,x0=Math.floor((x-m)/CELL),x1=Math.floor((x+m)/CELL),y0=Math.floor((y-m)/CELL),y1=Math.floor((y+m)/CELL);for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const a=grid.get(gkey(cx,cy));if(a)for(const e of a)if(!e.dead&&cb(e)===true)return}}
 function separate(){
-  for(const e of enemies){if(e.dead)continue;query(e.x,e.y,e.r,o=>{
+  const near=220*220;
+  for(const e of enemies){if(e.dead)continue;const px=e.x-player.x,py=e.y-player.y;if(px*px+py*py>near)continue;query(e.x,e.y,e.r,o=>{
     if(o.brk||o.id<=e.id)return;let dx=o.x-e.x,dy=o.y-e.y;const min=e.r+o.r,d2=dx*dx+dy*dy;if(d2>=min*min)return;
     let d=Math.sqrt(d2);if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}
     const push=(min-d)*.6;dx/=d;dy/=d;const we=e.boss?.05:o.boss?.95:.5;
