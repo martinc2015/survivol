@@ -2,24 +2,21 @@
 
 ## Identidad Git y publicación de Survivol
 
-- Cuenta GitHub predeterminada: `martinc2015`.
-- Todos los commits de este repositorio deben utilizar esa identidad.
-- Todos los push deben autenticarse con esa cuenta.
-- Antes de realizar un commit, verificar `git config user.name` y `git config user.email`.
-- Antes de hacer push, verificar que la autenticación corresponda a `martinc2015`.
-- La rama principal de publicación es `main`.
-- El destino habitual es `origin/main`.
-- No utilizar otra cuenta salvo autorización explícita del usuario.
-- No modificar la configuración Git global de otros proyectos.
+- Los commits de Tincho usan su cuenta GitHub `TinchoGarcia`.
+- Autor y committer: `Tincho García` / `106358263+TinchoGarcia@users.noreply.github.com`.
+- No usar Grok, Cursor ni ningún agente como autor, committer ni coautor. Si el mensaje trae `Co-authored-by` o `Signed-off-by` de Cursor o Grok, quitarlo antes de publicar.
+- Antes de realizar un commit, verificar `git config --local user.name` y `git config --local user.email`.
+- La rama principal de publicación es `main`. El destino habitual es `origin/main`.
+- No modificar la configuración Git global.
 - No incluir archivos temporales, probes ni resultados de auditoría en commits.
 - Siempre verificar el diff y los archivos staged antes de publicar.
+- La portada (`index.html` y `index-all.html`) muestra `VER`, la fecha de publicación en hora de Argentina y el nombre de la persona que commitea. Lo graba `node tools/stamp-cover.js` antes de cada commit. Si el autor configurado es Grok o Cursor, usa el último autor humano del historial. El hook local `pre-commit` lo ejecuta solo.
 
-### Configuración local aplicada (referencia)
+### Configuración local aplicada (solo este repo)
 
-- Identidad Git local (solo este repo): `MartinC` / `11464957+martinc2015@users.noreply.github.com` (noreply oficial de GitHub, obtenido del perfil público de `martinc2015`).
-- Remote `origin`: `https://martinc2015@github.com/martinc2015/survivol.git` (usuario fijado en URL para seleccionar credencial de `martinc2015` en este repo).
-- `credential.username` local: `martinc2015`.
-- No se modificó la configuración global de Git ni credenciales de otros proyectos.
+- Identidad: `Tincho García` / `106358263+TinchoGarcia@users.noreply.github.com` (noreply de la cuenta `TinchoGarcia`, id `106358263`).
+- Remote `origin`: `https://github.com/martinc2015/survivol.git`.
+- No se modifica la configuración global de Git.
 
 ### Verificación rápida antes de publicar
 
@@ -29,7 +26,7 @@ git config --local user.email
 git remote -v
 ```
 
-Resultado esperado: nombre/correo de `martinc2015` y remote con `martinc2015@github.com`.
+Resultado esperado: `Tincho García` y `106358263+TinchoGarcia@users.noreply.github.com`.
 
 ## Ejecución y Pruebas de SURVIVOL
 
