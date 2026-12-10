@@ -48,7 +48,8 @@ jobs:
       - name: Insert version and publish date into index.html
         run: |
           sed -i "s|VER: [0-9.]*|VER: ${{ steps.version.outputs.version }}|" index.html
-          sed -i "s|Publicado: [^<]*|Publicado: ${{ steps.pubdate.outputs.pubdate }}|" index.html
+          # Solo la fecha. El patrón anterior llegaba hasta el cierre de la etiqueta y se llevaba el nombre.
+          sed -i -E "s|Publicado: [0-9]{2}/[0-9]{2}/[0-9]{4} - [0-9]{2}:[0-9]{2} hs|Publicado: ${{ steps.pubdate.outputs.pubdate }}|" index.html
 
       # Solo se publica lo que usa la página: el juego (index.html, img/, audio/) y la lista de tareas.
       # Tests, evidencias de QA, informes e index-all.html (build de prueba) no van al sitio.

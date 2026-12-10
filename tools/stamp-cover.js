@@ -36,7 +36,8 @@ function stampFile(file, name, date) {
   const full = path.join(root, file);
   const html = fs.readFileSync(full, 'utf8');
   const ver = (html.match(/VER:\s*([0-9]+\.[0-9]+)/) || [,'1.370'])[1];
-  const next = 'VER: ' + ver + ' | Publicado: ' + date + ' | ' + name;
+  const safe = String(name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const next = '<span class="cover-meta">VER: ' + ver + ' | Publicado: ' + date + '</span><span class="cover-author">' + safe + '</span>';
   const re = /<div class="cover-version">[\s\S]*?<\/div>/;
   if (!re.test(html)) throw new Error('falta .cover-version en ' + file);
   const updated = html.replace(re, '<div class="cover-version">' + next + '</div>');
