@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 10/12/2026 - 17:26 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 10/12/2026 - 17:38 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -1112,7 +1112,7 @@ function iconURL(k){if(ICON_URL[k])return ICON_URL[k];const H=typeof ICON_HI!=='
   for(let py=0;py<n;py++)for(let px=0;px<n;px++){const q=(py*n+px)*4;if(a[q+3]>0){if(!op(px,py))continue;const up=!op(px,py-1)||!op(px-1,py),dn=!op(px,py+1)||!op(px+1,py);if(up&&!dn){for(let i=0;i<3;i++)d[q+i]=Math.min(255,a[q+i]*1.18+8)}else if(dn&&!up){for(let i=0;i<3;i++)d[q+i]=a[q+i]*.8}}else if(op(px-1,py)||op(px+1,py)||op(px,py-1)||op(px,py+1)){d[q]=11;d[q+1]=12;d[q+2]=20;d[q+3]=255}}
   tg.putImageData(id,0,0);g.drawImage(t,0,0,n*z,n*z);return ICON_URL[k]=c.toDataURL()}
 const MINI=[sp(MINI_A),sp(MINI_B)];
-const RUNE_S=sp(RUNE),SHRINE_S=sp(SHRINE);
+const RUNE_S=sp(RUNE),SHRINE_S=sp(SHRINE);ICON.rune=RUNE_S;
 
 function makePine(seed){
   const R=rng(seed),w=28,h=36,c=mk(w,h),g=c.getContext('2d'),cx=14;
@@ -3316,7 +3316,7 @@ function drawWeather(){
 const POI_R=40,POI_T={oasis:'heal',arroyo:'heal',fuente:'heal',pantano:'heal',molino:'heal',
   templo:'altar',zigurat:'altar',idolo:'altar',capilla:'altar',circulo:'altar',bruja:'altar',piramide:'altar',cementerio:'altar',huesos:'altar'};
 const POI_COL={heal:'#5fe08a',altar:'#ff5a5a',cofre:'#ffcf5a'};
-let poiState=new Map(),poiList=[],poiScan=0,poiDw=0,poiAm=null,pendRelic=0,lastRelic=false,relics=[],runLog=[];
+let poiState=new Map(),poiList=[],poiScan=0,poiDw=0,poiAm=null,pendRelic=0,lastRelic=false,relics=[],runLog=[],runesGot=0,runeTaken=new Set();
 function rememberRun(kind,id){if(!runLog.some(e=>e.kind===kind&&e.id===id))runLog.push({kind,id})}
 function ledgerRows(){
   const rows=[];
@@ -3326,6 +3326,7 @@ function ledgerRows(){
   }
   if(shieldLeft>0)rows.push({ic:'mirror',name:LANG==='en'?'Shield':'Escudo',desc:(LANG==='en'?shieldLeft+' charge'+(shieldLeft>1?'s':''):shieldLeft+' carga'+(shieldLeft>1?'s':''))});
   if(reviveLeft>0)rows.push({ic:'spark',name:LANG==='en'?'Revive':'Revivir',desc:LANG==='en'?'Ready':'Listo'});
+  if(runesGot>0)rows.push({ic:'rune',n:runesGot,name:LANG==='en'?'Rune':'Runa',desc:(LANG==='en'?runesGot+' found':runesGot+' recogida'+(runesGot>1?'s':''))});
   return rows;
 }
 function metaUpsLine(){
@@ -3340,7 +3341,7 @@ function ledgerHTML(){
 function fillPauseBuild(){const el=$('pauseBuild');if(el)el.innerHTML=ledgerHTML()}
 const freshRX=()=>({dmg:1,area:1,speed:1,magnet:1,cd:1,crit:0,critMul:0,noRegen:0,hurt:1,coin:1,xp:1,life:0,thorn:0,storm:0,aura:0,furia:0,stT:3,auT:0,kc:0});
 let RX=freshRX();
-function resetExtras(){poiState=new Map();poiList=[];poiScan=0;poiDw=0;poiAm=null;pendRelic=0;lastRelic=false;relics=[];RX=freshRX()}
+function resetExtras(){poiState=new Map();poiList=[];poiScan=0;poiDw=0;poiAm=null;pendRelic=0;lastRelic=false;relics=[];runesGot=0;runeTaken=new Set();RX=freshRX()}
 // ---- Reliquias: cada una trae un beneficio y un costo ----
 const RELICS=[
  {id:'colmillo',ic:'dagger',n:['Colmillo de lobo','Wolf fang'],d:['+25% de daño','+25% damage'],c:['Recibís +15% de daño','You take +15% damage'],fx(){RX.dmg*=1.25;RX.hurt*=1.15}},
@@ -3717,14 +3718,16 @@ function drawMerchant(ox,oy){
     vc.fillStyle='#000';vc.fillRect(Math.round(ex)-2,Math.round(ey)-2,5,5);vc.fillStyle='#ffb040';vc.fillRect(Math.round(ex)-1,Math.round(ey)-1,3,3)}
 }
 // ---- HUD extra: combo, emboscada y botón de habilidad ----
+let ledgerY=52;
 function drawLedgerIcons(){
-  const rows=ledgerRows();if(!rows.length)return;
-  let x=6,y=W<260?56:36;
+  const rows=ledgerRows();if(!rows.length||state==='levelup')return;
+  let x=6,y=ledgerY;
   for(let i=0;i<Math.min(8,rows.length);i++){
-    const ic=ICON[rows[i].ic];
-    vc.fillStyle='#0d0d18';vc.fillRect(x,y,12,12);vc.fillStyle='#ffcf5a';vc.fillRect(x,y,12,1);
-    if(ic)drawSpr(ic,x+((12-ic.w)>>1),y+((12-ic.h)>>1));
-    x+=14;
+    const row=rows[i],ic=ICON[row.ic];
+    vc.fillStyle='#0d0d18';vc.fillRect(x,y,12,12);vc.fillStyle=row.ic==='rune'?'#9a7cff':'#ffcf5a';vc.fillRect(x,y,12,1);
+    if(ic){const s=Math.min(1,10/ic.w,10/ic.h),w=Math.max(1,Math.round(ic.w*s)),h=Math.max(1,Math.round(ic.h*s));vc.drawImage(ic.base,x+((12-w)>>1),y+((12-h)>>1),w,h)}
+    if(row.n>1)text(String(row.n),x+11,y+5,F.hud,1);
+    x+=row.n>1?22:14;if(x>W-18){x=6;y+=14}
   }
 }
 function drawHudExtras(){
@@ -3741,8 +3744,24 @@ function drawHudExtras(){
   if(skillCd>0){vc.fillStyle='rgba(0,0,0,.65)';const hh=Math.round((b.h-2)*Math.min(1,skillCd/skillMax));vc.fillRect(b.x+1,b.y+1,b.w-2,hh);text(String(Math.ceil(skillCd)),b.x+b.w/2,b.y+Math.floor(b.h/2)-2,F.hud,.5)}
   else{vc.fillStyle='#ffe2a8';vc.fillRect(b.x+3,b.y+b.h+2,b.w-6,2)}
 }
+function collectRunes(){
+  if(!player)return;
+  const pcx=Math.floor(player.x/CH),pcy=Math.floor(player.y/CH);
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const ch=getChunk(pcx+i,pcy+j);
+    for(const p of ch.props){
+      if(p.ptype!=='rune'||p.spr!==RUNE_S)continue;
+      const k=(p.x|0)+','+(p.y|0);
+      if(runeTaken.has(k)){p.got=1;continue}
+      if(Math.hypot(p.x-player.x,p.y-player.y)>18)continue;
+      p.got=1;runeTaken.add(k);runesGot++;SFX.play('pick');
+      for(let n=0;n<6;n++){const a=rand(0,TAU);addP(p.x,p.y,Math.cos(a)*28,Math.sin(a)*28-8,.35,n%2?'#c9a0ff':'#efe6ff',0,1)}
+    }
+  }
+}
 function extraTick(dt){
   if(combo>0){comboT-=dt;if(comboT<=0)combo=0}
+  collectRunes();
   zoneTick(dt);skillTick(dt);merchTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
@@ -4279,7 +4298,7 @@ function drawHUD(){
   const iy=NAR?hy+10+TY+22:hx+MAXW*14>px0-2?hy+19:hy+10;
   for(let i=0;i<MAXW;i++){const w=gear.w[i];slot(hx+i*14,iy,w&&ICON[WDEF[w.id].icon],w?w.lv:0,WMAX,w&&w.evo,false)}
   for(let i=0;i<MAXP;i++){const p=gear.p[i];slot(hx+i*14,iy+15,p&&ICON[PDEF[p.id].icon],p?p.lv:0,p?PDEF[p.id].max:1,false,true)}
-  {let by2=iy+30;for(const [k,ic,max] of [['dmg','oil',45],['regen','sap',12],['spd','boots',40]]){if(buffs[k]<=0)continue;drawSpr(ICON[ic],hx,by2-2);vc.fillStyle=PAL.K;vc.fillRect(hx+10,by2+2,22,3);vc.fillStyle='#ffe2a8';vc.fillRect(hx+11,by2+3,Math.max(1,Math.round(20*buffs[k]/max)),1);by2+=10}}
+  {let by2=iy+30;for(const [k,ic,max] of [['dmg','oil',45],['regen','sap',12],['spd','boots',40]]){if(buffs[k]<=0)continue;drawSpr(ICON[ic],hx,by2-2);vc.fillStyle=PAL.K;vc.fillRect(hx+10,by2+2,22,3);vc.fillStyle='#ffe2a8';vc.fillRect(hx+11,by2+3,Math.max(1,Math.round(20*buffs[k]/max)),1);by2+=10}ledgerY=by2+2}
   vc.save();vc.translate(0,TY+(NAR?2:0));vc.fillStyle='rgba(7,7,16,.78)';vc.fillRect(px0,3,pw,17);vc.fillStyle='#2c2a42';vc.fillRect(px0,3,pw,1);vc.fillRect(px0,19,pw,1);vc.fillRect(px0,3,1,17);vc.fillRect(px0+pw-1,3,1,17);
   vc.fillStyle='#ffcf5a';vc.fillRect(px0,3,1,1);vc.fillRect(px0+pw-1,3,1,1);
   drawSpr(ICON.moon,px0+3,8);text(ts,px0+13,7,F.big);
@@ -4342,7 +4361,7 @@ function render(){
   gProps.length=0;gGlows.length=0;
   for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){
     const ch=getChunk(cx,cy);vc.drawImage(ch.c,cx*CH-ox,cy*CH-oy);
-    for(const p of ch.props){const s=p.spr;if(p.x+s.w/2<ox||p.x-s.w/2>ox+W+1||p.y<oy||p.y-s.h>oy+H+1)continue;gProps.push(p)} // la vista mide W+1×H+1
+    for(const p of ch.props){if(p.got)continue;const s=p.spr;if(p.x+s.w/2<ox||p.x-s.w/2>ox+W+1||p.y<oy||p.y-s.h>oy+H+1)continue;gProps.push(p)} // la vista mide W+1×H+1
     for(const q of ch.glows)if(q.x>ox-4&&q.x<ox+W+4&&q.y>oy-4&&q.y<oy+H+4)gGlows.push(q);
   }
   drawZones(ox,oy);
@@ -5114,7 +5133,8 @@ function showChoice(){
   LV.eyebrow.textContent=c.shop?t('shop.merchEye'):c.relic?t('lvl.relicEyebrow'):c.chest?t('lvl.chestEyebrow'):t('lvl.eyebrow');
   LV.title.textContent=c.shop?t('shop.merchTitle'):c.relic?t('lvl.relicTitle'):c.chest?t('lvl.chestTitle'):tf('lvl.title',{n:level-pendLv+1});
   LV.sub.textContent=c.shop?tf('shop.merchSub',{n:coins}):c.relic?t('lvl.relicSub'):evo?t('lvl.subEvo'):c.chest?t('lvl.subChest'):t('lvl.sub');
-  if(LV.coins){LV.coins.textContent=coins;if(LV.coinIco)LV.coinIco.src=iconURL('coin');if(LV.coinsWrap){const lbl=tf('shop.coins',{n:coins});LV.coinsWrap.title=lbl;LV.coinsWrap.setAttribute('aria-label',lbl)}}
+  if(LV.coinsWrap)LV.coinsWrap.style.display=c.shop?'flex':'none';
+  if(c.shop&&LV.coins){LV.coins.textContent=coins;if(LV.coinIco)LV.coinIco.src=iconURL('coin');const lbl=tf('shop.coins',{n:coins});LV.coinsWrap.title=lbl;LV.coinsWrap.setAttribute('aria-label',lbl)}
   LV.cards.innerHTML='';
   c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='evo'||o.type==='relic'?' evo':'');b.innerHTML=cardHTML(o,i);
     b.addEventListener('click',()=>pick(i));b.addEventListener('mouseenter',()=>selCard(i,false));LV.cards.appendChild(b)});
