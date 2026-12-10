@@ -19,7 +19,7 @@ async function openGame(browser, opts = {}) {
   const dialogs = [];
   page.on('pageerror', err => pageErrors.push(String(err && err.stack || err)));
   page.on('dialog', async d => { dialogs.push({ type: d.type(), message: d.message() }); await d.dismiss(); });
-  await page.goto('/index.html?test=1', { waitUntil: 'load' });
+  await page.goto('/index-all.html?test=1', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__svTest && document.getElementById('coverOverlay'));
   return { context, page, pageErrors, dialogs };
 }

@@ -21,7 +21,7 @@ module.exports = defineConfig({
   webServer: {
     // server.cjs sirve el juego estático y además inyecta window.__pw, que usa game.spec.cjs.
     command: 'node tests/server.cjs',
-    url: 'http://127.0.0.1:4173/index.html',
+    url: 'http://127.0.0.1:4173/index-all.html',
     reuseExistingServer: true,
     timeout: 20_000,
   },

@@ -21,7 +21,7 @@ module.exports = defineConfig({
   },
   webServer: {
     command: 'node tests/deep/server.js',
-    url: 'http://127.0.0.1:4174/index.html',
+    url: 'http://127.0.0.1:4174/index-all.html',
     reuseExistingServer: true,
     timeout: 30_000,
   },

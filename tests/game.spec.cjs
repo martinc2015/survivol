@@ -20,7 +20,7 @@ async function openClean(browser, opts={}) {
     const body = '(' + opts.initScript.toString() + ')();';
     await page.addInitScript({ content: "try{ if(!sessionStorage.getItem('__pw_custom')){ sessionStorage.setItem('__pw_custom','1'); " + body + " } }catch(e){}" });
   }
-  await page.goto('/index.html', { waitUntil: 'load' });
+  await page.goto('/index-all.html', { waitUntil: 'load' });
   await page.waitForTimeout(1200);
   return { context, page, diag };
 }

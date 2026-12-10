@@ -18,7 +18,7 @@ async function openGame(browser, opts = {}) {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', err => pageErrors.push(String(err && err.stack || err)));
-  await page.goto('/index.html?test=1', { waitUntil: 'load' });
+  await page.goto('/index-all.html?test=1', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__svTest && document.getElementById('coverOverlay'));
   return { context, page, pageErrors };
 }

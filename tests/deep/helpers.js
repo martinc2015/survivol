@@ -19,7 +19,7 @@ async function openDeep(browser, opts = {}) {
   page.on('requestfailed', r => {
     if (!/favicon/i.test(r.url())) errors.push('requestfailed: ' + r.url() + ' ' + (r.failure() && r.failure().errorText));
   });
-  const url = `${BASE}/index.html?deep=1&test=1`;
+  const url = `${BASE}/index-all.html?deep=1&test=1`;
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__deep && window.__svTest, null, { timeout: 20000 });
   return { ctx, page, errors };
