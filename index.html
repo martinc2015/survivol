@@ -1685,19 +1685,21 @@ function solidAt(x,y,pad){
   return false;
 }
 const PLAYER_R=4.5;
-function collidePlayer(){
-  const r=PLAYER_R,pcx=Math.floor(player.x/CH),pcy=Math.floor(player.y/CH);
+const FLY_MODE={fly:1,float:1};
+function collideActor(ent,rad){
+  const r=rad,pcx=Math.floor(ent.x/CH),pcy=Math.floor(ent.y/CH);
   const cs=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)cs.push(getChunk(pcx+dx,pcy+dy).cols);
   for(let it=0;it<2;it++)for(const cols of cs)for(const b of cols){
-    if(player.x<b[0]-r||player.x>b[2]+r||player.y<b[1]-r||player.y>b[3]+r)continue;
-    const nx=Math.max(b[0],Math.min(player.x,b[2])),ny=Math.max(b[1],Math.min(player.y,b[3])),ex=player.x-nx,ey=player.y-ny,d2=ex*ex+ey*ey;
+    if(ent.x<b[0]-r||ent.x>b[2]+r||ent.y<b[1]-r||ent.y>b[3]+r)continue;
+    const nx=Math.max(b[0],Math.min(ent.x,b[2])),ny=Math.max(b[1],Math.min(ent.y,b[3])),ex=ent.x-nx,ey=ent.y-ny,d2=ex*ex+ey*ey;
     if(d2>=r*r)continue;
-    if(d2>1e-6){const d=Math.sqrt(d2),k=(r-d)/d;player.x+=ex*k;player.y+=ey*k}
-    else{const l=player.x-b[0],rr=b[2]-player.x,t=player.y-b[1],bt=b[3]-player.y,m=Math.min(l,rr,t,bt);
-      if(m===l)player.x=b[0]-r;else if(m===rr)player.x=b[2]+r;else if(m===t)player.y=b[1]-r;else player.y=b[3]+r}
+    if(d2>1e-6){const d=Math.sqrt(d2),k=(r-d)/d;ent.x+=ex*k;ent.y+=ey*k}
+    else{const l=ent.x-b[0],rr=b[2]-ent.x,t=ent.y-b[1],bt=b[3]-ent.y,m=Math.min(l,rr,t,bt);
+      if(m===l)ent.x=b[0]-r;else if(m===rr)ent.x=b[2]+r;else if(m===t)ent.y=b[1]-r;else ent.y=b[3]+r}
   }
-  if(curMap().lane)player.y=Math.max(-31,Math.min(31,player.y));
+  if(curMap().lane)ent.y=Math.max(-31,Math.min(31,ent.y));
 }
+function collidePlayer(){collideActor(player,PLAYER_R)}
 // ---- Carretera: obstáculos sobre el asfalto (siempre queda paso por arriba o por abajo) ----
 function laneGen(cx,wx,props){
   const RL=rng((Math.imul(cx,40503)^0x2c1b3a5)>>>0);
@@ -3389,7 +3391,7 @@ function guardianAI(e,dt,d,dx,dy){
     else if(P==='summon'){if(T<=0&&d<300&&enemies.length<MAX_EN){e.pts[P]=6;e.flash=.15;const k=hordeKind();for(let i=0;i<4&&enemies.length<MAX_EN;i++)pushEnemy(makeEnemy(k,e.x+rand(-14,14),e.y+rand(-14,14)))}}
     else if(P==='charge'){
       if(e.cs>0){e.cs-=dt;e.flash=.05;if(e.cs<=0){const a=Math.atan2(dy,dx);e.cx=Math.cos(a);e.cy=Math.sin(a);e.dd=.55}}
-      else if(e.dd>0){e.dd-=dt;e.x+=e.cx*230*dt;e.y+=e.cy*230*dt;if(e.dd<=0)e.pts[P]=4}
+      else if(e.dd>0){e.dd-=dt;e.x+=e.cx*230*dt;e.y+=e.cy*230*dt;if(!FLY_MODE[e.K.mode])collideActor(e,Math.max(3,e.r*.65));if(e.dd<=0)e.pts[P]=4}
       else if(T<=0&&d<300){e.cs=.6}
     }
     else if(P==='slam'){
@@ -3724,6 +3726,7 @@ function updateEnemies(dt){
     else if(m==='fly'){const w=Math.sin(e.t*4+e.id)*.55,px=-uy,py=ux;ux+=px*w;uy+=py*w}
     else if(m==='float'){const w=Math.sin(e.t*2.3+e.id)*.35,px=-uy,py=ux;ux+=px*w;uy+=py*w}
     e.x+=(ux*sp+e.kx)*dt;e.y+=(uy*sp+e.ky)*dt;
+    if(!FLY_MODE[e.K.mode])collideActor(e,Math.max(3,e.r*.65));
     if(tr){
       if(tr==='regen'){if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.035*dt)}
       else if(tr==='blink'){e.trT-=dt;if(e.trT<=0&&d>70){e.trT=rand(4,7);for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1);const a=Math.atan2(e.y-player.y,e.x-player.x)+rand(-.8,.8),R2=rand(34,48);e.x=player.x+Math.cos(a)*R2;e.y=player.y+Math.sin(a)*R2;for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1)}}
