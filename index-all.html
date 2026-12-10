@@ -1680,6 +1680,17 @@ function colBox(p){
   if(!s||s.w<8)return null;
   const hw=Math.max(5,s.w*.42),d=Math.max(5,Math.min(24,s.h*.3));return[p.x-hw,p.y-d,p.x+hw,p.y+1];
 }
+function spotBlocked(x,y,rad){
+  if(solidAt(x,y,rad))return true;
+  if(typeof brks==='undefined'||typeof BRK_BLOCK==='undefined')return false;
+  for(const b of brks){if(b.dead||!BRK_BLOCK.has(b.btype))continue;const dx=b.x-x,dy=b.y-y,rr=b.r+rad;if(dx*dx+dy*dy<rr*rr)return true}
+  return false;
+}
+function nudgeFree(x,y,rad){
+  if(!spotBlocked(x,y,rad))return [x,y];
+  for(let i=0;i<12;i++){const a=i/12*TAU,R=14+i*7,nx=x+Math.cos(a)*R,ny=y+Math.sin(a)*R;if(!spotBlocked(nx,ny,rad))return [nx,ny]}
+  return [x,y];
+}
 function shotBlocked(x,y){
   if(solidAt(x,y,0))return true;
   if(typeof brks==='undefined')return false;
@@ -3172,7 +3183,7 @@ function updateEShots(dt){
   if(eshots.length)eshots=compact(eshots,q=>q.life>0)}
 function tierIdx(){const m=MAPS.find(x=>x.id===selectedMap);return m&&m.tierIdx!=null?m.tierIdx:Math.max(0,MAPS.findIndex(x=>x.id===selectedMap))}
 function mapTier(){return Math.pow(MAP_STEP,tierIdx())}
-function makeEnemy(kind,x,y){const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp),vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}}
+function makeEnemy(kind,x,y){const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp),vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}}
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
 function enemyRoom(){return Math.max(0,MAX_EN-enemies.length)}
 function pushEnemy(e){
@@ -3726,7 +3737,7 @@ function updateEnemies(dt){
     if(!FLY_MODE[e.K.mode])collideActor(e,Math.max(3,e.r*.65));
     if(tr){
       if(tr==='regen'){if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.035*dt)}
-      else if(tr==='blink'){e.trT-=dt;if(e.trT<=0&&d>70){e.trT=rand(4,7);for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1);const a=Math.atan2(e.y-player.y,e.x-player.x)+rand(-.8,.8),R2=rand(34,48);e.x=player.x+Math.cos(a)*R2;e.y=player.y+Math.sin(a)*R2;for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1)}}
+      else if(tr==='blink'){e.trT-=dt;if(e.trT<=0&&d>70){e.trT=rand(4,7);for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1);const a=Math.atan2(e.y-player.y,e.x-player.x)+rand(-.8,.8),R2=rand(34,48);const nb=nudgeFree(player.x+Math.cos(a)*R2,player.y+Math.sin(a)*R2,e.r);e.x=nb[0];e.y=nb[1];for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1)}}
       else if(tr==='shoot'){e.trT-=dt;if(e.trT<=0&&d<150&&d>24){e.trT=rand(2.4,3.6);e.flash=.08;eshots.push({x:e.x,y:e.y-2,vx:dx/d*70,vy:dy/d*70,life:3.2,dmg:e.dmg*.55,col:e.K.shot||'#ffd060'})}}
     }
     if(e.pat||e.pats)guardianAI(e,dt,d,dx,dy);
