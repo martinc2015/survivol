@@ -378,7 +378,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:15 hs | Tincho García</div>
+<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:16 hs | Tincho García</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3820,12 +3820,12 @@ const WDEF={
     base:{dmg:9,cd:.5,amount:1,pierce:0,speed:215,life:1.1,size:1},
     ups:[['+1 chispa por disparo',p=>p.amount++],['Recarga 15% más rápida',p=>p.cd*=.85],['+1 chispa por disparo',p=>p.amount++],['+6 de daño',p=>p.dmg+=6],
          ['+1 chispa por disparo',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],['+6 de daño',p=>p.dmg+=6]],
-    evo:{need:'mecha',name:'Tormenta de chispas',desc:'Dispara casi sin pausa chispas grandes que atraviesan enemigos',fx:p=>{p.cd*=.35;p.dmg+=4;p.pierce++;p.size=1.7}}},
+    evo:{need:'mecha',name:'Tormenta de chispas',desc:'Dispara casi sin pausa chispas grandes que atraviesan enemigos',fx:p=>{p.cd*=.55;p.dmg+=4;p.pierce++;p.size=1.7}}},
   dagger:{name:'Dagas de luz',icon:'dagger',tag:'Lanza dagas veloces al enemigo más cercano',
     base:{dmg:6,cd:1,amount:1,pierce:0,speed:300,life:.75},
     ups:[['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['+1 daga',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],
          ['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['Atraviesan +1 enemigo',p=>p.pierce++]],
-    evo:{need:'pluma',name:'Mil dagas',desc:'Un torrente continuo de dagas de luz',fx:p=>{p.cd=.2;p.dmg+=3}}},
+    evo:{need:'pluma',name:'Mil dagas',desc:'Un torrente continuo de dagas de luz',fx:p=>{p.cd=.35;p.dmg+=3}}},
   hoz:{name:'Hoz lunar',icon:'hoz',tag:'Va hacia el enemigo y vuelve, cortando todo a su paso',
     base:{dmg:14,cd:2.4,amount:1,speed:250,life:1.5,size:1},
     ups:[['+8 de daño',p=>p.dmg+=8],['Área +15% y velocidad +10%',p=>{p.size*=1.15;p.speed*=1.1}],['+1 hoz',p=>p.amount++],['+8 de daño',p=>p.dmg+=8],
