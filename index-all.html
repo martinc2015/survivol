@@ -1686,6 +1686,7 @@ function solidAt(x,y,pad){
   return false;
 }
 const PLAYER_R=4.5;
+const BRK_BLOCK=new Set(['oak','jtree','palm','cactus','rock','cocheC','cristalM','estalM','neumaticos','tocon','graveE','cubo','mesaP','sacos','cajaPu','barrilPu']);
 const FLY_MODE={fly:1,float:1};
 function collideActor(ent,rad){
   const r=rad,pcx=Math.floor(ent.x/CH),pcy=Math.floor(ent.y/CH);
@@ -1697,6 +1698,12 @@ function collideActor(ent,rad){
     if(d2>1e-6){const d=Math.sqrt(d2),k=(r-d)/d;ent.x+=ex*k;ent.y+=ey*k}
     else{const l=ent.x-b[0],rr=b[2]-ent.x,t=ent.y-b[1],bt=b[3]-ent.y,m=Math.min(l,rr,t,bt);
       if(m===l)ent.x=b[0]-r;else if(m===rr)ent.x=b[2]+r;else if(m===t)ent.y=b[1]-r;else ent.y=b[3]+r}
+  }
+  if(typeof brks!=='undefined')for(const b of brks){
+    if(b.dead||!BRK_BLOCK.has(b.btype))continue;
+    if(Math.abs(b.x-ent.x)>48||Math.abs(b.y-ent.y)>48)continue;
+    const rr=r+Math.max(4,b.r*.75);let ex=ent.x-b.x,ey=ent.y-b.y,d2=ex*ex+ey*ey;if(d2>=rr*rr)continue;
+    if(d2<1e-6){ex=1;ey=0;d2=1}const d=Math.sqrt(d2),k=(rr-d)/d;ent.x+=ex*k;ent.y+=ey*k;
   }
   if(curMap().lane)ent.y=Math.max(-31,Math.min(31,ent.y));
 }
