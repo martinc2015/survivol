@@ -1723,7 +1723,11 @@ function collideActor(ent,rad){
   }
   if(curMap().lane)ent.y=Math.max(-31,Math.min(31,ent.y));
 }
-function collidePlayer(){collideActor(player,PLAYER_R)}
+function collidePlayer(){
+  const x0=player.x,y0=player.y;collideActor(player,PLAYER_R);
+  const dx=player.x-x0,dy=player.y-y0;
+  if(dx*dx+dy*dy>.16&&clock-(player.dustAt||0)>.14){player.dustAt=clock;addP(player.x,player.y+2,-dx*30+rand(-8,8),-dy*12+rand(-6,2),.28,'#cbb892',30,1);addP(player.x,player.y+2,rand(-14,14),rand(-8,2),.22,'#8a7050',20,1)}
+}
 // ---- Carretera: obstáculos sobre el asfalto (siempre queda paso por arriba o por abajo) ----
 function laneGen(cx,wx,props){
   const RL=rng((Math.imul(cx,40503)^0x2c1b3a5)>>>0);
@@ -4387,7 +4391,7 @@ function render(){
     if(o===player)drawPlayer(ox,oy);
     else if(o.ptype){const s=o.spr;o.dx=Math.round(o.x-ox-s.w/2);o.dy=Math.round(o.y-oy-s.h+1);vc.drawImage(s.base,o.dx,o.dy)}
     else if(o.brk)vc.drawImage(o.flash>0?o.spr.white:o.spr.base,o.dx+(o.flash>0?(Math.random()*3|0)-1:0),o.dy);
-    else{const fw=o.fr.w*vs,fh=o.fr.h*vs;vc.drawImage(o.flash>0?o.fr.white:o.fr.base,Math.round(o.dx+(o.fr.w-fw)/2),Math.round(o.dy+(o.fr.h-fh)/2),fw,fh)}
+    else{const fw=o.fr.w*vs,fh=o.fr.h*vs,dx=Math.round(o.dx+(o.fr.w-fw)/2),dy=Math.round(o.dy+(o.fr.h-fh)/2);if(o.K&&(o.K.elite||o.K.jefe)){vc.fillStyle=o.K.jefe?'#ff5a3a':'#ffd45a';vc.fillRect(dx-1,dy-3,fw+2,2)}vc.drawImage(o.flash>0?o.fr.white:o.fr.base,dx,dy,fw,fh)}
   }
   for(const q of eshots){const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x<-4||x>W+4||y<-4||y>H+4)continue;vc.fillStyle=q.col;vc.fillRect(x-1,y-1,3,3);vc.fillStyle='#fff';vc.fillRect(x,y,1,1)}
   drawFog(ox,oy);
