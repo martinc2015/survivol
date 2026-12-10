@@ -378,7 +378,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:11 hs | Tincho García</div>
+<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:12 hs | Tincho García</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -1678,6 +1678,12 @@ function colBox(p){
   if(t==='shrine')return[p.x-6,p.y-8,p.x+6,p.y+1];
   if(!s||s.w<8)return null;
   const hw=Math.max(5,s.w*.42),d=Math.max(5,Math.min(24,s.h*.3));return[p.x-hw,p.y-d,p.x+hw,p.y+1];
+}
+function shotBlocked(x,y){
+  if(solidAt(x,y,0))return true;
+  if(typeof brks==='undefined')return false;
+  for(const b of brks){if(b.dead||!BRK_BLOCK.has(b.btype))continue;const dx=b.x-x,dy=b.y-y,rr=b.r+2;if(dx*dx+dy*dy<rr*rr)return true}
+  return false;
 }
 function solidAt(x,y,pad){
   const pcx=Math.floor(x/CH),pcy=Math.floor(y/CH);
@@ -3981,7 +3987,9 @@ function weapons(dt){
     if(bl.kind==='skull'){bl.tt=(bl.tt||0)-dt;if(bl.tt<=0||!bl.tg||bl.tg.dead){bl.tt=.25;let bd=220*220,bt=null;for(const e of enemies){if(e.dead)continue;const dx=e.x-bl.x,dy=e.y-bl.y,d=dx*dx+dy*dy;if(d<bd){bd=d;bt=e}}if(!bt)for(const b of brks){if(b.dead)continue;const dx=b.x-bl.x,dy=b.y-bl.y,d=dx*dx+dy*dy;if(d<bd){bd=d;bt=b}}bl.tg=bt}
       if(bl.tg&&!bl.tg.dead){const sp=Math.hypot(bl.vx,bl.vy),ca=Math.atan2(bl.vy,bl.vx);let d=Math.atan2(bl.tg.y-bl.y,bl.tg.x-bl.x)-ca;d=Math.atan2(Math.sin(d),Math.cos(d));const m=Math.max(-5*dt,Math.min(5*dt,d));bl.vx=Math.cos(ca+m)*sp;bl.vy=Math.sin(ca+m)*sp}}
     bl.trail.push(bl.x,bl.y);if(bl.trail.length>(bl.kind==='dagger'||bl.kind==='arrow'?6:12)){const tr=bl.trail;tr.copyWithin(0,2);tr.length-=2}
-    bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;bl.life-=dt;if(bl.life<=0){if(bl.kind==='fire')explode(bl.x,bl.y,bl.rad*stats.area,bl.dmg,'fire');bl.dead=true;continue}
+    bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;bl.life-=dt;
+    if(shotBlocked(bl.x,bl.y)){if(bl.kind==='fire')explode(bl.x,bl.y,bl.rad*stats.area,bl.dmg,'fire');bl.dead=true;continue}
+    if(bl.life<=0){if(bl.kind==='fire')explode(bl.x,bl.y,bl.rad*stats.area,bl.dmg,'fire');bl.dead=true;continue}
     if(bl.kind==='prisma'){
       let hit=false;
       if((bl.x<L&&bl.vx<0)||(bl.x>R&&bl.vx>0)){bl.vx=-bl.vx;hit=true}
