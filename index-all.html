@@ -5199,7 +5199,8 @@ function renderEnd(won){
   $('endRight').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+t('end.summary')+'</div><div class="pg-title">'+t('end.stats')+'</div></div></div>'+
     row(t('end.time'),fmt(elapsed))+row(t('end.enemies'),kills)+row(t('end.guardians'),run.boss)+row(t('end.bosses'),run.jefes)+row(t('end.objects'),run.brk)+row(t('end.damage'),loc(Math.round(run.dmg)))+row(t('end.levelReached'),level)+row(t('end.coins'),'+'+coins)+
     '<div class="d-sec"><h4>'+t('end.weapons')+'</h4><div class="gearrow">'+(ws||t('end.none'))+'</div></div>'+
-    (ps?'<div class="d-sec"><h4>'+t('end.runUpgrades')+'</h4><div class="gearrow">'+ps+'</div></div>':'');
+    (ps?'<div class="d-sec"><h4>'+t('end.runUpgrades')+'</h4><div class="gearrow">'+ps+'</div></div>':'')+
+    (ledgerHTML()?'<div class="d-sec"><h4>'+(LANG==='en'?'This run':'Esta partida')+'</h4>'+ledgerHTML()+'</div>':'');
   $('endRight').style.animation='none';void $('endRight').offsetWidth;$('endRight').style.animation='';
   $('shopEndBtn').innerHTML=endShopLabel();$('shopEndBtn').title=tf('shop.merchSub',{n:meta.bank|0});
 }
