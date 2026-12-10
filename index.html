@@ -378,7 +378,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:14 hs | Tincho García</div>
+<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:15 hs | Tincho García</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3923,7 +3923,8 @@ function nearestBrk(n,range){const out=[],r2=range*range;for(const b of brks){if
 function withBrk(w,ts,n,every){const nb=nearestBrk(Math.max(1,n),110);if(!nb.length)return ts;w.bn=(w.bn||0)+1;if(ts.length<n)ts.push(...nb.slice(0,n-ts.length));else if(w.bn%every===0)ts[ts.length-1]=nb[0];return ts}
 function orbPositions(){const w=getW('orb');if(!w)return[];const p=w.p,n=p.amount+stats.amount,R=p.radius*stats.area,out=[];for(let i=0;i<n;i++){const a=w.a+i/n*TAU;out.push([player.x+Math.cos(a)*R,player.y+Math.sin(a)*R*.8])}return out}
 // Proyectil genérico. pierce>=99 = atraviesa todo y puede volver a golpear al mismo enemigo tras "rehit" segundos.
-function shoot(kind,x,y,a,sp,life,dmg,pierce,o){const b={kind,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,max:life,age:0,dmg,pierce,hits:pierce>=99?new Map():[],trail:[],dead:false,r:3,size:1,rehit:.4};if(o)Object.assign(b,o);bullets.push(b);return b}
+const MAX_BUL=280;
+function shoot(kind,x,y,a,sp,life,dmg,pierce,o){const b={kind,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,max:life,age:0,dmg,pierce,hits:pierce>=99?new Map():[],trail:[],dead:false,r:3,size:1,rehit:.4};if(o)Object.assign(b,o);bullets.push(b);if(bullets.length>MAX_BUL)bullets.splice(0,bullets.length-MAX_BUL);return b}
 function strike(x,y,rad,dmg){
   query(x,y,rad,e=>{const dx=e.x-x,dy=e.y-y,rr=rad+e.r;if(dx*dx+dy*dy<rr*rr)damageEnemy(e,dmg*stats.dmg,0,0)});
   const pts=[],px=x+rand(-14,14),py=player.y-H/2-10,steps=Math.max(4,Math.round((y-py)/9));pts.push(px,py);
