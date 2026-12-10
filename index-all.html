@@ -378,7 +378,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:13 hs | Tincho García</div>
+<div class="cover-version">VER: 1.370 | Publicado: 10/12/2026 - 17:14 hs | Tincho García</div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -404,7 +404,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <div style="position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:99;padding:3px 8px;font:700 11px 'Trebuchet MS',sans-serif;letter-spacing:.14em;color:#2a1606;background:linear-gradient(#ffd27a,#e08a35);border:2px solid #7a5420;pointer-events:none;opacity:.85">MODO TEST</div>
 <script>
 (()=>{'use strict';
-const TAU=Math.PI*2,DURATION=1800,MAX_EN=560,CELL=16,CH=256,ENEMY_DAMAGE_MULTIPLIER=2.75;
+const TAU=Math.PI*2,DURATION=1800,MAX_EN=200,CELL=16,CH=256,ENEMY_DAMAGE_MULTIPLIER=2.75;
 const MAP_STEP=1.2; // cada mapa es 20% más difícil que el anterior (vida y daño de los enemigos, acumulado)
 const XP_RATE=.3,FINAL_HP_MUL=2; // XP -70% (sube nivel 70% más lento) · jefe final +100% de vida
 const $=id=>document.getElementById(id);
@@ -4187,8 +4187,7 @@ function update(dt){
     else if(!finalBoss||finalBoss.dead)finalBoss=enemies.find(en=>en.K&&en.K.final&&!en.dead)||finalBoss;
   }
   const bossPhase = finalBoss && !finalBoss.dead;
-  const cap = bossPhase ? 360 : MAX_EN;
-  const target=Math.min(cap,bossPhase ? (100+elapsed*0.20) : (18+elapsed*0.72+Math.max(0,elapsed-300)*0.18+Math.max(0,elapsed-700)*0.08));
+  const target=Math.min(MAX_EN,bossPhase ? (100+elapsed*0.20) : (18+elapsed*0.72+Math.max(0,elapsed-300)*0.18+Math.max(0,elapsed-700)*0.08));
   const spawnMul = bossPhase ? 0.35 : (elapsed>600 ? 0.85 : 1.0);
   spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;
   while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}
