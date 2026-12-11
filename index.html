@@ -4015,7 +4015,7 @@ const WDEF={
   luz:{ex:1,name:'Rayo sagrado',icon:'luz',tag:'Un haz de luz que atraviesa en línea recta (se corta en paredes)',
     base:{dmg:10,cd:2.1,amount:1,length:120,width:5,pierceMax:3},
     ups:[['+5 de daño',p=>p.dmg+=5],['Alcance +15%',p=>p.length*=1.15],['+1 impacto en la línea',p=>p.pierceMax++],['Recarga 12% más rápida',p=>p.cd*=.88],['+5 de daño',p=>p.dmg+=5],['+1 rayo',p=>p.amount++],['Alcance +15%',p=>p.length*=1.15]],
-    evo:{need:'mecha',name:'Juicio divino',desc:'Haces más gruesos y un poco más letales',fx:p=>{p.width*=1.4;p.dmg*=1.25;p.pierceMax+=2;p.cd*=.85}}}
+    evo:{need:'mecha',name:'Juicio divino',desc:'Haces más gruesos y un poco más letales',fx:p=>{p.width*=1.4;p.dmg*=1.25;p.pierceMax+=2;p.cd*=.85}}},
   craneo:{ex:1,name:'Cráneos errantes',icon:'craneo',tag:'Calaveras que persiguen a los enemigos',
     base:{dmg:8,cd:1.7,amount:2,speed:105,life:2.6,pierce:0},
     ups:[['+1 cráneo',p=>p.amount++],['+4 de daño',p=>p.dmg+=4],['Atraviesa +1 enemigo',p=>p.pierce++],['+1 cráneo',p=>p.amount++],['Recarga 15% más rápida',p=>p.cd*=.85],['+4 de daño',p=>p.dmg+=4],['+1 cráneo',p=>p.amount++]],
