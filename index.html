@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 16:56 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 17:15 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -527,9 +527,9 @@ const TR={
  'toast.bossNear':['Algo enorme se acerca…','Something huge approaches…'],'toast.bossWake':['{name} despierta en 30 s','{name} wakes in 30 s'],
  'toast.climateCalm':['El clima se calma','The weather calms down'],'toast.climateEnd':['{name} terminó','{name} is over'],
  'toast.bossAwake':['¡{name} ha despertado!','{name} has awakened!'],'toast.bossGoal':['Derrotalo para terminar la noche','Defeat it to end the night'],
- 'toast.guardian':['Un guardián despierta','A guardian awakens'],'toast.guardianGoal':['Derribalo: custodia un cofre','Take it down: it guards a chest'],
+ 'toast.guardian':['Un guardián despierta','A guardian awakens'],'toast.guardianGoal':['Derribalo: suelta un botín rico','Take it down: it drops rich loot'],
  'toast.finalKilled':['¡Jefe final derrotado!','Final boss defeated!'],'toast.finalCoins':['{name} · +{n} monedas','{name} · +{n} coins'],
- 'toast.guardianDown':['Guardián derribado','Guardian down'],'toast.guardianChest':['Abrí su cofre: puede hacer evolucionar un arma','Open its chest: it can evolve a weapon'],
+ 'toast.guardianDown':['Guardián derribado','Guardian down'],'toast.guardianChest':['Botín del guardián: monedas y almas','Guardian loot: coins and souls'],
  'toast.bossDown':['Jefe derrotado','Boss defeated'],'toast.coinRain':['{name} · lluvia de monedas','{name} · coin rain'],
  'toast.evolution':['¡Evolución!','Evolution!'],'toast.became':['{from} se convirtió en {to}','{from} became {to}'],
  'toast.pouch':['Bolsita de cuero','Leather pouch'],'toast.pouchCoins':['+{n} monedas','+{n} coins'],
@@ -651,7 +651,7 @@ const DATA_EN={
   mecha:{name:'Long Wick',desc:'Your weapons reload 8% faster'},
   lente:{name:'Amber Lens',desc:'+10% area: bigger projectiles, pulses and beams'},
   pluma:{name:'Owl Feather',desc:'Projectiles 10% faster and longer ranged'},
-  espejo:{name:'Twin Mirror',desc:'+1 projectile on all your weapons'},
+  espejo:{name:'Twin Mirror',desc:'+1 projectile on all your weapons (1 level)'},
   obsidiana:{name:'Obsidian Tip',desc:'Sparks and daggers pierce +1 enemy'},
   ojo:{name:'Lynx Eye',desc:'+5% crit chance and +10% crit damage'},
   corazon:{name:'Oak Heart',desc:'+20 max health and heal 20'},
@@ -660,7 +660,7 @@ const DATA_EN={
   iman:{name:'Magnet Stone',desc:'Pull souls from 30% farther away'}
  },
  wdef:{
-  spark:{name:'Lantern Sparks',tag:'Fire on their own at the nearest enemy',ups:['+1 spark per shot','Reload 15% faster','+1 spark per shot','+6 damage','+1 spark per shot','Pierce +1 enemy','+6 damage'],evoName:'Spark Storm',evoDesc:'Fires big sparks that pierce enemies almost without pause'},
+  spark:{name:'Lantern Sparks',tag:'Fire on their own at the nearest enemy',ups:['+1 spark per shot','Reload 15% faster','+1 spark per shot','+6 damage','+1 spark per shot','Pierce +1 enemy','+6 damage'],evoName:'Spark Storm',evoDesc:'Bigger sparks that fire a bit faster'},
   dagger:{name:'Light Daggers',tag:'Hurls fast daggers at the nearest enemy',ups:['+1 dagger','+1 dagger and +4 damage','+1 dagger','Pierce +1 enemy','+1 dagger','+1 dagger and +4 damage','Pierce +1 enemy'],evoName:'A Thousand Daggers',evoDesc:'A continuous torrent of light daggers'},
   hoz:{name:'Moon Sickle',tag:'Flies at the enemy and returns, cutting along its path',ups:['+6 damage','Area +12% and speed +10%','+1 sickle','+6 damage','Area +12% and speed +15%','+1 sickle','+6 damage'],evoName:'Eclipse',evoDesc:'Bigger sickles that recharge a bit faster'},
   prisma:{name:'Wandering Prism',tag:'Bounces off the screen edges, piercing enemies',ups:['+4 damage and speed +15%','Lasts 0.3 s longer','+1 prism','+4 damage and speed +15%','Lasts 0.3 s longer','+1 prism','Lasts 0.4 s longer'],evoName:'Star Prism',evoDesc:'Soft explosions on every bounce'},
@@ -3205,31 +3205,29 @@ function updateEShots(dt){
 function tierIdx(){const m=MAPS.find(x=>x.id===selectedMap);return m&&m.tierIdx!=null?m.tierIdx:Math.max(0,MAPS.findIndex(x=>x.id===selectedMap))}
 function mapTier(){return Math.pow(MAP_STEP,tierIdx())}
 const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia','ceniza']);
-function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?4:0);for(const p of gear.p)s+=(p.lv|0);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
+// Score del build: evoluciones y espejo pesan más → enemigos más duros/rápidos y pagan más.
+function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
-function buildPressure(){return 1+Math.min(.55,powerScore()/80)}
+function buildPressure(){return 1+Math.min(1.2,powerScore()/50)}
+function speedPressure(){return 1+Math.min(.6,(buildPressure()-1)*.55)}
+function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*buildPressure();if(K.elite)m*=1+.35*K.elite;return m}
 // Pantalla llena: el arranque es suave; si el build limpia de más, sube el tope y acelera el spawn (sin pasar de MAX_EN).
 function hordeTarget(bossPhase){
   if(bossPhase)return Math.min(MAX_EN,100+elapsed*.2);
   let t=18+elapsed*.72+Math.max(0,elapsed-300)*.18+Math.max(0,elapsed-700)*.08;
-  if(elapsed>70)t+=Math.min(70,powerScore()*1.15+(buildPressure()-1)*45);
+  if(elapsed>70)t+=Math.min(90,powerScore()*1.35+(buildPressure()-1)*55);
   return Math.min(MAX_EN,t);
 }
 function hordeSpawnMul(bossPhase,target){
   if(bossPhase)return .35;
   let m=elapsed>600?.85:1;
-  if(elapsed>70)m*=1+Math.min(.55,powerScore()/100);
+  if(elapsed>70)m*=1+Math.min(.85,powerScore()/70);
   const gap=target-enemies.length;
-  if(gap>25)m*=1+Math.min(1.25,gap/75);
+  if(gap>25)m*=1+Math.min(1.4,gap/65);
   return m;
 }
-function coinWorth(base,K){
-  if(!K||K.final||K.boss)return Math.max(1,Math.round(base));
-  let m=charThreat()*buildPressure();
-  if(K.elite)m*=1+.35*K.elite;
-  return Math.max(1,Math.round(base*m));
-}
-function makeEnemy(kind,x,y){const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),press=K.final?1:charThreat()*buildPressure(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp)*press,vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}}
+function coinWorth(base,K){return Math.max(1,Math.round(base*rewardPressure(K)))}
+function makeEnemy(kind,x,y){const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),press=K.final?1:charThreat()*buildPressure(),spd=K.final?1:speedPressure(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp)*press,vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1])*spd,dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier*(K.final?1:Math.sqrt(press)),t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}}
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
 function enemyRoom(){return Math.max(0,MAX_EN-enemies.length)}
 function pushEnemy(e){
@@ -3960,9 +3958,9 @@ function kill(e){
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
-  else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});pickups.push({type:'chest',x:e.x+14,y:e.y+5,t:0,pull:false,sp:0,relic:1});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)dropBerry(e.x,e.y,10);if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
+  else if(e.boss){dropGem(e.x,e.y,K.xp*1.6);dropGem(e.x+6,e.y,K.xp);for(let i=0;i<16;i++)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)dropBerry(e.x,e.y,10);if(Math.random()<Math.max(.35,K.pouch||0))pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
   else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
-  else{dropGem(e.x,e.y,e.kid?K.xp*.4:K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)dropBerry(e.x,e.y)}
+  else{dropGem(e.x,e.y,(e.kid?K.xp*.4:K.xp)*rewardPressure(K));if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)dropBerry(e.x,e.y)}
 }
 
 /* ---------- Arsenal: armas con niveles, pasivos y evoluciones ---------- */
@@ -3974,7 +3972,7 @@ const WDEF={
     base:{dmg:9,cd:.5,amount:1,pierce:0,speed:215,life:1.1,size:1},
     ups:[['+1 chispa por disparo',p=>p.amount++],['Recarga 15% más rápida',p=>p.cd*=.85],['+1 chispa por disparo',p=>p.amount++],['+6 de daño',p=>p.dmg+=6],
          ['+1 chispa por disparo',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],['+6 de daño',p=>p.dmg+=6]],
-    evo:{need:'mecha',name:'Tormenta de chispas',desc:'Dispara casi sin pausa chispas grandes que atraviesan enemigos',fx:p=>{p.cd*=.55;p.dmg+=4;p.pierce++;p.size=1.7}}},
+    evo:{need:'mecha',name:'Tormenta de chispas',desc:'Chispas más grandes y un poco más rápidas',fx:p=>{p.cd*=.72;p.dmg+=2;p.size=1.35}}},
   dagger:{name:'Dagas de luz',icon:'dagger',tag:'Lanza dagas veloces al enemigo más cercano',
     base:{dmg:6,cd:1,amount:1,pierce:0,speed:300,life:.75},
     ups:[['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['+1 daga',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],
@@ -4040,7 +4038,7 @@ const PDEF={
   mecha:{name:'Mecha larga',icon:'wick',max:5,desc:'Tus armas recargan 8% más rápido'},
   lente:{name:'Lupa de ámbar',icon:'lens',max:5,desc:'+10% de área: proyectiles, pulsos y rayos más grandes'},
   pluma:{name:'Pluma de búho',icon:'feather',max:5,desc:'Proyectiles 10% más veloces y de mayor alcance'},
-  espejo:{name:'Espejo gemelo',icon:'mirror',max:2,desc:'+1 proyectil en todas tus armas'},
+  espejo:{name:'Espejo gemelo',icon:'mirror',max:1,desc:'+1 proyectil en todas tus armas'},
   obsidiana:{name:'Punta de obsidiana',icon:'tip',max:3,desc:'Chispas y dagas atraviesan +1 enemigo'},
   ojo:{name:'Ojo de lince',icon:'eye',max:5,desc:'+5% de probabilidad de crítico y +10% de daño crítico'},
   corazon:{name:'Corazón de roble',icon:'heartwood',max:5,desc:'+20 de vida máxima y te curás 20'},
@@ -4054,7 +4052,7 @@ function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<
 function addWeapon(id){meta.found[id]=1;saveMeta();const w={id,lv:1,evo:false,cd:.3,a:0};w.p=wparams(w);gear.w.push(w);return w}
 function recalc(){recalc0();relicStats()}
 function recalc0(){
-  stats={dmg:(1+.1*pLv('aceite'))*MM.dmg*(buffs.dmg>0?1.08:1),cd:1-.08*pLv('mecha'),area:(1+.1*pLv('lente'))*MM.area,pspd:(1+.1*pLv('pluma'))*MM.pspd,amount:pLv('espejo'),pierce:pLv('obsidiana'),
+  stats={dmg:(1+.1*pLv('aceite'))*MM.dmg*(buffs.dmg>0?1.08:1),cd:1-.08*pLv('mecha'),area:(1+.1*pLv('lente'))*MM.area,pspd:(1+.1*pLv('pluma'))*MM.pspd,amount:Math.min(PDEF.espejo.max,pLv('espejo')),pierce:pLv('obsidiana'),
     crit:.08+.05*pLv('ojo')+MM.crit,critMul:2+.1*pLv('ojo')+MM.critMul,regen:.3*pLv('savia'),speed:1+.08*pLv('botas'),magnet:(1+.3*pLv('iman'))*MM.mag};
 }
 
@@ -4254,7 +4252,7 @@ function levelUp(){
 function offerWeaponWt(id){
   const mine=CHARS.find(c=>c.id===selectedChar);
   if(mine&&mine.weapon===id)return 2;
-  if(isExcl(id)||CHARS.some(c=>c.weapon===id&&c.id!==selectedChar))return .2;
+  if(isExcl(id)||CHARS.some(c=>c.weapon===id&&c.id!==selectedChar))return .3;
   return 2;
 }
 function buildChoices(chest){
