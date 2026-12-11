@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 10/12/2026 - 23:56 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:06 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3192,6 +3192,12 @@ const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia
 function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?4:0);for(const p of gear.p)s+=(p.lv|0);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
 function buildPressure(){return 1+Math.min(.55,powerScore()/80)}
+function coinWorth(base,K){
+  if(!K||K.final||K.boss)return Math.max(1,Math.round(base));
+  let m=charThreat()*buildPressure();
+  if(K.elite)m*=1+.35*K.elite;
+  return Math.max(1,Math.round(base*m));
+}
 function makeEnemy(kind,x,y){const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),press=K.final?1:charThreat()*buildPressure(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp)*press,vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1]),dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}}
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
 function enemyRoom(){return Math.max(0,MAX_EN-enemies.length)}
@@ -3842,8 +3848,8 @@ function kill(e){
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
   else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});pickups.push({type:'chest',x:e.x+14,y:e.y+5,t:0,pull:false,sp:0,relic:1});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)pickups.push({type:'heal',x:e.x+rand(-10,10),y:e.y+rand(-10,10),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
-  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:Math.max(2,Math.round(K.dmg/2)),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});if(Math.random()<.3)pickups.push({type:'chest',x:e.x+8,y:e.y+4,t:0,pull:false,sp:0,relic:1});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
-  else{dropGem(e.x,e.y,e.kid?K.xp*.4:K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0})}
+  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});if(Math.random()<.3)pickups.push({type:'chest',x:e.x+8,y:e.y+4,t:0,pull:false,sp:0,relic:1});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
+  else{dropGem(e.x,e.y,e.kid?K.xp*.4:K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0})}
 }
 
 /* ---------- Arsenal: armas con niveles, pasivos y evoluciones ---------- */
