@@ -16,7 +16,7 @@ button{cursor:pointer;font:inherit}
 .stage{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;background:var(--bg)}
 .row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
-#toast{position:absolute;left:50%;top:90px;transform:translate(-50%,-6px);z-index:4;pointer-events:none;opacity:0;text-align:center;padding:8px 18px 9px;background:linear-gradient(#171629f0,#0c0c17f0);border:1px solid var(--bronze);box-shadow:0 0 0 2px #06070d,0 10px 30px #000a,0 0 24px #ff9b3d22;transition:opacity .18s,transform .18s}
+#toast{position:absolute;left:50%;top:148px;transform:translate(-50%,-6px);z-index:4;pointer-events:none;opacity:0;text-align:center;padding:8px 18px 9px;background:linear-gradient(#171629f0,#0c0c17f0);border:1px solid var(--bronze);box-shadow:0 0 0 2px #06070d,0 10px 30px #000a,0 0 24px #ff9b3d22;transition:opacity .18s,transform .18s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast .t1{font:700 11px 'Trebuchet MS',Verdana,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
 #toast .t2{font:italic 17px Georgia,serif;color:var(--cream);margin-top:3px;white-space:nowrap}
@@ -320,7 +320,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
   #bossBar{bottom:64px;width:min(400px,88vw)}
   #bossBar .bn{font-size:12.5px;letter-spacing:.16em}
   #wxTag{bottom:64px;left:10px}
-  #toast{top:70px}
+  #toast{top:110px}
   .modal{padding:18px 14px 14px;width:min(430px,100%)}
   .book{width:100%;min-height:0;padding:8px;margin-top:0}
   .book-actions{margin:10px 0 auto!important;gap:6px}
@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 17:15 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 17:21 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3138,7 +3138,7 @@ function resize(){
   PX=SMALLSCR?Math.max(3,Math.round(Math.min(canvas.height/200,canvas.width/180))):Math.max(2,Math.round(Math.min(canvas.height/250,canvas.width/280)));
   UIS=PX/dpr;
   W=Math.ceil(canvas.width/PX);H=Math.ceil(canvas.height/PX);
-  TOAST.style.top=Math.round(26*PX/dpr+8)+'px';
+  TOAST.style.top=Math.round(52*PX/dpr+28)+'px';
   view.width=W+1;view.height=H+1;hudCv.width=W;hudCv.height=H;hudC.imageSmoothingEnabled=false;lightC.width=Math.ceil((W+1)/2);lightC.height=Math.ceil((H+1)/2);
   vc.imageSmoothingEnabled=false;ctx.imageSmoothingEnabled=false;
   VIG=makeVig('3,3,10',.5);VIGR=makeVig('190,20,40',.65);
@@ -3236,6 +3236,10 @@ function pushEnemyCritical(e){
   enemies.push(e);return e;
 }
 function spawnCluster(){if(enemies.length>=MAX_EN)return;const kind=pickKind(),[cx,cy]=ringPos(rand(12,36)),n=kind==='stump'?1+(Math.random()*2|0):KIND[kind].grp?KIND[kind].grp[0]+(Math.random()*(KIND[kind].grp[1]-KIND[kind].grp[0]+1)|0):3+(Math.random()*6|0);for(let i=0;i<n&&enemies.length<MAX_EN;i++)pushEnemy(makeEnemy(kind,cx+rand(-14,14),cy+rand(-14,14)))}
+// Densidad visible: cuenta bichos dentro de la cámara y spawnea cerca si falta masa en pantalla.
+function enemiesOnScreen(){if(!player)return 0;const ox=player.x-W/2,oy=player.y-H/2;let n=0;for(const e of enemies){if(e.dead||e.brk)continue;if(e.x>ox&&e.x<ox+W&&e.y>oy&&e.y<oy+H)n++}return n}
+function screenFillWant(){if(elapsed<90||(finalBoss&&!finalBoss.dead))return 0;return Math.min(100,Math.round(42+(elapsed-90)*.38+Math.min(28,powerScore()*.45)))}
+function spawnClusterNear(){if(enemies.length>=MAX_EN||!player)return;const kind=pickKind(),R=Math.min(W,H)*(.26+Math.random()*.24),a=rand(0,TAU),cx=player.x+Math.cos(a)*R,cy=player.y+Math.sin(a)*R,n=kind==='stump'?1:2+(Math.random()*4|0);for(let i=0;i<n&&enemies.length<MAX_EN;i++)pushEnemy(makeEnemy(kind,cx+rand(-10,10),cy+rand(-10,10)))}
 function ringEvent(kind,n){n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU;pushEnemy(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}toast(t('toast.surrounded'),tf('toast.horde',{name:KIND[kind].name}));SFX.play('alarm')}
 const BBAR=$('bossBar'),BBN=$('bossName'),BBF=$('bossFill'),BBP=$('bossPct');let bbS='';
 function updBossBar(){const on=finalBoss&&!finalBoss.dead&&(state==='playing'||state==='paused'||state==='levelup');
@@ -3601,11 +3605,12 @@ function safeStreakTick(dt){
   else{addCoins(10+Math.min(8,level));toast(t('flow.safeT'),t('flow.safeCoin'));SFX.play('pick')}
   for(let i=0;i<10;i++){const a=i/10*TAU;addP(player.x,player.y,Math.cos(a)*70,Math.sin(a)*70,.28,i%2?'#ffe2a8':'#fff6cf',0,1)}
 }
-// Marea: sin más bichos, unos segundos tiran la horda hacia vos.
+// Marea: sin más bichos, unos segundos tiran la horda hacia vos. Si la pantalla está vacía, llega antes.
 let tideWait=20,tideSqueeze=0;
 function tideTick(dt){
   if(state!=='playing'||!player||elapsed<100||enemies.length<28||(finalBoss&&!finalBoss.dead))return;
   if(tideSqueeze>0){tideSqueeze-=dt;return}
+  if(enemiesOnScreen()<36)tideWait=Math.min(tideWait,3.5);
   tideWait-=dt;
   if(tideWait>0)return;
   tideSqueeze=7;tideWait=16;
@@ -4367,8 +4372,9 @@ function update(dt){
   }
   const bossPhase = finalBoss && !finalBoss.dead;
   const target=hordeTarget(bossPhase),spawnMul=hordeSpawnMul(bossPhase,target);
-  spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;
-  while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}
+  const wantVis=screenFillWant(),onVis=wantVis?enemiesOnScreen():0;
+  spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul*(wantVis&&onVis<wantVis?1.35:1);
+  while(spawnAcc>=1){spawnAcc-=1;if(enemies.length>=target)break;if(wantVis&&enemiesOnScreen()<wantVis)spawnClusterNear();else spawnCluster()}
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
   updateEnemies(dt);updateEShots(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();guardTick(dt);
   if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg);if(state!=='playing')return}}
@@ -4466,6 +4472,11 @@ function drawHUD(){
   const cs=String(coins);text(cs,rx,cy2,F.gold,1);drawSpr(ICON.coin,rx-textW(cs,F.gold)-9,cy2-1);
   const bx0=22,by=H-8,bw=W-bx0-7;frame(bx0,by,bw,3);fillBar(bx0,by,bw,3,xp/xpNeed,'#c4fff2','#3fd3b4','#1b8a76','#0c1d1c',0);
   diamond(10,H-10,8,lvlFlash>0);text(String(level),10,H-12,F.hud,.5);
+  // Arma nativa del campeón: icono centrado arriba del personaje (desktop). En móvil se deja en los slots.
+  if(!COARSE&&!NAR){
+    const ch=CHARS.find(c=>c.id===selectedChar),id=ch&&ch.weapon,D=id&&WDEF[id],ic=D&&ICON[D.icon],w=id&&getW(id);
+    if(ic){const cx=W>>1,cy=(H>>1)-30;vc.fillStyle=w&&w.evo?'#c49aff':'#6b5232';vc.fillRect(cx-8,cy-8,16,16);vc.fillStyle=w&&w.evo?'#241a3a':'#0d0d18';vc.fillRect(cx-7,cy-7,14,14);drawSpr(ic,cx-(ic.w>>1),cy-(ic.h>>1));vc.fillStyle=PAL.K;vc.fillRect(cx-8,cy+8,16,2);vc.fillStyle=w&&w.evo?'#e9d0ff':w&&w.lv>=WMAX?'#ffe2a8':'#ffcf5a';vc.fillRect(cx-8,cy+8,Math.max(1,Math.round(16*(w&&w.evo?1:(w?w.lv:0)/WMAX))),1)}
+  }
 }
 /* ===== Diagnóstico temporal de rendimiento: panel FPS/frame/entidades (toggle con botón FPS) ===== */
 const FPS_HUD=$('fpsHud');
