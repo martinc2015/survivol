@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 16:16 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 16:34 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3334,8 +3334,13 @@ function drawWeather(){
   vc.globalAlpha=1;
 }
 // ================= Extras: estructuras interactivas, reliquias y guardianes con patrones =================
-const POI_R=40,POI_T={oasis:'heal',arroyo:'heal',fuente:'heal',pantano:'heal',molino:'heal',
-  templo:'altar',zigurat:'altar',idolo:'altar',capilla:'altar',circulo:'altar',bruja:'altar',piramide:'altar',cementerio:'altar',huesos:'altar'};
+// Ícono = premio: heal→fruta (+vida), altar→calavera (ofrenda→reliquia), resto→cofre (emboscada).
+const POI_R=40,POI_T={
+  oasis:'heal',arroyo:'heal',fuente:'heal',pantano:'heal',molino:'heal',
+  granja:'heal',casa:'heal',establo:'heal',mercado:'heal',aldeaD:'heal',
+  en_arboleda:'heal',ci_plaza:'heal',pu_muelle:'heal',pu_faro:'heal',mi_cavernita:'heal',
+  templo:'altar',zigurat:'altar',idolo:'altar',capilla:'altar',circulo:'altar',bruja:'altar',piramide:'altar',cementerio:'altar',huesos:'altar',
+  cabana:'altar',aldeaT:'altar',en_circulo:'altar',en_cripta:'altar',en_choza:'altar'};
 const POI_COL={heal:'#5fe08a',altar:'#ff5a5a',cofre:'#ffcf5a'};
 let poiState=new Map(),poiList=[],poiScan=0,poiDw=0,poiAm=null,pendRelic=0,lastRelic=false,relics=[],runLog=[],runesGot=0,runeTaken=new Set();
 function rememberRun(kind,id){if(!runLog.some(e=>e.kind===kind&&e.id===id))runLog.push({kind,id})}
@@ -4225,11 +4230,11 @@ function levelUp(){
   for(let i=0;i<24;i++)addP(player.x+rand(-5,5),player.y+rand(-2,6),rand(-8,8),rand(-95,-40),rand(.4,.8),i%2?'#5ff0c8':'#d4fff4',0,1);
 }
 // Arma las opciones: mejoras de lo que ya tenés, armas y pasivos nuevos (si hay casillas libres) y evoluciones.
-// Armas ajenas (exclusivas o nativas de otro personaje): mucho menos peso al ofrecerlas.
+// Armas ajenas (exclusivas o nativas de otro personaje): peso muy bajo al ofrecerlas.
 function offerWeaponWt(id){
   const mine=CHARS.find(c=>c.id===selectedChar);
   if(mine&&mine.weapon===id)return 2;
-  if(isExcl(id)||CHARS.some(c=>c.weapon===id&&c.id!==selectedChar))return .4;
+  if(isExcl(id)||CHARS.some(c=>c.weapon===id&&c.id!==selectedChar))return .2;
   return 2;
 }
 function buildChoices(chest){
