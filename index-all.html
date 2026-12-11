@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 01:26 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 16:00 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3038,7 +3038,7 @@ let musicPlaying=false;
 let selectedChar='farolera';
 const CHARS=[
  {id:'farolera',name:'La Farolera',sprite:NEWCH.farolera.f,spritel:NEWCH.farolera.l,hp:17,speedMul:1.0,fireRateMul:0.85,weapon:'spark',bonus:{sparkDmg:1.05},desc:'La protagonista original. Equilibrada y versátil.',lore:'Guardiana del último farol del bosque. Mientras su luz siga encendida, las sombras no se atreven a acercarse demasiado.',skill:'Farol certero: +5% de daño de las chispas.',threat:1},
- {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.08,fireRateMul:0.96,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas rápidas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
+ {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.06,fireRateMul:0.90,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
  {id:'guardian',name:'Conde Valerian, el Vampiro',sprite:NEWCH.guardian.f,spritel:NEWCH.guardian.l,hp:20,speedMul:1.08,fireRateMul:0.68,weapon:'pulse',bonus:{hp:5,regen:.25},desc:'Cazador veloz. Rápido pero dispara menos.',lore:'Un noble nocturno que pactó con la noche. Se mueve ligero y su pulso de luz hiere a los enemigos y se alimenta de ellos.',skill:'Sed de sangre: +5 HP máx y +2,5 de regeneración.',threat:1},
  {id:'elfa',name:'Elowen, la Arquera',price:100,sprite:NEWCH.elfa.f,spritel:NEWCH.elfa.l,hp:14,speedMul:1.12,fireRateMul:1.0,weapon:'arco',bonus:{},desc:'Arquera ágil. Dispara abanicos de flechas.',lore:'Criada entre los árboles más antiguos, Elowen no falla un tiro. Sus flechas cantan al cruzar el aire y rara vez se detienen en el primer enemigo.',skill:'Ojo de halcón: se mueve un 12% más rápido.',threat:1.05},
  {id:'maga',name:'Morgana, la Hechicera',price:150,sprite:NEWCH.maga.f,spritel:NEWCH.maga.l,hp:14,speedMul:.95,fireRateMul:.9,weapon:'fuego',bonus:{},desc:'Frágil pero explosiva. Bolas de fuego en área.',lore:'Morgana aprendió que la luz no siempre alcanza: a veces hay que prender fuego a la oscuridad. Sus conjuros arrasan zonas enteras.',skill:'Pirómana: sus explosiones queman en área.',threat:1.05},
@@ -3155,7 +3155,6 @@ function resetGame(){
 player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:0,dx:0,dy:0,ax:1,ay:0,spr:ch.sprite[0],charSpeedMul:ch.speedMul*MM.spd,charFireRateMul:ch.fireRateMul*MM.rate,charRegen:(ch.bonus.regen||0)+MM.regen,charSparkMul:ch.bonus.sparkDmg||1};
 gear={w:[],p:[]};recalc();
 addWeapon(ch.weapon||'spark');
-  if(selectedChar==='rastreador'){const rw=getW('dagger');if(rw)rw.track=1}
   enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];
   {const MP=curMap(),bt=MP.bossT,k1=hordeKind(),k2=hordeKind(k1),k3=hordeKind(k2);events=[{t:110+((Math.random()*30)|0),f:()=>ringEvent(k1,46)},{t:200,f:()=>spawnGuardian(900)},{t:350+((Math.random()*40)|0),f:()=>ringEvent(k2,56)},{t:430+((Math.random()*30)|0),f:()=>ringEvent(k3,50)},{t:340+((Math.random()*60)|0),f:()=>spawnGuardian(1300)},{t:500,f:()=>spawnGuardian(1800)},{t:bt-30,f:()=>toast(t('toast.bossNear'),tf('toast.bossWake',{name:FINALS[MP.id].name}))},{t:bt,f:spawnFinal}];
   for(let i=1;i<=8;i++){const n=56+i*4;events.push({t:bt+i*150,f:()=>ringEvent(hordeKind(),n)})}addMinis(events,bt);if(modOn('sinfin'))events=endlessEvents(events,bt);events.sort((a,b)=>a.t-b.t)}
@@ -3193,6 +3192,21 @@ const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia
 function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?4:0);for(const p of gear.p)s+=(p.lv|0);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
 function buildPressure(){return 1+Math.min(.55,powerScore()/80)}
+// Pantalla llena: el arranque es suave; si el build limpia de más, sube el tope y acelera el spawn (sin pasar de MAX_EN).
+function hordeTarget(bossPhase){
+  if(bossPhase)return Math.min(MAX_EN,100+elapsed*.2);
+  let t=18+elapsed*.72+Math.max(0,elapsed-300)*.18+Math.max(0,elapsed-700)*.08;
+  if(elapsed>70)t+=Math.min(70,powerScore()*1.15+(buildPressure()-1)*45);
+  return Math.min(MAX_EN,t);
+}
+function hordeSpawnMul(bossPhase,target){
+  if(bossPhase)return .35;
+  let m=elapsed>600?.85:1;
+  if(elapsed>70)m*=1+Math.min(.55,powerScore()/100);
+  const gap=target-enemies.length;
+  if(gap>25)m*=1+Math.min(1.25,gap/75);
+  return m;
+}
 function coinWorth(base,K){
   if(!K||K.final||K.boss)return Math.max(1,Math.round(base));
   let m=charThreat()*buildPressure();
@@ -3922,7 +3936,7 @@ function kill(e){
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
   else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});pickups.push({type:'chest',x:e.x+14,y:e.y+5,t:0,pull:false,sp:0,relic:1});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)pickups.push({type:'heal',x:e.x+rand(-10,10),y:e.y+rand(-10,10),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
-  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});if(Math.random()<.3)pickups.push({type:'chest',x:e.x+8,y:e.y+4,t:0,pull:false,sp:0,relic:1});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
+  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
   else{dropGem(e.x,e.y,e.kid?K.xp*.4:K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0})}
 }
 
@@ -4011,10 +4025,7 @@ const PDEF={
 };
 const getW=id=>gear.w.find(w=>w.id===id),getP=id=>gear.p.find(p=>p.id===id);
 const pLv=id=>{const p=getP(id);return p?p.lv:0};
-function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1;i++)d.ups[i][1](p);if(w.evo)d.evo.fx(p);
-  // Ayuda de arranque solo en la daga inicial de Garrick (no escala al subir de nivel del personaje).
-  if(w.id==='dagger'&&w.track&&level<=4&&w.lv<=3){p.dmg+=1;if(w.lv<=2)p.cd*=.9}
-  return p}
+function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1;i++)d.ups[i][1](p);if(w.evo)d.evo.fx(p);return p}
 function addWeapon(id){meta.found[id]=1;saveMeta();const w={id,lv:1,evo:false,cd:.3,a:0};w.p=wparams(w);gear.w.push(w);return w}
 function recalc(){recalc0();relicStats()}
 function recalc0(){
@@ -4205,7 +4216,6 @@ function levelUp(){
   lvlFlash=1;player.beam=.6;player.inv=Math.max(player.inv,.6);
   rings.push({t:0,dur:.35,R:70,dmg:0,kb:110,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});
   for(let i=0;i<24;i++)addP(player.x+rand(-5,5),player.y+rand(-2,6),rand(-8,8),rand(-95,-40),rand(.4,.8),i%2?'#5ff0c8':'#d4fff4',0,1);
-  for(const w of gear.w)if(w.track)w.p=wparams(w);
 }
 // Arma las opciones: mejoras de lo que ya tenés, armas y pasivos nuevos (si hay casillas libres) y evoluciones.
 function buildChoices(chest){
@@ -4335,8 +4345,7 @@ function update(dt){
     else if(!finalBoss||finalBoss.dead)finalBoss=enemies.find(en=>en.K&&en.K.final&&!en.dead)||finalBoss;
   }
   const bossPhase = finalBoss && !finalBoss.dead;
-  const target=Math.min(MAX_EN,bossPhase ? (100+elapsed*0.20) : (18+elapsed*0.72+Math.max(0,elapsed-300)*0.18+Math.max(0,elapsed-700)*0.08));
-  const spawnMul = bossPhase ? 0.35 : (elapsed>600 ? 0.85 : 1.0);
+  const target=hordeTarget(bossPhase),spawnMul=hordeSpawnMul(bossPhase,target);
   spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;
   while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
