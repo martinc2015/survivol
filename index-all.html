@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 16:34 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 16:56 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3031,7 +3031,7 @@ function breakBrk(e){
   for(let i=0;i<12;i++){const a=rand(0,TAU),sp=rand(15,60);addP(e.x,mid,Math.cos(a)*sp,Math.sin(a)*sp-14,rand(.3,.6),T.leaf[i%3],70,1)}
   dropGem(e.x,e.y,T.xp);
   if(Math.random()<T.pc*MM.luck)pickups.push({type:'coin',v:1,x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});
-  if(Math.random()<T.ph*MM.berry)pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});
+  if(Math.random()<T.ph*MM.berry)dropBerry(e.x,e.y);
 }
 let state='cover',last=0,clock=0,elapsed=0,nextId=1;
 let musicPlaying=false;
@@ -3402,11 +3402,13 @@ function relicTick(dt){
 function poiScanNear(){
   poiList=[];const B=curMap(),pcx=Math.floor(player.x/CH),pcy=Math.floor(player.y/CH);
   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const cx=pcx+i,cy=pcy+j,P=sitePlan(cx,cy);if(!P||hash(cx*3.7+.5,cy*9.1+1.3)>=.5)continue;
-    const key=B.id+cx+','+cy;let s=poiState.get(key);if(!s){s={st:0,type:POI_T[P.k]||'cofre',x:cx*CH+P.x,y:cy*CH+P.y};poiState.set(key,s)}poiList.push(s)}
+    const typ=POI_T[P.k]||'cofre';if(typ==='heal'&&!healAllowed())continue;
+    const key=B.id+cx+','+cy;let s=poiState.get(key);if(!s){s={st:0,type:typ,x:cx*CH+P.x,y:cy*CH+P.y};poiState.set(key,s)}poiList.push(s)}
 }
 function poiBurst(x,y,c1,c2){for(let i=0;i<22;i++){const a=rand(0,TAU),s=rand(20,70);addP(x,y,Math.cos(a)*s,Math.sin(a)*s-20,rand(.4,.8),i%2?c1:c2,40,1)}}
 function poiUse(s){
   if(s.type==='heal'){
+    if(!healAllowed()){poiDw=-2.5;return}
     if(player.hp>=player.maxHp*.97){toast(t('poi.healName'),t('poi.healFull'));poiDw=-2.5;return}
     s.st=2;meta.stats.poi=(meta.stats.poi|0)+1;heal(Math.round(player.maxHp*.4));SFX.play('heal');poiBurst(s.x,s.y,'#5fe08a','#d4ffe0');toast(t('poi.healName'),t('poi.healDone'))}
   else if(s.type==='altar'){
@@ -3480,11 +3482,13 @@ const MODS=[
  {id:'veloz',n:['Enemigos veloces','Swift enemies'],d:['Los enemigos se mueven 20% más rápido','Enemies move 20% faster'],b:.2},
  {id:'rocosos',n:['Piel de roca','Rock hide'],d:['Los enemigos tienen 50% más de vida','Enemies have 50% more HP'],b:.25},
  {id:'horda',n:['Marea infinita','Endless tide'],d:['Aparecen 40% más enemigos','40% more enemies spawn'],b:.3},
- {id:'sincura',n:['Sin curación','No healing'],d:['Las bayas y los manantiales no curan','Berries and springs do not heal'],b:.25},
+ {id:'sincura',n:['Sin curación','No healing'],d:['No aparecen bayas ni manantiales','No berries or springs appear'],b:.25},
  {id:'cristal',n:['Alma de cristal','Glass soul'],d:['Empezás con la mitad de vida máxima','Start with half max HP'],b:.35},
  {id:'sinfin',n:['Modo sin fin','Endless mode'],d:['Sin jefe final: sobreviví todo lo que puedas','No final boss: survive as long as you can'],b:.1},
  {id:'diario',n:['Desafío del día','Daily challenge'],d:['Dos modificadores del día; +15 monedas la primera vez que resistís 5 minutos','Two daily modifiers; +15 coins the first time you last 5 minutes'],b:.15}];
 let MOD={spd:1,heal:1,spawn:1,hp:1,mul:1,cristal:0};
+const healAllowed=()=>MOD.heal>0;
+function dropBerry(x,y,jit){if(!healAllowed())return;pickups.push({type:'heal',x:x+(jit?rand(-jit,jit):0),y:y+(jit?rand(-jit,jit):0),t:jit?rand(0,9):0,pull:false,sp:0})}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dailyIds(){let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const ids=['veloz','rocosos','horda','sincura','cristal'],a=h%5;return[ids[a],ids[(a+1+((h>>3)%4))%5]]}
 const modOn=id=>!!(meta.mods&&meta.mods[id]);
@@ -3726,7 +3730,7 @@ function skillTick(dt){
 // ---- Mercader errante ----
 let merch=null;
 const SHOP=[
- {id:'pocion',ic:'berry',c:8,n:['Poción','Potion'],d:['Curás 60% de tu vida','Heal 60% of your HP'],fn(){heal(Math.round(player.maxHp*.6))}},
+ {id:'pocion',ic:'berry',c:8,n:['Poción','Potion'],d:['Curás 60% de tu vida','Heal 60% of your HP'],can:()=>healAllowed(),fn(){heal(Math.round(player.maxHp*.6))}},
  {id:'escudo',ic:'mirror',c:10,n:['Escudo de feria','Fair shield'],d:['+1 carga de escudo','+1 shield charge'],fn(){shieldLeft++}},
  {id:'vida',ic:'heart',c:12,n:['Corazón de cristal','Crystal heart'],d:['+15 de vida máxima','+15 max HP'],fn(){player.maxHp+=15;heal(15)}},
  {id:'barajas',ic:'chest',c:6,n:['Mazo marcado','Marked deck'],d:['+3 barajadas gratis','+3 free rerolls'],fn(){freeRerolls+=3}},
@@ -3940,9 +3944,9 @@ function kill(e){
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
-  else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});pickups.push({type:'chest',x:e.x+14,y:e.y+5,t:0,pull:false,sp:0,relic:1});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)pickups.push({type:'heal',x:e.x+rand(-10,10),y:e.y+rand(-10,10),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
-  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0});if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
-  else{dropGem(e.x,e.y,e.kid?K.xp*.4:K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)pickups.push({type:'heal',x:e.x,y:e.y,t:0,pull:false,sp:0})}
+  else if(e.boss){dropGem(e.x,e.y,K.xp);pickups.push({type:'chest',x:e.x,y:e.y,t:0,pull:false,sp:0});pickups.push({type:'chest',x:e.x+14,y:e.y+5,t:0,pull:false,sp:0,relic:1});for(let i=0;i<12;i++)pickups.push({type:'coin',v:K.coin[1],x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});for(let i=0;i<5;i++)dropBerry(e.x,e.y,10);if(Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
+  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
+  else{dropGem(e.x,e.y,e.kid?K.xp*.4:K.xp);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<K.coin[0]*MM.luck)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.01*MM.berry)dropBerry(e.x,e.y)}
 }
 
 /* ---------- Arsenal: armas con niveles, pasivos y evoluciones ---------- */
@@ -4248,7 +4252,7 @@ function buildChoices(chest){
   if(chest&&evo.length)return evo.slice(0,3);
   const out=evo.slice(0,1);
   while(out.length<3&&pool.length){let tot=0;for(const c of pool)tot+=c.wt;let r=Math.random()*tot,i=0;for(;i<pool.length-1;i++)if((r-=pool[i].wt)<=0)break;out.push(pool.splice(i,1)[0])}
-  for(const f of ['heal','gold'])if(out.length<3)out.push({type:f});
+  for(const f of ['heal','gold'])if(out.length<3&&(f!=='heal'||healAllowed()))out.push({type:f});
   return out;
 }
 function applyChoice(o){
