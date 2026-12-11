@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:59 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 01:26 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3037,7 +3037,7 @@ let musicPlaying=false;
 let selectedChar='farolera';
 const CHARS=[
  {id:'farolera',name:'La Farolera',sprite:NEWCH.farolera.f,spritel:NEWCH.farolera.l,hp:17,speedMul:1.0,fireRateMul:0.85,weapon:'spark',bonus:{sparkDmg:1.05},desc:'La protagonista original. Equilibrada y versátil.',lore:'Guardiana del último farol del bosque. Mientras su luz siga encendida, las sombras no se atreven a acercarse demasiado.',skill:'Farol certero: +5% de daño de las chispas.',threat:1},
- {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.10,fireRateMul:1.02,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas rápidas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
+ {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.08,fireRateMul:0.96,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas rápidas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
  {id:'guardian',name:'Conde Valerian, el Vampiro',sprite:NEWCH.guardian.f,spritel:NEWCH.guardian.l,hp:20,speedMul:1.08,fireRateMul:0.68,weapon:'pulse',bonus:{hp:5,regen:.25},desc:'Cazador veloz. Rápido pero dispara menos.',lore:'Un noble nocturno que pactó con la noche. Se mueve ligero y su pulso de luz hiere a los enemigos y se alimenta de ellos.',skill:'Sed de sangre: +5 HP máx y +2,5 de regeneración.',threat:1},
  {id:'elfa',name:'Elowen, la Arquera',price:100,sprite:NEWCH.elfa.f,spritel:NEWCH.elfa.l,hp:14,speedMul:1.12,fireRateMul:1.0,weapon:'arco',bonus:{},desc:'Arquera ágil. Dispara abanicos de flechas.',lore:'Criada entre los árboles más antiguos, Elowen no falla un tiro. Sus flechas cantan al cruzar el aire y rara vez se detienen en el primer enemigo.',skill:'Ojo de halcón: se mueve un 12% más rápido.',threat:1.05},
  {id:'maga',name:'Morgana, la Hechicera',price:150,sprite:NEWCH.maga.f,spritel:NEWCH.maga.l,hp:14,speedMul:.95,fireRateMul:.9,weapon:'fuego',bonus:{},desc:'Frágil pero explosiva. Bolas de fuego en área.',lore:'Morgana aprendió que la luz no siempre alcanza: a veces hay que prender fuego a la oscuridad. Sus conjuros arrasan zonas enteras.',skill:'Pirómana: sus explosiones queman en área.',threat:1.05},
@@ -3171,6 +3171,7 @@ function resetGame(){
 player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:0,dx:0,dy:0,ax:1,ay:0,spr:ch.sprite[0],charSpeedMul:ch.speedMul*MM.spd,charFireRateMul:ch.fireRateMul*MM.rate,charRegen:(ch.bonus.regen||0)+MM.regen,charSparkMul:ch.bonus.sparkDmg||1};
 gear={w:[],p:[]};recalc();
 addWeapon(ch.weapon||'spark');
+  if(selectedChar==='rastreador'){const rw=getW('dagger');if(rw)rw.track=1}
   enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];
   {const MP=curMap(),bt=MP.bossT,k1=hordeKind(),k2=hordeKind(k1),k3=hordeKind(k2);events=[{t:110+((Math.random()*30)|0),f:()=>ringEvent(k1,46)},{t:200,f:()=>spawnGuardian(900)},{t:350+((Math.random()*40)|0),f:()=>ringEvent(k2,56)},{t:430+((Math.random()*30)|0),f:()=>ringEvent(k3,50)},{t:340+((Math.random()*60)|0),f:()=>spawnGuardian(1300)},{t:500,f:()=>spawnGuardian(1800)},{t:bt-30,f:()=>toast(t('toast.bossNear'),tf('toast.bossWake',{name:FINALS[MP.id].name}))},{t:bt,f:spawnFinal}];
   for(let i=1;i<=8;i++){const n=56+i*4;events.push({t:bt+i*150,f:()=>ringEvent(hordeKind(),n)})}addMinis(events,bt);if(modOn('sinfin'))events=endlessEvents(events,bt);events.sort((a,b)=>a.t-b.t)}
@@ -3952,7 +3953,7 @@ const WDEF={
          ['+1 chispa por disparo',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],['+6 de daño',p=>p.dmg+=6]],
     evo:{need:'mecha',name:'Tormenta de chispas',desc:'Dispara casi sin pausa chispas grandes que atraviesan enemigos',fx:p=>{p.cd*=.55;p.dmg+=4;p.pierce++;p.size=1.7}}},
   dagger:{name:'Dagas de luz',icon:'dagger',tag:'Lanza dagas veloces al enemigo más cercano',
-    base:{dmg:8,cd:.8,amount:1,pierce:0,speed:300,life:.75},
+    base:{dmg:6,cd:1,amount:1,pierce:0,speed:300,life:.75},
     ups:[['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['+1 daga',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],
          ['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['Atraviesan +1 enemigo',p=>p.pierce++]],
     evo:{need:'pluma',name:'Mil dagas',desc:'Un torrente continuo de dagas de luz',fx:p=>{p.cd=.35;p.dmg+=3}}},
@@ -4026,7 +4027,10 @@ const PDEF={
 };
 const getW=id=>gear.w.find(w=>w.id===id),getP=id=>gear.p.find(p=>p.id===id);
 const pLv=id=>{const p=getP(id);return p?p.lv:0};
-function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1;i++)d.ups[i][1](p);if(w.evo)d.evo.fx(p);return p}
+function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1;i++)d.ups[i][1](p);if(w.evo)d.evo.fx(p);
+  // Ayuda de arranque solo en la daga inicial de Garrick (no escala al subir de nivel del personaje).
+  if(w.id==='dagger'&&w.track&&level<=4&&w.lv<=3){p.dmg+=1;if(w.lv<=2)p.cd*=.9}
+  return p}
 function addWeapon(id){meta.found[id]=1;saveMeta();const w={id,lv:1,evo:false,cd:.3,a:0};w.p=wparams(w);gear.w.push(w);return w}
 function recalc(){recalc0();relicStats()}
 function recalc0(){
@@ -4217,6 +4221,7 @@ function levelUp(){
   lvlFlash=1;player.beam=.6;player.inv=Math.max(player.inv,.6);
   rings.push({t:0,dur:.35,R:70,dmg:0,kb:110,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});
   for(let i=0;i<24;i++)addP(player.x+rand(-5,5),player.y+rand(-2,6),rand(-8,8),rand(-95,-40),rand(.4,.8),i%2?'#5ff0c8':'#d4fff4',0,1);
+  for(const w of gear.w)if(w.track)w.p=wparams(w);
 }
 // Arma las opciones: mejoras de lo que ya tenés, armas y pasivos nuevos (si hay casillas libres) y evoluciones.
 function buildChoices(chest){
