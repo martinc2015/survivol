@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:06 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:35 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3632,7 +3632,7 @@ const SKILLS={
  capitan:{ic:'frasco',cd:18,n:['Barril de ron','Rum barrel'],d:['Un barril estalla a tu lado y recuperás 15% de vida','A barrel bursts beside you and you recover 15% HP'],fn(){
    explode(player.x,player.y,55,50,'mint');heal(Math.round(player.maxHp*.15))}},
  minero:{ic:'pico',cd:17,n:['Temblor','Tremor'],d:['Golpe al suelo que daña y aleja a todos los cercanos','A ground slam that hurts and pushes everyone nearby'],fn(){ringHit(110,30,'violet',340);shake=Math.max(shake,6)}}};
-let skillCd=6,skillMax=14,skillDash=null,skillHint=1.2;
+let skillCd=6,skillMax=14,skillDash=null,skillHint=1.2,guardCd=0;
 const curSkill=()=>SKILLS[selectedChar]||SKILLS.farolera;
 function armSkill(opening){const S=curSkill();skillMax=S.cd;skillCd=opening?Math.min(6,skillMax):skillMax}
 function useSkill(){if(state!=='playing'||skillCd>0||!player)return;const S=curSkill();S.fn();armSkill(false);SFX.play('evolve')}
@@ -3782,7 +3782,7 @@ function extraTick(dt){
   zoneTick(dt);skillTick(dt);merchTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4087,7 +4087,7 @@ function weapons(dt){
   for(const rg of rings){
     rg.t+=dt;const k=Math.min(1,rg.t/rg.dur),cur=rg.R*(1-Math.pow(1-k,3));rg.cur=cur;
     if(rg.follow){rg.x=player.x;rg.y=player.y}
-    if(k<1)query(rg.x,rg.y,cur,e=>{
+    if(!rg.guard&&k<1)query(rg.x,rg.y,cur,e=>{
       if(rg.hits.has(e.id))return;const dx=e.x-rg.x,dy=e.y-rg.y,d2=dx*dx+dy*dy,rr=cur+e.r;if(d2>rr*rr)return;
       rg.hits.add(e.id);const d=Math.sqrt(d2)||1;
       if(rg.dmg>0){damageEnemy(e,rg.dmg*stats.dmg,dx/d*rg.kb,dy/d*rg.kb);if(rg.heal&&!e.brk&&rg.healed<rg.heal){rg.healed++;heal(1)}}
@@ -4211,6 +4211,29 @@ function hurtPlayer(d){
 }
 
 /* ---------- Bucle ---------- */
+// Guarda: en los niveles 1 a 3, quien no tiene arma de área aleja a los bichos que ya lo tocan. No hace daño.
+const GUARD_AREA={pulse:1,orb:1,espada:1,pico:1,zarza:1};
+function guardTick(dt){
+  if(level>=4||!player){guardCd=0;return}
+  for(const w of gear.w)if(GUARD_AREA[w.id]){guardCd=0;return}
+  if(guardCd>0){guardCd-=dt;return}
+  const hit=[];
+  query(player.x,player.y,52,e=>{
+    if(e.dead||e.brk||e.boss||!e.K||e.K.final||e.K.jefe)return;
+    const dx=e.x-player.x,dy=e.y-player.y,rr=34+e.r;
+    if(dx*dx+dy*dy<rr*rr)hit.push(e);
+  });
+  if(!hit.length)return;
+  guardCd=2.2;
+  rings.push({t:0,dur:.22,R:44,dmg:0,kb:0,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:false,guard:1});
+  for(const e of hit){
+    let dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);
+    if(d<1){const a=(e.id%7)*0.9;dx=Math.cos(a);dy=Math.sin(a);d=1}
+    const q=nudgeFree(e.x+dx/d*44,e.y+dy/d*44,Math.max(3,e.r*.65));
+    e.x=q[0];e.y=q[1];
+  }
+  for(let i=0;i<8;i++){const a=i/8*TAU;addP(player.x,player.y,Math.cos(a)*80,Math.sin(a)*80,.22,'#5ff0c8',0,1)}
+}
 function update(dt){
   elapsed+=dt;if(winT>0){winT-=dt;if(winT<=0){finish(true);return}}
   player.inv=Math.max(0,player.inv-dt);hurtFlash=Math.max(0,hurtFlash-dt);lvlFlash=Math.max(0,lvlFlash-dt*2.5);shake=Math.max(0,shake-dt*18);player.beam=Math.max(0,player.beam-dt);
@@ -4239,7 +4262,7 @@ function update(dt){
   spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;
   while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
-  updateEnemies(dt);updateEShots(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();
+  updateEnemies(dt);updateEShots(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();guardTick(dt);
   if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg);if(state!=='playing')return}}
   weapons(dt);
   enemies=compact(enemies,e=>!e.dead);brks=compact(brks,b=>!b.dead);
