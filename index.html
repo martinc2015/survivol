@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:42 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:59 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -611,7 +611,7 @@ const DATA_EN={
  },
  chars:{
   farolera:{name:'The Lantern Girl',desc:'The original protagonist. Balanced and versatile.',lore:'Guardian of the last lantern in the forest. As long as her light stays on, the shadows do not dare come too close.',skill:'True lantern: +5% spark damage.'},
-  rastreador:{name:'Garrick, the Tracker',desc:'Fast attacker. Shoots more than the rest.',lore:'A lone hunter who knows every trail in the forest. His light daggers never lose their prey.',skill:'Step through shadows: shoots faster than the rest.'},
+  rastreador:{name:'Garrick, the Tracker',desc:'Agile at close range. Fast daggers and a dodge to slip the ring.',lore:'A lone hunter who knows every trail in the forest. His light daggers never lose their prey.',skill:'Step through shadows: a short dash to escape the horde.'},
   guardian:{name:'Count Valerian, the Vampire',desc:'Swift hunter. Fast but shoots less.',lore:'A nocturnal noble who made a pact with the night. He moves lightly, and his light pulse wounds enemies and feeds on them.',skill:'Blood thirst: +5 max HP and +2.5 regeneration.'},
   elfa:{name:'Elowen, the Archer',desc:'Agile archer. Fires fans of arrows.',lore:'Raised among the oldest trees, Elowen never misses. Her arrows sing through the air and rarely stop at the first enemy.',skill:'Hawk eye: moves 12% faster.'},
   maga:{name:'Morgana, the Sorceress',desc:'Fragile but explosive. Area fireballs.',lore:'Morgana learned that light does not always reach: sometimes you must set the darkness on fire. Her spells raze entire areas.',skill:'Pyromaniac: her explosions burn in an area.'},
@@ -3037,7 +3037,7 @@ let musicPlaying=false;
 let selectedChar='farolera';
 const CHARS=[
  {id:'farolera',name:'La Farolera',sprite:NEWCH.farolera.f,spritel:NEWCH.farolera.l,hp:17,speedMul:1.0,fireRateMul:0.85,weapon:'spark',bonus:{sparkDmg:1.05},desc:'La protagonista original. Equilibrada y versátil.',lore:'Guardiana del último farol del bosque. Mientras su luz siga encendida, las sombras no se atreven a acercarse demasiado.',skill:'Farol certero: +5% de daño de las chispas.',threat:1},
- {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.06,fireRateMul:0.90,weapon:'dagger',bonus:{},desc:'Atacante rápido. Dispara más que el resto.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: dispara más rápido que el resto.',threat:1.02},
+ {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.10,fireRateMul:1.02,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas rápidas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
  {id:'guardian',name:'Conde Valerian, el Vampiro',sprite:NEWCH.guardian.f,spritel:NEWCH.guardian.l,hp:20,speedMul:1.08,fireRateMul:0.68,weapon:'pulse',bonus:{hp:5,regen:.25},desc:'Cazador veloz. Rápido pero dispara menos.',lore:'Un noble nocturno que pactó con la noche. Se mueve ligero y su pulso de luz hiere a los enemigos y se alimenta de ellos.',skill:'Sed de sangre: +5 HP máx y +2,5 de regeneración.',threat:1},
  {id:'elfa',name:'Elowen, la Arquera',price:100,sprite:NEWCH.elfa.f,spritel:NEWCH.elfa.l,hp:14,speedMul:1.12,fireRateMul:1.0,weapon:'arco',bonus:{},desc:'Arquera ágil. Dispara abanicos de flechas.',lore:'Criada entre los árboles más antiguos, Elowen no falla un tiro. Sus flechas cantan al cruzar el aire y rara vez se detienen en el primer enemigo.',skill:'Ojo de halcón: se mueve un 12% más rápido.',threat:1.05},
  {id:'maga',name:'Morgana, la Hechicera',price:150,sprite:NEWCH.maga.f,spritel:NEWCH.maga.l,hp:14,speedMul:.95,fireRateMul:.9,weapon:'fuego',bonus:{},desc:'Frágil pero explosiva. Bolas de fuego en área.',lore:'Morgana aprendió que la luz no siempre alcanza: a veces hay que prender fuego a la oscuridad. Sus conjuros arrasan zonas enteras.',skill:'Pirómana: sus explosiones queman en área.',threat:1.05},
@@ -3952,7 +3952,7 @@ const WDEF={
          ['+1 chispa por disparo',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],['+6 de daño',p=>p.dmg+=6]],
     evo:{need:'mecha',name:'Tormenta de chispas',desc:'Dispara casi sin pausa chispas grandes que atraviesan enemigos',fx:p=>{p.cd*=.55;p.dmg+=4;p.pierce++;p.size=1.7}}},
   dagger:{name:'Dagas de luz',icon:'dagger',tag:'Lanza dagas veloces al enemigo más cercano',
-    base:{dmg:6,cd:1,amount:1,pierce:0,speed:300,life:.75},
+    base:{dmg:8,cd:.8,amount:1,pierce:0,speed:300,life:.75},
     ups:[['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['+1 daga',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],
          ['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['Atraviesan +1 enemigo',p=>p.pierce++]],
     evo:{need:'pluma',name:'Mil dagas',desc:'Un torrente continuo de dagas de luz',fx:p=>{p.cd=.35;p.dmg+=3}}},
