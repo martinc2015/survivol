@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:35 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 00:42 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3582,6 +3582,67 @@ function endRecords(){
 let combo=0,comboT=0,comboBest=0;
 const comboMul=()=>1+Math.min(.35,combo*.005);
 function comboKill(){combo++;comboT=4;if(combo>comboBest)comboBest=combo;if(combo%25===0){toast(t('combo.name'),tf('combo.up',{n:combo,p:Math.round((comboMul()-1)*100)}));SFX.play('pick')}}
+// Racha sin golpe: barra que sube si no te tocan; al llenarse paga monedas o una barajada gratis.
+const SAFE_STREAK_NEED=14;
+let safeAcc=0,safePay=0;
+function safeStreakReset(){safeAcc=0}
+function safeStreakTick(dt){
+  if(state!=='playing'||!player||player.inv>0)return;
+  safeAcc+=dt;
+  if(safeAcc<SAFE_STREAK_NEED)return;
+  safeAcc=0;safePay=(safePay+1)%3;
+  if(safePay===1){freeRerolls++;toast(t('flow.safeT'),t('flow.safeReroll'));SFX.play('chest')}
+  else{addCoins(10+Math.min(8,level));toast(t('flow.safeT'),t('flow.safeCoin'));SFX.play('pick')}
+  for(let i=0;i<10;i++){const a=i/10*TAU;addP(player.x,player.y,Math.cos(a)*70,Math.sin(a)*70,.28,i%2?'#ffe2a8':'#fff6cf',0,1)}
+}
+// Marea: sin más bichos, unos segundos tiran la horda hacia vos.
+let tideWait=20,tideSqueeze=0;
+function tideTick(dt){
+  if(state!=='playing'||!player||elapsed<100||enemies.length<28||(finalBoss&&!finalBoss.dead))return;
+  if(tideSqueeze>0){tideSqueeze-=dt;return}
+  tideWait-=dt;
+  if(tideWait>0)return;
+  tideSqueeze=7;tideWait=16;
+  toast(t('flow.tideT'),t('flow.tideD'));SFX.play('alarm');
+}
+// Presa marcada en la masa.
+let preyId=0,preyT=0,preyCd=22;
+function preyTick(dt){
+  if(state!=='playing'||!player||elapsed<75)return;
+  if(preyId){
+    preyT-=dt;
+    const e=enemies.find(q=>q.id===preyId&&!q.dead);
+    if(!e){preyId=0;preyT=0;return}
+    if(preyT<=0){
+      e.prey=0;preyId=0;preyT=0;preyCd=28;
+      toast(t('flow.preyFailT'),t('flow.preyFailD'));SFX.play('skip');
+      for(let i=0;i<3&&enemies.length<MAX_EN;i++){const a=rand(0,TAU),R=rand(72,108);pushEnemy(makeEnemy(pickKind(),player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}
+    }
+    return;
+  }
+  preyCd-=dt;
+  if(preyCd>0||enemies.length<12||winT>0)return;
+  const cand=enemies.filter(q=>!q.dead&&!q.brk&&!q.boss&&!q.K.final&&!q.K.jefe&&!q.prey);
+  if(!cand.length)return;
+  const e=cand[(Math.random()*cand.length)|0];
+  const d=Math.hypot(e.x-player.x,e.y-player.y);
+  if(d<55||d>240)return;
+  e.prey=1;preyId=e.id;preyT=9;preyCd=32+rand(0,14);
+  toast(t('flow.preyT'),t('flow.preyD'));SFX.play('alarm');
+}
+function preyReward(e){
+  e.prey=0;preyId=0;preyT=0;preyCd=26;
+  addCoins(8+Math.min(10,level));
+  for(const o of enemies){
+    if(o.dead||o===e||o.brk||o.boss||o.K.final)continue;
+    const dx=o.x-player.x,dy=o.y-player.y,d=Math.hypot(dx,dy)||1;
+    if(d>150)continue;
+    const q=nudgeFree(o.x+dx/d*38,o.y+dy/d*38,Math.max(3,o.r*.65));
+    o.x=q[0];o.y=q[1];
+  }
+  toast(t('flow.preyWinT'),t('flow.preyWinD'));SFX.play('pick');
+  for(let i=0;i<12;i++)addP(e.x,e.y,rand(-50,50),rand(-50,50),.35,i%2?'#ffcf5a':'#fff0b0',0,2);
+}
 // ---- Zonas de terreno propias de cada mapa ----
 const ZONE_K={bosque:'claro',desierto:'arena',selva:'veneno',frondoso:'sombra'};
 const ZC={claro:['rgba(120,255,160,.2)','rgba(220,255,200,.55)'],arena:['rgba(70,45,10,.42)','rgba(200,160,90,.6)'],veneno:['rgba(110,190,40,.42)','rgba(210,255,90,.65)'],sombra:['rgba(30,10,60,.5)','rgba(160,110,230,.55)']};
@@ -3598,7 +3659,7 @@ function zoneScan(){zones=[];zoneKey=Math.floor(player.x/CH)+','+Math.floor(play
 // Daño del pantano venenoso: respeta modo prueba, invulnerabilidad temporal, escudo y revivir.
 function poisonHurt(d){
   if(player._testInv||player.inv>0)return;
-  if(player.hp-d>0){player.hp-=d;hurtFlash=Math.max(hurtFlash,.06);return}
+  if(player.hp-d>0){player.hp-=d;safeStreakReset();hurtFlash=Math.max(hurtFlash,.06);return}
   hurtPlayer(Math.ceil(player.hp)+1); // golpe letal: escudo, revivir o derrota por el camino normal
 }
 function zoneTick(dt){
@@ -3774,6 +3835,8 @@ function drawHudExtras(){
   // En pantallas angostas los contadores bajan a y=22/32 (drawHUD): el combo va debajo de ellos.
   if(combo>=3){const rx=W-6,y0=W<260?44:24;text(String(combo),rx,y0,F.big,1);vc.fillStyle='#000';vc.fillRect(rx-40,y0+12,40,3);vc.fillStyle='#ff9a3a';vc.fillRect(rx-39,y0+13,Math.round(38*Math.max(0,comboT/4)),1);
     text('+'+Math.round((comboMul()-1)*100)+'%',rx,y0+17,F.hud,1)}
+  if(state==='playing'&&safeAcc>.08){const bx=6,by=W<260?52:20,bw=46,k=Math.min(1,safeAcc/SAFE_STREAK_NEED);frame(bx,by,bw,5);fillBar(bx+1,by+1,bw-2,3,k,'#a8ffe8','#3fd3b4','#1b8a76','#0c1d1c',0)}
+  if(state==='playing'&&preyT>0&&preyId){const pw=52,px=((W-pw)>>1),py=W<260?6:4;frame(px,py,pw,4);fillBar(px+1,py+1,pw-2,2,Math.max(0,preyT/9),'#ffcf5a','#e08a35','#8a4a1c','#2a1606',0)}
   if(poiAm){const k=Math.min(1,poiAm.t/22),w=64,x=((W-w)>>1),y=H-18;vc.fillStyle='#000';vc.fillRect(x-1,y-1,w+2,6);vc.fillStyle='#3a2a10';vc.fillRect(x,y,w,4);vc.fillStyle='#ffcf5a';vc.fillRect(x,y,Math.round(w*k),4);vc.fillStyle='#fff0b0';vc.fillRect(x,y,Math.round(w*k),1)}
   drawSkillHud();
 }
@@ -3795,13 +3858,18 @@ function collectRunes(){
 function extraTick(dt){
   if(combo>0){comboT-=dt;if(comboT<=0)combo=0}
   collectRunes();
-  zoneTick(dt);skillTick(dt);merchTick(dt);
+  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
+ 'flow.tideT':['Marea','Tide'],'flow.tideD':['La horda se aprieta unos segundos sin traer más cuerpos','The horde tightens for a few seconds without more bodies'],
+ 'flow.preyT':['Presa marcada','Marked prey'],'flow.preyD':['Matala a tiempo: monedas y respiro','Kill it in time: coins and breathing room'],
+ 'flow.preyWinT':['Presa cazada','Prey down'],'flow.preyWinD':['Monedas y la masa se corre un paso','Coins and the horde steps back'],
+ 'flow.preyFailT':['Se escapó la presa','Prey escaped'],'flow.preyFailD':['Llegan refuerzos a tu alrededor','Reinforcements close in around you'],
+ 'flow.safeT':['Intocable','Untouchable'],'flow.safeCoin':['Seguís ileso: monedas extra','Still untouched: bonus coins'],'flow.safeReroll':['Seguís ileso: barajada gratis','Still untouched: free reroll'],
  'zone.claro':['Claro de luna','Moonlit glade'],'zoneD.claro':['Recuperás vida mientras estés dentro','Recover HP while inside'],
  'zone.arena':['Arenas movedizas','Quicksand'],'zoneD.arena':['Te movés más lento dentro','You move slower inside'],
  'zone.veneno':['Charco venenoso','Poison pool'],'zoneD.veneno':['Te quita vida mientras estés dentro','Drains your HP while inside'],
@@ -3827,6 +3895,10 @@ function updateEnemies(dt){
     else if(m==='fly'){const w=Math.sin(e.t*4+e.id)*.55,px=-uy,py=ux;ux+=px*w;uy+=py*w}
     else if(m==='float'){const w=Math.sin(e.t*2.3+e.id)*.35,px=-uy,py=ux;ux+=px*w;uy+=py*w}
     e.x+=(ux*sp+e.kx)*dt;e.y+=(uy*sp+e.ky)*dt;
+    if(tideSqueeze>0&&!e.boss&&!e.K.final){
+      const tdx=player.x-e.x,tdy=player.y-e.y,td=Math.hypot(tdx,tdy)||1;
+      if(td>50&&td<195){const k=34*dt*(tideSqueeze/7);e.x+=tdx/td*k;e.y+=tdy/td*k}
+    }
     if(!FLY_MODE[e.K.mode])collideActor(e,Math.max(3,e.r*.65));
     if(tr){
       if(tr==='regen'){if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.035*dt)}
@@ -3859,6 +3931,7 @@ function damageEnemy(e,dmg,kx,ky){
 }
 function kill(e){
   if(e.brk){breakBrk(e);return}
+  if(e.prey||e.id===preyId)preyReward(e);
   e.dead=true;kills++;if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
@@ -4226,7 +4299,7 @@ function updateFx(dt){
 function hurtPlayer(d){
   if(player._testInv)return;
   if(shieldLeft>0){shieldLeft--;player.inv=1.0;hurtFlash=.15;SFX.play('pick');toast(t('toast.shield'),t('toast.shieldAbsorb')+(shieldLeft?tf('toast.shieldLeft',{n:shieldLeft}):''));for(let i=0;i<12;i++)addP(player.x,player.y,rand(-60,60),rand(-60,60),rand(.25,.45),i%2?'#c49aff':'#f1ddff',0,1);return}
-  d=Math.max(1,Math.round(d*MM.armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*.4)));player.hp-=d;relicHurt();SFX.play('hurt');player.inv=1.0+MM.inv;hurtFlash=.35;shake=Math.max(shake,3.5);
+  d=Math.max(1,Math.round(d*MM.armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*.4)));player.hp-=d;safeStreakReset();relicHurt();SFX.play('hurt');player.inv=1.0+MM.inv;hurtFlash=.35;shake=Math.max(shake,3.5);
   for(let i=0;i<8;i++)addP(player.x,player.y,rand(-60,60),rand(-70,10),rand(.25,.45),'#ff5b6a',90,1);
   if(player.hp<=0){
     if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast(t('toast.revive'),t('toast.reviveDesc'));
@@ -4451,7 +4524,7 @@ function render(){
     if(o===player)drawPlayer(ox,oy);
     else if(o.ptype){const s=o.spr;o.dx=Math.round(o.x-ox-s.w/2);o.dy=Math.round(o.y-oy-s.h+1);vc.drawImage(s.base,o.dx,o.dy)}
     else if(o.brk)vc.drawImage(o.flash>0?o.spr.white:o.spr.base,o.dx+(o.flash>0?(Math.random()*3|0)-1:0),o.dy);
-    else{const fw=o.fr.w*vs,fh=o.fr.h*vs,dx=Math.round(o.dx+(o.fr.w-fw)/2),dy=Math.round(o.dy+(o.fr.h-fh)/2);if(o.K&&(o.K.elite||o.K.jefe)){vc.fillStyle=o.K.jefe?'#ff5a3a':'#ffd45a';vc.fillRect(dx-1,dy-3,fw+2,2)}vc.drawImage(o.flash>0?o.fr.white:o.fr.base,dx,dy,fw,fh)}
+    else{const fw=o.fr.w*vs,fh=o.fr.h*vs,dx=Math.round(o.dx+(o.fr.w-fw)/2),dy=Math.round(o.dy+(o.fr.h-fh)/2);if(o.K&&(o.K.elite||o.K.jefe)){vc.fillStyle=o.K.jefe?'#ff5a3a':'#ffd45a';vc.fillRect(dx-1,dy-3,fw+2,2)}if(o.prey){vc.fillStyle='#ff9a3a';vc.fillRect(dx+(fw>>1)-2,dy-6,4,4);vc.fillRect(dx-1,dy-3,fw+2,2)}vc.drawImage(o.flash>0?o.fr.white:o.fr.base,dx,dy,fw,fh)}
   }
   for(const q of eshots){const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x<-4||x>W+4||y<-4||y>H+4)continue;vc.fillStyle=q.col;vc.fillRect(x-1,y-1,3,3);vc.fillStyle='#fff';vc.fillRect(x,y,1,1)}
   drawFog(ox,oy);
