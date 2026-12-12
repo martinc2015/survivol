@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 17:15 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 21:06 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -519,9 +519,12 @@ const TR={
  'cfg.remember':['Para recordar','For reference'],'cfg.controls':['Controles','Controls'],'cfg.move':['Moverte','Move'],
  'cfg.skillKey':['Habilidad del personaje','Character skill'],'cfg.keysArrows':['o flechas','or arrows'],'cfg.pauseKey':['Pausa','Pause'],'cfg.soundMusicKey':['Sonido / Música','Sound / Music'],'cfg.fullKey':['Pantalla completa','Fullscreen'],
  'cfg.choose':['Elegir mejora','Choose upgrade'],'cfg.or':['o','or'],'cfg.progress':['Tu progreso','Your progress'],'cfg.bank':['Monedas en el banco','Coins in the bank'],
- 'cfg.bought':['Mejoras compradas','Upgrades bought'],'cfg.wipe':['Borrar progreso','Delete progress'],
+ 'cfg.bought':['Mejoras compradas','Upgrades bought'], 'cfg.wipe':['Borrar progreso','Delete progress'],
  'cfg.wipeDesc':['Quita monedas, mejoras, estrellas, logros e ítems','Removes coins, upgrades, stars, achievements and items'],
  'cfg.wipeConfirm':['¿Seguro? Confirmar','Sure? Confirm'],'cfg.wipeBtn':['Borrar','Delete'],
+ 'cfg.wipeUps':['Resetear mejoras','Reset upgrades'],
+ 'cfg.wipeUpsDesc':['Solo quita las mejoras del libro (para pruebas). Deja monedas y desbloqueos','Only clears book upgrades (for testing). Keeps coins and unlocks'],
+ 'cfg.wipeUpsBtn':['Resetear','Reset'],
  'cfg.settingsHead':['Ajustes','Settings'],'cfg.reset':['Restablecer ajustes','Reset settings'],'cfg.resetDesc':['Vuelve todo a lo original','Restores everything to default'],'cfg.resetBtn':['Restablecer','Reset'],
  // Avisos durante la partida
  'toast.surrounded':['¡Te rodean!','They surround you!'],'toast.horde':['Una horda cierra el círculo: {name}','A horde closes the circle: {name}'],
@@ -993,6 +996,8 @@ const I_EYE=[".......","..KKK..",".KWeWK.","KWeEeWK",".KWeWK.","..KKK..","......
 const I_SAP=["...g...","..gNg..",".gNnNg.",".GNnNG.",".GNNNG.","..GGG..","......."];
 const I_BOOTS=["..RRR..","..RrR..","..RrR..","..RrRR.",".gRrrrR",".RRRRRR","......."];
 const I_MAGNET=[".mm.mm.",".SS.SS.",".SS.SS.",".SS.SS.",".SSSSS.","..sss..","......."];
+// Ícono de racha ilesa (barra de supervivencia): aura menta, distinto del escudo/espejo.
+const I_SAFE=["...J...","..JiJ..",".JiNiJ.","JNiiiNJ",".JiNiJ.","..JiJ..","...J..."];
 // Bolsita de cuero (botín extra de jefes y subjefes)
 const POUCH=["...KoK...","..KoooK..","...KdK...","..KRRRK..",".KrrrrrK.","KrrRrRrrK","KrrrOrrrK","KrRrrrRrK",".KKKKKKK."];
 // Cofre que deja el guardián
@@ -1104,7 +1109,7 @@ const GEM={s:sp(GEM_S),v:sp(GEM_S,{J:'#b07aff',i:'#f1ddff',j:'#5b3a99'}),l:sp(GE
 const ICON={heart:sp(HEART),skull:sp(SKULL),moon:sp(MOON),coin:sp(COIN),berry:sp(BERRY),spark:sp(I_SPARK),pulse:sp(I_PULSE),moth:FLY[0],
   dagger:sp(I_DAGGER),hoz:sp(I_HOZ),prisma:sp(I_PRISM),rayo:sp(I_BOLT),oil:sp(I_OIL),wick:sp(I_WICK),lens:sp(I_LENS),feather:sp(I_FEATHER),
   mirror:sp(I_MIRROR),tip:sp(I_TIP),eye:sp(I_EYE),heartwood:sp(HEART,{Z:'#a07e58',h:'#e0c27a',z:'#735840'}),sap:sp(I_SAP),boots:sp(I_BOOTS),
-  magnet:sp(I_MAGNET),chest:sp(CHEST),pouch:sp(POUCH),arco:sp(I_ARCO),fuego:sp(I_FUEGO),espada:sp(I_ESPADA),zarza:sp(I_ZARZA),luz:sp(I_LUZ),craneo:sp(I_CRANEO),frasco:sp(I_FRASCO)};
+  magnet:sp(I_MAGNET),safe:sp(I_SAFE),chest:sp(CHEST),pouch:sp(POUCH),arco:sp(I_ARCO),fuego:sp(I_FUEGO),espada:sp(I_ESPADA),zarza:sp(I_ZARZA),luz:sp(I_LUZ),craneo:sp(I_CRANEO),frasco:sp(I_FRASCO)};
 // Íconos ampliados para las tarjetas HTML de mejora.
 const ICON_URL={};
 function iconURL(k){if(ICON_URL[k])return ICON_URL[k];const H=typeof ICON_HI!=='undefined'&&ICON_HI[k],s=H||ICON[k],n=H?18:9,z=H?4:8,c=mk(n*z,n*z),g=c.getContext('2d');g.imageSmoothingEnabled=false;const x=((n-s.w)>>1)*z,y=((n-s.h)>>1)*z;const t=mk(n,n),tg=t.getContext('2d');tg.drawImage(s.base,(n-s.w)>>1,(n-s.h)>>1);if(s.em)tg.drawImage(s.em,(n-s.w)>>1,(n-s.h)>>1);
@@ -3837,11 +3842,17 @@ function drawSkillHud(){
 }
 function drawHudExtras(){
   if(state!=='playing'&&state!=='paused'&&state!=='levelup')return;
+  // Racha ilesa: debajo de armas/pasivos/buffs, con ícono propio (aura menta).
+  if(state==='playing'&&safeAcc>.08){
+    const ic=ICON.safe,bx=6,by=ledgerY,bw=COARSE||W<260?40:46,k=Math.min(1,safeAcc/SAFE_STREAK_NEED);
+    if(ic)drawSpr(ic,bx,by);
+    frame(bx+10,by+2,bw,5);fillBar(bx+11,by+3,bw-2,3,k,'#a8ffe8','#3fd3b4','#1b8a76','#0c1d1c',0);
+    ledgerY=by+14;
+  }
   drawLedgerIcons();
   // En pantallas angostas los contadores bajan a y=22/32 (drawHUD): el combo va debajo de ellos.
   if(combo>=3){const rx=W-6,y0=W<260?44:24;text(String(combo),rx,y0,F.big,1);vc.fillStyle='#000';vc.fillRect(rx-40,y0+12,40,3);vc.fillStyle='#ff9a3a';vc.fillRect(rx-39,y0+13,Math.round(38*Math.max(0,comboT/4)),1);
     text('+'+Math.round((comboMul()-1)*100)+'%',rx,y0+17,F.hud,1)}
-  if(state==='playing'&&safeAcc>.08){const bx=6,by=W<260?52:20,bw=46,k=Math.min(1,safeAcc/SAFE_STREAK_NEED);frame(bx,by,bw,5);fillBar(bx+1,by+1,bw-2,3,k,'#a8ffe8','#3fd3b4','#1b8a76','#0c1d1c',0)}
   if(state==='playing'&&preyT>0&&preyId){const pw=52,px=((W-pw)>>1),py=W<260?6:4;frame(px,py,pw,4);fillBar(px+1,py+1,pw-2,2,Math.max(0,preyT/9),'#ffcf5a','#e08a35','#8a4a1c','#2a1606',0)}
   if(poiAm){const k=Math.min(1,poiAm.t/22),w=64,x=((W-w)>>1),y=H-18;vc.fillStyle='#000';vc.fillRect(x-1,y-1,w+2,6);vc.fillStyle='#3a2a10';vc.fillRect(x,y,w,4);vc.fillStyle='#ffcf5a';vc.fillRect(x,y,Math.round(w*k),4);vc.fillStyle='#fff0b0';vc.fillRect(x,y,Math.round(w*k),1)}
   drawSkillHud();
@@ -4446,7 +4457,7 @@ function drawHUD(){
   const iy=NAR?hy+10+TY+22:hx+MAXW*14>px0-2?hy+19:hy+10;
   for(let i=0;i<MAXW;i++){const w=gear.w[i];slot(hx+i*14,iy,w&&ICON[WDEF[w.id].icon],w?w.lv:0,WMAX,w&&w.evo,false)}
   for(let i=0;i<MAXP;i++){const p=gear.p[i];slot(hx+i*14,iy+15,p&&ICON[PDEF[p.id].icon],p?p.lv:0,p?PDEF[p.id].max:1,false,true)}
-  {let by2=iy+30;for(const [k,ic,max] of [['dmg','oil',45],['regen','sap',12],['spd','boots',40]]){if(buffs[k]<=0)continue;drawSpr(ICON[ic],hx,by2-2);vc.fillStyle=PAL.K;vc.fillRect(hx+10,by2+2,22,3);vc.fillStyle='#ffe2a8';vc.fillRect(hx+11,by2+3,Math.max(1,Math.round(20*buffs[k]/max)),1);by2+=10}ledgerY=by2+2}
+  {let by2=iy+30;for(const [k,ic,max] of [['dmg','oil',45],['regen','sap',12],['spd','boots',40]]){if(buffs[k]<=0)continue;drawSpr(ICON[ic],hx,by2-2);vc.fillStyle=PAL.K;vc.fillRect(hx+10,by2+2,22,3);vc.fillStyle='#ffe2a8';vc.fillRect(hx+11,by2+3,Math.max(1,Math.round(20*buffs[k]/max)),1);by2+=10}ledgerY=Math.max(by2+4,iy+15+16)}
   vc.save();vc.translate(0,TY+(NAR?2:0));vc.fillStyle='rgba(7,7,16,.78)';vc.fillRect(px0,3,pw,17);vc.fillStyle='#2c2a42';vc.fillRect(px0,3,pw,1);vc.fillRect(px0,19,pw,1);vc.fillRect(px0,3,1,17);vc.fillRect(px0+pw-1,3,1,17);
   vc.fillStyle='#ffcf5a';vc.fillRect(px0,3,1,1);vc.fillRect(px0+pw-1,3,1,1);
   drawSpr(ICON.moon,px0+3,8);text(ts,px0+13,7,F.big);
@@ -5561,7 +5572,7 @@ $('cfgBackBtn').addEventListener('click',()=>{hideOverlays();showCover()});
 
 function syncUI(){const sn=SFX.muted()?t('sound.off'):t('sound.on'),mu=SFX.music.on()?t('music.on'):t('music.off'),fs=isFull()?t('pause.exitFull'):t('pause.full');
   $('sndBtn').textContent=sn;$('musicBtn').textContent=mu;$('fsBtn').textContent=fs;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}
-let cfgReset=false;
+let cfgReset=false,cfgUpsReset=false;
 function renderCfg(){
   const L=$('cfgList'),keep=L.parentNode.scrollTop;
   const tg=(id,on,txt)=>'<button type="button" class="tgl'+(on?' on':'')+'" id="'+id+'">'+(txt||(on?t('yes'):t('no')))+'</button>';
@@ -5602,8 +5613,10 @@ function renderCfg(){
     '<div class="cfgh">'+t('cfg.progress')+'</div>'+
     row(t('cfg.bank'),'',' <b style="font:700 16px Georgia">'+meta.bank+'</b>')+
     row(t('cfg.bought'),'',' <b style="font:700 16px Georgia">'+Object.values(meta.ups).reduce((a,b)=>a+(b||0),0)+'</b>')+
+    '<div class="cfgrow"><span>'+t('cfg.wipeUps')+'<small>'+t('cfg.wipeUpsDesc')+'</small></span><button type="button" class="tgl dng" id="cfgWipeUps">'+(cfgUpsReset?t('cfg.wipeConfirm'):t('cfg.wipeUpsBtn'))+'</button></div>'+
     '<div class="cfgrow"><span>'+t('cfg.wipe')+'<small>'+t('cfg.wipeDesc')+'</small></span><button type="button" class="tgl dng" id="cfgWipe">'+(cfgReset?t('cfg.wipeConfirm'):t('cfg.wipeBtn'))+'</button></div>'+
     '<div class="cfgh">'+t('cfg.settingsHead')+'</div><div class="cfgrow"><span>'+t('cfg.reset')+'<small>'+t('cfg.resetDesc')+'</small></span><button type="button" class="tgl" id="cfgDef">'+t('cfg.resetBtn')+'</button></div>';
+  $('cfgWipeUps').onclick=()=>{if(!cfgUpsReset){cfgUpsReset=true;renderCfg();setTimeout(()=>{if(cfgUpsReset){cfgUpsReset=false;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}},4000);return}cfgUpsReset=false;meta.ups={};saveMeta();SFX.play('pick');renderCfg()};
   $('cfgWipe').onclick=()=>{if(!cfgReset){cfgReset=true;renderCfg();setTimeout(()=>{if(cfgReset){cfgReset=false;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}},4000);return}cfgReset=false;Object.assign(meta,freshMeta());selectedChar='farolera';saveMeta();SFX.play('pick');renderCfg()};
   $('cfgDef').onclick=()=>{Object.assign(CFG,{lang:LANG,sfx:1,mus:1,bright:50,shake:true,nums:true,flash:true,pauseBlur:true});saveCfg();SFX.setVol(1,1);renderCfg()};
 }
