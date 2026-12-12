@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 11/12/2026 - 21:06 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 12/12/2026 - 00:57 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -404,7 +404,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 </main>
 <script>
 (()=>{'use strict';
-const TAU=Math.PI*2,DURATION=1800,MAX_EN=200,CELL=16,CH=256,ENEMY_DAMAGE_MULTIPLIER=2.75;
+const TAU=Math.PI*2,DURATION=1800,MAX_EN=200,CELL=16,CH=256,ENEMY_DAMAGE_MULTIPLIER=1.9;
 const MAP_STEP=1.2; // cada mapa es 20% más difícil que el anterior (vida y daño de los enemigos, acumulado)
 const XP_RATE=.3,FINAL_HP_MUL=2; // XP -70% (sube nivel 70% más lento) · jefe final +100% de vida
 const $=id=>document.getElementById(id);
@@ -608,9 +608,9 @@ const DATA_EN={
   frondoso:{name:'Leafy Forest',desc:'A dense green forest full of bushes and trees you can break.'}
  },
  diffs:{
-  normal:{name:'Easy',rew:'Rewards ×1',info:'Critters with 10% less health and 15% less damage: ideal to start.'},
-  media:{name:'Medium',rew:'Coins +5% · Experience +10%',info:'Critters with +20% health, bigger hordes and elites: tougher new enemies on each map.'},
-  dificil:{name:'Hard',rew:'Coins +10% · Experience +20%',info:'+40% health, +20% damage, more darkness and all elites: lesser bosses on each map.'}
+  normal:{name:'Easy',rew:'Rewards ×1',info:'Critters with 25% less health and 30% less damage, lighter hordes: ideal to start.'},
+  media:{name:'Medium',rew:'Coins +5% · Experience +10%',info:'Near baseline health/damage, bigger hordes and elites: tougher new enemies on each map.'},
+  dificil:{name:'Hard',rew:'Coins +10% · Experience +20%',info:'+35% health, +15% damage, more darkness and all elites: lesser bosses on each map.'}
  },
  chars:{
   farolera:{name:'The Lantern Girl',desc:'The original protagonist. Balanced and versatile.',lore:'Guardian of the last lantern in the forest. As long as her light stays on, the shadows do not dare come too close.',skill:'True lantern: +5% spark damage.'},
@@ -626,28 +626,28 @@ const DATA_EN={
  },
  mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy'},
  mdef:{
-  vida:{name:'Vitality',desc:'+8 max health per level'},
-  savia:{name:'Ancestral Sap',desc:'+1 regeneration per level (health restored every 10 s)'},
-  armadura:{name:'Bark Skin',desc:'-3% damage taken per level'},
-  resist:{name:'Moon Reflexes',desc:'+0.1 s invulnerability after a hit per level'},
+  vida:{name:'Vitality',desc:'+12 max health per level'},
+  savia:{name:'Ancestral Sap',desc:'+2 regeneration per level (health restored every 10 s)'},
+  armadura:{name:'Bark Skin',desc:'-4% damage taken per level'},
+  resist:{name:'Moon Reflexes',desc:'+0.12 s invulnerability after a hit per level'},
   escudo:{name:'Light Shield',desc:'Start each run with a shield that absorbs 1 hit per level'},
   jugosas:{name:'Juicy Berries',desc:'+20% healing received per level'},
   sedbayas:{name:'Berry Nose',desc:'+50% chance for healing berries to drop per level'},
-  revive:{name:'Spark of Life',desc:'Revive once per run with 50% health'},
-  poder:{name:'Bright Lantern',desc:'+4% damage per level'},
-  ritmo:{name:'Steady Pulse',desc:'+3% attack speed per level'},
-  crit:{name:'Sure Eye',desc:'+2% crit chance per level'},
-  letal:{name:'Lethal Edge',desc:'+8% crit damage per level'},
-  area:{name:'Wide Glow',desc:'+4% attack area per level'},
-  pspd:{name:'Owl Wings',desc:'+4% projectile speed per level'},
-  paso:{name:'Light Feet',desc:'+3% movement speed per level'},
+  revive:{name:'Spark of Life',desc:'+1 revive per run with 50% health (per level)'},
+  poder:{name:'Bright Lantern',desc:'+5% damage per level'},
+  ritmo:{name:'Steady Pulse',desc:'+4% attack speed per level'},
+  crit:{name:'Sure Eye',desc:'+2.5% crit chance per level'},
+  letal:{name:'Lethal Edge',desc:'+10% crit damage per level'},
+  area:{name:'Wide Glow',desc:'+5% attack area per level'},
+  pspd:{name:'Owl Wings',desc:'+5% projectile speed per level'},
+  paso:{name:'Light Feet',desc:'+4% movement speed per level'},
   iman:{name:'Soul Magnet',desc:'+12% pickup range per level'},
-  sabio:{name:'Wisdom',desc:'+6% experience per level'},
+  sabio:{name:'Wisdom',desc:'+7% experience per level'},
   semilla:{name:'Experience Seed',desc:'Start with 20% of the xp bar per level'},
   skip:{name:'Profitable Skip',desc:'Skipping an upgrade gives +10% more experience per level'},
   mano:{name:'Light Hand',desc:'+1 free reroll per run per level'},
-  avaricia:{name:'Deep Pockets',desc:'+8% coins per level'},
-  fortuna:{name:'Good Fortune',desc:'+8% chance for critters to drop coins per level'}
+  avaricia:{name:'Deep Pockets',desc:'+10% coins per level'},
+  fortuna:{name:'Good Fortune',desc:'+10% chance for critters to drop coins per level'}
  },
  pdef:{
   aceite:{name:'Lantern Oil',desc:'+10% damage on all your weapons'},
@@ -2993,7 +2993,7 @@ for(const m in FINALS){const F0=FINALS[m];KIND[F0.id]={r:22,hp:F0.hp*FINAL_HP_MU
   for(const m in GB)SETS['guardian_'+m]=[[scaleSprite(sp(STUMP_A,GB[m]),2),scaleSprite(sp(STUMP_B,GB[m]),2)]]}
 // Mapas (biomas) y dificultades. Cada mapa se puede jugar en Fácil, Media o Difícil.
 const MAPS=[
- {id:'bosque',bossT:600,rings:['moth','wisp'],name:'Bosque Oscuro',tag:'El más fácil · ideal para empezar',desc:'Un prado verde y luminoso, con pocos bichos y arbustos para romper. Ideal para aprender.',tint:'#ffe9a0',tintA:.04,dark:-.14,hp:.8,dmg:.85,spawn:.85,kw:{wisp:.3,stump:.3,shroom:.6,moth:1.2},brk:[['bushF',1]],dens:5,pines:false,logs:false,ruins:false,
+ {id:'bosque',bossT:600,rings:['moth','wisp'],name:'Bosque Oscuro',tag:'El más fácil · ideal para empezar',desc:'Un prado verde y luminoso, con pocos bichos y arbustos para romper. Ideal para aprender.',tint:'#ffe9a0',tintA:.04,dark:-.14,hp:.7,dmg:.75,spawn:.8,kw:{wisp:.3,stump:.3,shroom:.6,moth:1.2},brk:[['bushF',1]],dens:5,pines:false,logs:false,ruins:false,
   ground:{base:'#4f9a3e',hi:'#5cae48',lo:'#438a34',sp:['#8ed05a','#6fbb4c','#3f8a30','#2f7226'],tuft:['#3a7a2e','#a8e868'],fl:['#ffffff','#ffe27a','#ff9ab0'],stick:['#7a5a38','#94704a'],blobA:'#438a34',blobB:'#62b84c',blade:'#3a8a30',bladeHi:'#a8e868'}},
  {id:'desierto',bossT:660,rings:['cobra','escorpion'],name:'Desierto Ardiente',desc:'Dunas bajo la luna. Rompé cactus y rocas para ganar experiencia.',tint:'#ffb050',tintA:.1,dark:-.02,bk:{moth:0,root:0,shroom:0,wisp:0,stump:0},kw:{},brk:[['cactus',4],['rock',3]],dens:5,pines:false,logs:false,
   ground:{base:'#b8894a',hi:'#c29652',lo:'#a97d42',sp:['#d8b574','#c9a05c','#a47838','#8a6030'],tuft:['#8a6a30','#d4b36a'],fl:['#e0d0a0','#d9a060','#f0e0b0'],stick:['#6b4a22','#8a6030'],blobA:'#a87b3f',blobB:'#c79a55',blade:'#7a5a28',bladeHi:'#c8a864'}},
@@ -3003,9 +3003,9 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:.9,dmg:.85,spawn:1,coin:1,xp:1,dark:0,kw:{},rew:'Recompensas ×1',info:'Bichos con 10% menos de vida y 15% menos de daño: ideal para empezar.'},
- {id:'media',name:'Media',hp:1.2,dmg:1,spawn:1.08,coin:1.05,xp:1.1,dark:.03,kw:{wisp:1.4},rew:'Monedas +5% · Experiencia +10%',info:'Bichos con +20% de vida, más horda y élites: enemigos nuevos más duros en cada mapa.'},
- {id:'dificil',name:'Difícil',hp:1.4,dmg:1.2,spawn:1.15,coin:1.1,xp:1.2,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +10% · Experiencia +20%',info:'+40% de vida, +20% de daño, más oscuridad y todas las élites: jefes menores por mapa.'}
+ {id:'normal',name:'Fácil',hp:.75,dmg:.7,spawn:.9,coin:1,xp:1,dark:0,kw:{},rew:'Recompensas ×1',info:'Bichos con 25% menos de vida y 30% menos de daño, horda más liviana: ideal para empezar.'},
+ {id:'media',name:'Media',hp:1.05,dmg:.95,spawn:1.05,coin:1.05,xp:1.1,dark:.03,kw:{wisp:1.4},rew:'Monedas +5% · Experiencia +10%',info:'Vida y daño cerca del baseline, más horda y élites: enemigos nuevos más duros en cada mapa.'},
+ {id:'dificil',name:'Difícil',hp:1.35,dmg:1.15,spawn:1.12,coin:1.1,xp:1.2,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +10% · Experiencia +20%',info:'+35% de vida, +15% de daño, más oscuridad y todas las élites: jefes menores por mapa.'}
 ];
 let selectedMap='bosque',selectedDiff='normal';
 const curMap=()=>MAPS.find(m=>m.id===selectedMap)||MAPS[0];
@@ -3066,41 +3066,41 @@ function compact(arr,keep){let w=0;for(let i=0;i<arr.length;i++){if(keep(arr[i])
 const META_KEY='sombras-meta-v1';
 const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía']];
 const MDEF={
-  // Supervivencia
-  vida:{cat:'sup',name:'Vitalidad',icon:'heartwood',max:5,base:45,desc:'+8 de vida máxima por nivel'},
-  savia:{cat:'sup',name:'Savia ancestral',icon:'sap',max:3,base:60,desc:'+1 de regeneración por nivel (vida recuperada cada 10 s)'},
-  armadura:{cat:'sup',name:'Piel de corteza',icon:'mirror',max:5,base:55,desc:'-3% de daño recibido por nivel'},
-  resist:{cat:'sup',name:'Reflejos de luna',icon:'moon',max:4,base:50,desc:'+0,1 s de invulnerabilidad tras un golpe por nivel'},
-  escudo:{cat:'sup',name:'Escudo de luz',icon:'prisma',max:2,base:160,desc:'Empezás cada partida con un escudo que absorbe 1 golpe por nivel'},
-  jugosas:{cat:'sup',name:'Bayas jugosas',icon:'heart',max:3,base:60,desc:'+20% de curación recibida por nivel'},
-  sedbayas:{cat:'sup',name:'Olfato de bayas',icon:'berry',max:4,base:45,desc:'+50% de probabilidad de que caigan bayas curativas por nivel'},
-  revive:{cat:'sup',name:'Chispa de vida',icon:'spark',max:1,base:400,desc:'Revivís una vez por partida con 50% de vida'},
+  // Supervivencia (más niveles y más efecto; costos base más altos → grind largo pero se siente)
+  vida:{cat:'sup',name:'Vitalidad',icon:'heartwood',max:8,base:70,desc:'+12 de vida máxima por nivel'},
+  savia:{cat:'sup',name:'Savia ancestral',icon:'sap',max:5,base:90,desc:'+2 de regeneración por nivel (vida recuperada cada 10 s)'},
+  armadura:{cat:'sup',name:'Piel de corteza',icon:'mirror',max:8,base:85,desc:'-4% de daño recibido por nivel'},
+  resist:{cat:'sup',name:'Reflejos de luna',icon:'moon',max:6,base:75,desc:'+0,12 s de invulnerabilidad tras un golpe por nivel'},
+  escudo:{cat:'sup',name:'Escudo de luz',icon:'prisma',max:3,base:220,desc:'Empezás cada partida con un escudo que absorbe 1 golpe por nivel'},
+  jugosas:{cat:'sup',name:'Bayas jugosas',icon:'heart',max:5,base:90,desc:'+20% de curación recibida por nivel'},
+  sedbayas:{cat:'sup',name:'Olfato de bayas',icon:'berry',max:5,base:70,desc:'+50% de probabilidad de que caigan bayas curativas por nivel'},
+  revive:{cat:'sup',name:'Chispa de vida',icon:'spark',max:2,base:500,desc:'+1 resurrección por partida con 50% de vida (por nivel)'},
   // Ofensiva
-  poder:{cat:'ata',name:'Farol brillante',icon:'oil',max:5,base:45,desc:'+4% de daño por nivel'},
-  ritmo:{cat:'ata',name:'Pulso firme',icon:'wick',max:5,base:45,desc:'+3% de velocidad de ataque por nivel'},
-  crit:{cat:'ata',name:'Ojo certero',icon:'rayo',max:5,base:50,desc:'+2% de probabilidad de crítico por nivel'},
-  letal:{cat:'ata',name:'Filo letal',icon:'dagger',max:5,base:55,desc:'+8% de daño crítico por nivel'},
-  area:{cat:'ata',name:'Resplandor amplio',icon:'lens',max:5,base:50,desc:'+4% de área de ataque por nivel'},
-  pspd:{cat:'ata',name:'Alas de búho',icon:'feather',max:5,base:40,desc:'+4% de velocidad de proyectiles por nivel'},
+  poder:{cat:'ata',name:'Farol brillante',icon:'oil',max:8,base:70,desc:'+5% de daño por nivel'},
+  ritmo:{cat:'ata',name:'Pulso firme',icon:'wick',max:8,base:70,desc:'+4% de velocidad de ataque por nivel'},
+  crit:{cat:'ata',name:'Ojo certero',icon:'rayo',max:8,base:80,desc:'+2,5% de probabilidad de crítico por nivel'},
+  letal:{cat:'ata',name:'Filo letal',icon:'dagger',max:8,base:85,desc:'+10% de daño crítico por nivel'},
+  area:{cat:'ata',name:'Resplandor amplio',icon:'lens',max:8,base:75,desc:'+5% de área de ataque por nivel'},
+  pspd:{cat:'ata',name:'Alas de búho',icon:'feather',max:8,base:65,desc:'+5% de velocidad de proyectiles por nivel'},
   // Utilidad
-  paso:{cat:'uti',name:'Pies ligeros',icon:'boots',max:5,base:35,desc:'+3% de velocidad de movimiento por nivel'},
-  iman:{cat:'uti',name:'Imán de almas',icon:'magnet',max:3,base:30,desc:'+12% de alcance para recoger por nivel'},
-  sabio:{cat:'uti',name:'Sabiduría',icon:'eye',max:5,base:40,desc:'+6% de experiencia por nivel'},
-  semilla:{cat:'uti',name:'Semilla de experiencia',icon:'moth',max:3,base:70,desc:'Empezás con 20% de la barra de experiencia por nivel'},
-  skip:{cat:'uti',name:'Saltar con provecho',icon:'pulse',max:3,base:45,desc:'Saltar una mejora da +10% más de experiencia por nivel'},
-  mano:{cat:'uti',name:'Mano ligera',icon:'chest',max:3,base:80,desc:'+1 barajada gratis por partida por nivel'},
+  paso:{cat:'uti',name:'Pies ligeros',icon:'boots',max:8,base:55,desc:'+4% de velocidad de movimiento por nivel'},
+  iman:{cat:'uti',name:'Imán de almas',icon:'magnet',max:5,base:50,desc:'+12% de alcance para recoger por nivel'},
+  sabio:{cat:'uti',name:'Sabiduría',icon:'eye',max:8,base:65,desc:'+7% de experiencia por nivel'},
+  semilla:{cat:'uti',name:'Semilla de experiencia',icon:'moth',max:4,base:100,desc:'Empezás con 20% de la barra de experiencia por nivel'},
+  skip:{cat:'uti',name:'Saltar con provecho',icon:'pulse',max:4,base:70,desc:'Saltar una mejora da +10% más de experiencia por nivel'},
+  mano:{cat:'uti',name:'Mano ligera',icon:'chest',max:4,base:120,desc:'+1 barajada gratis por partida por nivel'},
   // Economía
-  avaricia:{cat:'eco',name:'Bolsillos hondos',icon:'coin',max:5,base:50,desc:'+8% de monedas por nivel'},
-  fortuna:{cat:'eco',name:'Buena fortuna',icon:'pouch',max:5,base:55,desc:'+8% de probabilidad de que los bichos suelten monedas por nivel'}
+  avaricia:{cat:'eco',name:'Bolsillos hondos',icon:'coin',max:8,base:80,desc:'+10% de monedas por nivel'},
+  fortuna:{cat:'eco',name:'Buena fortuna',icon:'pouch',max:8,base:85,desc:'+10% de probabilidad de que los bichos suelten monedas por nivel'}
 };
 const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
 try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
 const mlv=id=>Math.min(MDEF[id].max,meta.ups[id]|0);
-const mcost=(id,lv)=>Math.round(MDEF[id].base*(1+lv*.9));
-function metaMods(){return{hp:8*mlv('vida'),spd:1+.03*mlv('paso'),dmg:1+.04*mlv('poder'),rate:1+.03*mlv('ritmo'),mag:1+.12*mlv('iman'),xp:1+.06*mlv('sabio'),coin:1+.08*mlv('avaricia'),regen:.1*mlv('savia'),revive:mlv('revive')>0,
-  armor:1-.03*mlv('armadura'),inv:.1*mlv('resist'),healAmt:1+.2*mlv('jugosas'),berry:1+.5*mlv('sedbayas'),crit:.02*mlv('crit'),critMul:.08*mlv('letal'),area:1+.04*mlv('area'),pspd:1+.04*mlv('pspd'),luck:1+.08*mlv('fortuna'),skip:.25+.1*mlv('skip')}}
+const mcost=(id,lv)=>Math.round(MDEF[id].base*(1+lv*1.15));
+function metaMods(){return{hp:12*mlv('vida'),spd:1+.04*mlv('paso'),dmg:1+.05*mlv('poder'),rate:1+.04*mlv('ritmo'),mag:1+.12*mlv('iman'),xp:1+.07*mlv('sabio'),coin:1+.1*mlv('avaricia'),regen:.2*mlv('savia'),revive:mlv('revive'),
+  armor:1-.04*mlv('armadura'),inv:.12*mlv('resist'),healAmt:1+.2*mlv('jugosas'),berry:1+.5*mlv('sedbayas'),crit:.025*mlv('crit'),critMul:.1*mlv('letal'),area:1+.05*mlv('area'),pspd:1+.05*mlv('pspd'),luck:1+.1*mlv('fortuna'),skip:.25+.1*mlv('skip')}}
 let MM=metaMods(),reviveLeft=0,shieldLeft=0,freeRerolls=0,coinFrac=0,runBanked=false,buffs={dmg:0,regen:0,spd:0};
 
 // Función auxiliar transaccional: deposita monedas pendientes de forma atómica.
@@ -3171,7 +3171,7 @@ function resetGame(){
   pendLv=0;pendChest=0;rerollCost=2;choice=null;runLog=[];
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
-  MM=metaMods();{const B=ch.bonus||{};if(B.dmg)MM.dmg*=B.dmg;if(B.coin)MM.coin*=B.coin;if(B.xp)MM.xp*=B.xp;if(B.luck)MM.luck*=B.luck;if(B.armor)MM.armor*=B.armor;if(B.crit)MM.crit+=B.crit}buffs={dmg:0,regen:0,spd:0};reviveLeft=MM.revive?1:0;shieldLeft=mlv('escudo');freeRerolls=mlv('mano');xp=Math.floor(xpNeed*.2*mlv('semilla'));coinFrac=0;runBanked=false;
+  MM=metaMods();{const B=ch.bonus||{};if(B.dmg)MM.dmg*=B.dmg;if(B.coin)MM.coin*=B.coin;if(B.xp)MM.xp*=B.xp;if(B.luck)MM.luck*=B.luck;if(B.armor)MM.armor*=B.armor;if(B.crit)MM.crit+=B.crit}buffs={dmg:0,regen:0,spd:0};reviveLeft=MM.revive|0;shieldLeft=mlv('escudo');freeRerolls=mlv('mano');xp=Math.floor(xpNeed*.2*mlv('semilla'));coinFrac=0;runBanked=false;
   const mhp=ch.hp+(ch.bonus.hp||0)+MM.hp;
 player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:0,dx:0,dy:0,ax:1,ay:0,spr:ch.sprite[0],charSpeedMul:ch.speedMul*MM.spd,charFireRateMul:ch.fireRateMul*MM.rate,charRegen:(ch.bonus.regen||0)+MM.regen,charSparkMul:ch.bonus.sparkDmg||1};
 gear={w:[],p:[]};recalc();
@@ -3213,22 +3213,22 @@ const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia
 // Score del build: evoluciones y espejo pesan más → enemigos más duros/rápidos y pagan más.
 function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
-function buildPressure(){return 1+Math.min(1.2,powerScore()/50)}
-function speedPressure(){return 1+Math.min(.6,(buildPressure()-1)*.55)}
+function buildPressure(){return 1+Math.min(.9,powerScore()/60)}
+function speedPressure(){return 1+Math.min(.45,(buildPressure()-1)*.5)}
 function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*buildPressure();if(K.elite)m*=1+.35*K.elite;return m}
-// Pantalla llena: el arranque es suave; si el build limpia de más, sube el tope y acelera el spawn (sin pasar de MAX_EN).
+// Pantalla llena: arranque más suave; la presión del build entra más tarde y con menos fuerza.
 function hordeTarget(bossPhase){
   if(bossPhase)return Math.min(MAX_EN,100+elapsed*.2);
-  let t=18+elapsed*.72+Math.max(0,elapsed-300)*.18+Math.max(0,elapsed-700)*.08;
-  if(elapsed>70)t+=Math.min(90,powerScore()*1.35+(buildPressure()-1)*55);
+  let t=14+elapsed*.58+Math.max(0,elapsed-300)*.15+Math.max(0,elapsed-700)*.08;
+  if(elapsed>110)t+=Math.min(70,powerScore()*1.05+(buildPressure()-1)*40);
   return Math.min(MAX_EN,t);
 }
 function hordeSpawnMul(bossPhase,target){
   if(bossPhase)return .35;
   let m=elapsed>600?.85:1;
-  if(elapsed>70)m*=1+Math.min(.85,powerScore()/70);
+  if(elapsed>110)m*=1+Math.min(.65,powerScore()/80);
   const gap=target-enemies.length;
-  if(gap>25)m*=1+Math.min(1.4,gap/65);
+  if(gap>28)m*=1+Math.min(1.2,gap/70);
   return m;
 }
 function coinWorth(base,K){return Math.max(1,Math.round(base*rewardPressure(K)))}
