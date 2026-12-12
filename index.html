@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 12/12/2026 - 13:53 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 12/12/2026 - 15:24 hs</span><span class="cover-author">martinc2015</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -5674,7 +5674,7 @@ $('backMenuBtn').addEventListener('click',()=>{if(charBack==='map')showMapSelect
 $('tabMaps').addEventListener('click',()=>{mapTab='maps';SFX.init();SFX.play('move');renderMapCards()});$('tabItems').addEventListener('click',()=>{mapTab='items';SFX.init();SFX.play('move');renderMapCards()});$('tabAch').addEventListener('click',()=>{mapTab='ach';SFX.init();SFX.play('move');renderMapCards()});$('tabBes').addEventListener('click',()=>{mapTab='bes';SFX.init();SFX.play('move');renderMapCards()});
 $('mapNextBtn').addEventListener('click',()=>{if(!diffUnlocked(selectedMap,selectedDiff))return;charBack='map';SFX.init();showCharSelect()});
 $('mapBackBtn').addEventListener('click',()=>{hideOverlays();showCover()});
-$('startCharBtn').addEventListener('click',()=>{if(!meta.chars[selectedChar])return;SFX.init();goFull();startGame();SFX.play('start')});
+$('startCharBtn').addEventListener('click',()=>{if(!meta.chars[selectedChar])return;SFX.init();if(!COARSE)goFull();startGame();SFX.play('start')});
 $('againBtn').addEventListener('click',startGame);$('endMenuBtn').addEventListener('click',()=>{resetGame();hideOverlays();showCover();state='cover'});$('restartBtn').addEventListener('click',startGame);
 $('resumeBtn').addEventListener('click',pauseGame);$('fsBtn').addEventListener('click',toggleFull);
 $('quitBtn').addEventListener('click',()=>{ settleRun(false); resetGame(); hideOverlays(); showCover(); state='cover'; });
