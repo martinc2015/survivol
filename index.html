@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 12/12/2026 - 15:24 hs</span><span class="cover-author">martinc2015</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 13/12/2026 - 01:36 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -532,9 +532,15 @@ const TR={
  'toast.surrounded':['¡Te rodean!','They surround you!'],'toast.horde':['Una horda cierra el círculo: {name}','A horde closes the circle: {name}'],
  'toast.bossNear':['Algo enorme se acerca…','Something huge approaches…'],'toast.bossWake':['{name} despierta en 30 s','{name} wakes in 30 s'],
  'toast.climateCalm':['El clima se calma','The weather calms down'],'toast.climateEnd':['{name} terminó','{name} is over'],
- 'toast.bossAwake':['¡{name} ha despertado!','{name} has awakened!'],'toast.bossGoal':['Derrotalo para terminar la noche','Defeat it to end the night'],
+ 'toast.bossAwake':['¡{name} ha despertado!','{name} has awakened!'],
  'toast.guardian':['Un guardián despierta','A guardian awakens'],'toast.guardianGoal':['Derribalo: suelta un botín rico','Take it down: it drops rich loot'],
  'toast.finalKilled':['¡Jefe final derrotado!','Final boss defeated!'],'toast.finalCoins':['{name} · +{n} monedas','{name} · +{n} coins'],
+ 'toast.bossGoal':['Derrotalo… y sobreviví la última marea','Defeat it… then survive the last tide'],
+ 'wave.m1t':['Primera marea','First tide'],'wave.m1d':['¡{n} {name} cierran el círculo!','{n} {name} close the circle!'],
+ 'wave.m2t':['Segunda marea','Second tide'],'wave.m2d':['Élites: {n} {name}','Elites: {n} {name}'],
+ 'wave.m3t':['Tercera marea','Third tide'],'wave.m3d':['¡{n} jefes entran al campo!','{n} bosses enter the field!'],
+ 'wave.lastT':['Última marea','Last tide'],'wave.lastD':['30 ecos del jefe · más rápidos · 75% de poder','30 boss echoes · faster · 75% power'],
+ 'wave.lastWin':['Marea limpia','Tide cleared'],'wave.lastWinD':['La noche termina · monedas extra','The night ends · bonus coins'],
  'toast.guardianDown':['Guardián derribado','Guardian down'],'toast.guardianChest':['Botín del guardián: monedas y almas','Guardian loot: coins and souls'],
  'toast.bossDown':['Jefe derrotado','Boss defeated'],'toast.coinRain':['{name} · lluvia de monedas','{name} · coin rain'],
  'toast.evolution':['¡Evolución!','Evolution!'],'toast.became':['{from} se convirtió en {to}','{from} became {to}'],
@@ -3130,7 +3136,7 @@ const RUN_STIPEND=30; // monedas base por llegar hasta el jefe; se paga proporci
 const KILL_COIN=.55; // drip garantizado por kill (pasa por COIN_RATE)
 function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n;actualizarContadorMonedas();depositarMonedasPendientes()}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
-let lastChar='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0;
+let lastChar='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0,climaxLeft=0;
 function grantAch(a){meta.ach[a.id]=1;if(a.coins)meta.bank+=a.coins}
 function recordRun(won){
   if(runRec||!player)return;
@@ -3171,7 +3177,7 @@ function resize(){
 function makeVig(rgb,a){const VW=W+1,VH=H+1,c=mk(VW,VH),g=c.getContext('2d'),r=Math.hypot(VW,VH)/2,gr=g.createRadialGradient(VW/2,VH/2,r*.35,VW/2,VH/2,r);gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(1,`rgba(${rgb},${a})`);g.fillStyle=gr;g.fillRect(0,0,VW,VH);return c}
 
 function resetGame(){
-  run={dmg:0,boss:0,jefes:0,brk:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
+  run={dmg:0,boss:0,jefes:0,brk:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;climaxLeft=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
   pendLv=0;pendChest=0;rerollCost=2;choice=null;runLog=[];
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
@@ -3181,8 +3187,14 @@ player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:
 gear={w:[],p:[]};recalc();
 addWeapon(ch.weapon||'spark');
   enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];
-  {const MP=curMap(),bt=MP.bossT,k1=hordeKind(),k2=hordeKind(k1),k3=hordeKind(k2);events=[{t:110+((Math.random()*30)|0),f:()=>ringEvent(k1,46)},{t:200,f:()=>spawnGuardian(900)},{t:350+((Math.random()*40)|0),f:()=>ringEvent(k2,56)},{t:430+((Math.random()*30)|0),f:()=>ringEvent(k3,50)},{t:340+((Math.random()*60)|0),f:()=>spawnGuardian(1300)},{t:500,f:()=>spawnGuardian(1800)},{t:bt-30,f:()=>toast(t('toast.bossNear'),tf('toast.bossWake',{name:FINALS[MP.id].name}))},{t:bt,f:spawnFinal}];
-  for(let i=1;i<=8;i++){const n=56+i*4;events.push({t:bt+i*150,f:()=>ringEvent(hordeKind(),n)})}addMinis(events,bt);if(modOn('sinfin'))events=endlessEvents(events,bt);events.sort((a,b)=>a.t-b.t)}
+  {const MP=curMap(),bt=MP.bossT;
+  // Hitos de asedio: 3′ trash · 6′ élites · 9′ jefes · jefe final a bossT · última marea al matarlo.
+  events=[
+    {t:180,f:waveMile1},{t:360,f:waveMile2},{t:540,f:waveMile3},
+    {t:bt-30,f:()=>toast(t('toast.bossNear'),tf('toast.bossWake',{name:FINALS[MP.id].name}))},
+    {t:bt,f:spawnFinal}
+  ];
+  addMinis(events,bt);if(modOn('sinfin'))events=endlessEvents(events,bt);events.sort((a,b)=>a.t-b.t)}
   
   fireflies=[];for(let i=0;i<28;i++)fireflies.push(newFly());
 }
@@ -3201,7 +3213,30 @@ function pickRoster(){
 }
 // Hordas que cierran el círculo: la clase de enemigo cambia en cada partida.
 function hordeKind(avoid){const MP=curMap(),c=[...MP.rings];for(const id of ROSTER){const x=EXBY[MP.id].find(q=>q[0]===id),K=KIND[id];if(x&&x[2]<=170&&K.grp&&K.grp[1]>=3)c.push(id,id)}const f=c.filter(id=>id!==avoid);return f[(Math.random()*f.length)|0]}
+function eliteHordeKind(){const MP=curMap(),c=[];for(const id of ROSTER){const K=KIND[id];if(K&&(K.elite||K.jefe||(K.grp&&K.grp[1]<=2)))c.push(id)}if((!MP.bk||MP.bk.stump!==0)&&KIND.stump)c.push('stump','stump');return c.length?c[(Math.random()*c.length)|0]:hordeKind()}
 function quietRing(kind,n){if(!KIND[kind])return;n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU+rand(-.05,.05);pushEnemy(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}}
+function waveN(base){return Math.min(enemyRoom(),Math.round(base*(maxEn()/200)))}
+// 3′: masa menor · 6′: élites · 9′: jefes en cantidad (de una).
+function waveMile1(){const kind=hordeKind(),n=waveN(40);toast(t('wave.m1t'),tf('wave.m1d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n)}
+function waveMile2(){const kind=eliteHordeKind(),n=waveN(70);toast(t('wave.m2t'),tf('wave.m2d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n)}
+function waveMile3(){
+  const bosses=4+Math.max(0,DIFFS.indexOf(curDiff()))*2,L=MINI_BY[curMap().id]||[];
+  toast(t('wave.m3t'),tf('wave.m3d',{n:bosses}));SFX.play('alarm');shake=Math.max(shake,5);
+  for(let i=0;i<bosses;i++){
+    if(L.length&&i%2===0){const q=L[i%L.length],[x,y]=ringPos(28),e=makeEnemy(q.id,x,y);e.pats=q.pats;pushEnemyCritical(e)}
+    else{const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=(1200+i*120)*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][i%4];pushEnemyCritical(e)}
+  }
+  quietRing(hordeKind(),waveN(50));
+}
+function spawnFinalClimax(){
+  const id=FINALS[curMap().id].id,n=30;climaxLeft=n;
+  toast(t('wave.lastT'),t('wave.lastD'));SFX.play('alarm');shake=Math.max(shake,8);player.inv=Math.max(player.inv,3);
+  for(let i=0;i<n;i++){
+    const a=i/n*TAU,R=Math.max(W,H)*.52,e=makeEnemy(id,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);
+    e.climax=1;e.boss=true;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*.75));e.dmg*=.75;e.sp*=1.4;e.sumT=1e9;
+    pushEnemyCritical(e);
+  }
+}
 // Rasgos al morir
 function deathTrait(e){const tr=e.tr;if(!tr)return;
   if(tr==='split'&&!e.kid){for(let i=0;i<2;i++){if(enemies.length>=maxEn())break;const c=makeEnemy(e.kind,e.x+rand(-5,5),e.y+rand(-5,5));c.kid=true;c.hp=c.maxHp=e.maxHp*.35;c.r=Math.max(3,e.r-1);c.dmg=e.dmg*.7;pushEnemy(c)}}
@@ -3590,7 +3625,8 @@ function spawnMini(){
   toast(tf('mini.toast',{name:e.K.name}),q.pats.map(p=>t('gp.'+p)).join(' · '));shake=Math.max(shake,3);SFX.play('boss');
 }
 function addMinis(ev,bt){
-  ev.push({t:250+((Math.random()*40)|0),f:spawnMini},{t:430+((Math.random()*40)|0),f:spawnMini},{t:140+((Math.random()*30)|0),f:spawnMerchant},{t:360+((Math.random()*40)|0),f:spawnMerchant});
+  // Mercader entre mareas; los jefes del hito de 9′ reemplazan los minis sueltos.
+  ev.push({t:120+((Math.random()*25)|0),f:spawnMerchant},{t:420+((Math.random()*30)|0),f:spawnMerchant});
 }
 // ---- Modo sin fin: sin jefe final, la dificultad solo sube ----
 function endlessEvents(ev,bt){
@@ -3946,7 +3982,7 @@ function updateEnemies(dt){
       else if(tr==='shoot'){e.trT-=dt;if(e.trT<=0&&d<150&&d>24){e.trT=rand(2.4,3.6);e.flash=.08;eshots.push({x:e.x,y:e.y-2,vx:dx/d*70,vy:dy/d*70,life:3.2,dmg:e.dmg*.55,col:e.K.shot||'#ffd060'})}}
     }
     if(e.pat||e.pats)guardianAI(e,dt,d,dx,dy);
-    if(e.K.final){e.sumT=(e.sumT===undefined?5:e.sumT)-dt;if(e.sumT<=0){const rage=e.hp<e.maxHp*.5;e.sumT=rage?7:11;for(let i=0;i<(rage?7:5)&&enemies.length<maxEn();i++){const a=rand(0,TAU);pushEnemy(makeEnemy(e.K.minion,e.x+Math.cos(a)*26,e.y+Math.sin(a)*26))}SFX.play('alarm')}}
+    if(e.K.final&&!e.climax){e.sumT=(e.sumT===undefined?5:e.sumT)-dt;if(e.sumT<=0){const rage=e.hp<e.maxHp*.5;e.sumT=rage?7:11;for(let i=0;i<(rage?7:5)&&enemies.length<maxEn();i++){const a=rand(0,TAU);pushEnemy(makeEnemy(e.K.minion,e.x+Math.cos(a)*26,e.y+Math.sin(a)*26))}SFX.play('alarm')}}
     e.kx*=damp;e.ky*=damp;
   }
 }
@@ -3975,7 +4011,15 @@ function kill(e){
   e.dead=true;kills++;if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
-  if(K.final){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));winT=2.4;player.inv=Math.max(player.inv,8);for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}}
+  if(e.climax){
+    dropGem(e.x,e.y,K.xp*.35);addCoins(KILL_COIN*1.2);
+    climaxLeft=Math.max(0,climaxLeft-1);
+    if(climaxLeft<=0&&winT<=0){const bonus=Math.max(8,Math.round(40*COIN_RATE*mapCoinMul()));coins+=bonus;actualizarContadorMonedas();depositarMonedasPendientes();toast(t('wave.lastWin'),t('wave.lastWinD')+' · +'+bonus);winT=2.4;player.inv=Math.max(player.inv,4);SFX.play('win')}
+  }else if(K.final){
+    meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));player.inv=Math.max(player.inv,8);
+    for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}
+    if(modOn('sinfin'))winT=2.4;else spawnFinalClimax();
+  }
   else if(e.boss){dropGem(e.x,e.y,K.xp*1.6);dropGem(e.x+6,e.y,K.xp);for(let i=0;i<16;i++)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});if(Math.random()<.18)dropBerry(e.x,e.y,10);if(Math.random()<Math.max(.35,K.pouch||0))pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
   else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});if(Math.random()<.22)dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
   else{dropGem(e.x,e.y,(e.kid?K.xp*.4:K.xp)*rewardPressure(K));addCoins(e.kid?KILL_COIN*.4:KILL_COIN);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<Math.min(.55,K.coin[0]*1.15*MM.luck))pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.004*MM.berry)dropBerry(e.x,e.y)}
@@ -4402,15 +4446,15 @@ function update(dt){
   if(buffs.regen>0){buffs.regen=Math.max(0,buffs.regen-dt);if(player.hp<player.maxHp)player.hp=Math.min(player.maxHp,player.hp+1.5*dt)}
   while(events.length&&elapsed>=events[0].t)events.shift().f();
   // Salvaguarda: si ya pasó el momento del jefe final y no está activo ni ganó, forzar aparición.
-  if(state==='playing'&&winT<=0&&(!finalBoss||finalBoss.dead)&&elapsed>=curMap().bossT+1){
-    const hasFinal=enemies.some(en=>en.K&&en.K.final&&!en.dead);
+  if(state==='playing'&&winT<=0&&climaxLeft<=0&&(!finalBoss||finalBoss.dead)&&elapsed>=curMap().bossT+1){
+    const hasFinal=enemies.some(en=>en.K&&en.K.final&&!en.dead&&!en.climax);
     if(!hasFinal)spawnFinal();
-    else if(!finalBoss||finalBoss.dead)finalBoss=enemies.find(en=>en.K&&en.K.final&&!en.dead)||finalBoss;
+    else if(!finalBoss||finalBoss.dead)finalBoss=enemies.find(en=>en.K&&en.K.final&&!en.dead&&!en.climax)||finalBoss;
   }
-  const bossPhase = finalBoss && !finalBoss.dead;
-  const target=hordeTarget(bossPhase),spawnMul=hordeSpawnMul(bossPhase,target);
-  spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;
-  while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}
+  const climaxPhase=climaxLeft>0,bossPhase=!!(finalBoss&&!finalBoss.dead);
+  const target=climaxPhase?0:hordeTarget(bossPhase),spawnMul=climaxPhase?0:hordeSpawnMul(bossPhase,target);
+  if(!climaxPhase){spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}}
+  else spawnAcc=0;
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
   updateEnemies(dt);updateEShots(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();guardTick(dt);
   if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg);if(state!=='playing')return}}
