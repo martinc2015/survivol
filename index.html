@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 01:31 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 01:32 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -564,6 +564,10 @@ const TR={
  'meff.skip':['Saltar da {n}% de XP','Skipping gives {n}% xp'],
  'meff.mano1':['{n} barajada gratis','{n} free reroll'],'meff.manoN':['{n} barajadas gratis','{n} free rerolls'],
  'meff.avaricia':['+{n}% de monedas','+{n}% coins'],'meff.fortuna':['+{n}% de monedas soltadas','+{n}% coin drops'],
+ 'meff.mluz':['Rayo: +{n}% daño, +{p} pierce, −{c}% CD','Beam: +{n}% dmg, +{p} pierce, −{c}% CD'],
+ 'meff.mspark':['Chispas: +{n}% daño, +{p} pierce','Sparks: +{n}% dmg, +{p} pierce'],
+ 'meff.mdagger':['Dagas: +{n}% daño, −{c}% CD','Daggers: +{n}% dmg, −{c}% CD'],
+ 'meff.mfuego':['Fuego: +{n}% daño, +{a}% área','Fire: +{n}% dmg, +{a}% area'],
  // Logros (textos generados)
  'achname.a_play':['Primeros pasos','First Steps'],'achdesc.a_play':['Jugá tu primera partida.','Play your first run.'],
  'achname.a_brk100':['Podador','Pruner'],'achdesc.a_brk100':['Rompé 100 objetos en total.','Break 100 objects in total.'],
@@ -633,7 +637,7 @@ const DATA_EN={
   nigromante:{name:'Malakar, the Necromancer',desc:'Skulls that chase their prey.',lore:'Malakar gave the forest skulls their breath back. Now they follow him, and hunt for him.',skill:'Bone pact: his skulls chase enemies.'},
   alquimista:{name:'Paracelsus, the Alchemist',desc:'Explosive flasks and toxic puddles.',lore:'Paracelsus mixes what should never be mixed. Sometimes it blows up in his face, but almost always in everyone else\'s.',skill:'Unstable mix: his flasks leave poison.'}
  },
- mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy'},
+ mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy',arc:'Arsenal'},
  mdef:{
   vida:{name:'Vitality',desc:'+12 max health per level'},
   savia:{name:'Ancestral Sap',desc:'+2 regeneration per level (health restored every 10 s)'},
@@ -656,7 +660,11 @@ const DATA_EN={
   skip:{name:'Profitable Skip',desc:'Skipping an upgrade gives +10% more experience per level'},
   mano:{name:'Light Hand',desc:'+1 free reroll per run per level'},
   avaricia:{name:'Deep Pockets',desc:'+10% coins per level'},
-  fortuna:{name:'Good Fortune',desc:'+10% chance for critters to drop coins per level'}
+  fortuna:{name:'Good Fortune',desc:'+10% chance for critters to drop coins per level'},
+  mluz:{name:'Beam Liturgy',desc:'+8% damage, +1 pierce and −3% beam CD per level'},
+  mspark:{name:'Spark Storm',desc:'+8% spark damage and +1 pierce per level'},
+  mdagger:{name:'Dagger Rain',desc:'+8% dagger damage and −3% reload per level'},
+  mfuego:{name:'Eternal Ember',desc:'+10% fireball damage and +8% blast radius per level'}
  },
  pdef:{
   aceite:{name:'Lantern Oil',desc:'+10% damage on all your weapons'},
@@ -3073,7 +3081,7 @@ function addLight(x,y,r,i){const n=gLights.length;let a=gLPool[n];if(!a)a=gLPool
 function compact(arr,keep){let w=0;for(let i=0;i<arr.length;i++){if(keep(arr[i]))arr[w++]=arr[i]}arr.length=w;return arr}
 /* ================= Mejoras permanentes (se compran en la tienda con las monedas de las partidas) ================= */
 const META_KEY='sombras-meta-v1';
-const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía']];
+const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía'],['arc','Arsenal']];
 const MDEF={
   // Supervivencia (más niveles y más efecto; costos base más altos → grind largo pero se siente)
   vida:{cat:'sup',name:'Vitalidad',icon:'heartwood',max:8,base:70,desc:'+12 de vida máxima por nivel'},
@@ -3100,7 +3108,12 @@ const MDEF={
   mano:{cat:'uti',name:'Mano ligera',icon:'chest',max:4,base:120,desc:'+1 barajada gratis por partida por nivel'},
   // Economía
   avaricia:{cat:'eco',name:'Bolsillos hondos',icon:'coin',max:8,base:80,desc:'+10% de monedas por nivel'},
-  fortuna:{cat:'eco',name:'Buena fortuna',icon:'pouch',max:8,base:85,desc:'+10% de probabilidad de que los bichos suelten monedas por nivel'}
+  fortuna:{cat:'eco',name:'Buena fortuna',icon:'pouch',max:8,base:85,desc:'+10% de probabilidad de que los bichos suelten monedas por nivel'},
+  // Arsenal: maestría por arma (solo aplica si esa arma está en la run)
+  mluz:{cat:'arc',name:'Liturgia del rayo',icon:'luz',max:5,base:180,weapon:'luz',desc:'+8% daño, +1 pierce y −3% CD del rayo por nivel'},
+  mspark:{cat:'arc',name:'Tormenta de chispas',icon:'spark',max:5,base:160,weapon:'spark',desc:'+8% daño y +1 pierce de chispas por nivel'},
+  mdagger:{cat:'arc',name:'Lluvia de dagas',icon:'dagger',max:5,base:160,weapon:'dagger',desc:'+8% daño y −3% recarga de dagas por nivel'},
+  mfuego:{cat:'arc',name:'Brasa eterna',icon:'fuego',max:5,base:170,weapon:'fuego',desc:'+10% daño y +8% área de bolas de fuego por nivel'}
 };
 const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
@@ -4117,7 +4130,16 @@ const PDEF={
 };
 const getW=id=>gear.w.find(w=>w.id===id),getP=id=>gear.p.find(p=>p.id===id);
 const pLv=id=>{const p=getP(id);return p?p.lv:0};
-function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1;i++)d.ups[i][1](p);if(w.evo)d.evo.fx(p);return p}
+function weaponMasteryLv(wid){for(const id in MDEF){const d=MDEF[id];if(d.weapon===wid)return mlv(id)}return 0}
+function applyWeaponMastery(wid,p){
+  const lv=weaponMasteryLv(wid);if(!lv)return;
+  if(wid==='luz'){p.dmg*=1+.08*lv;p.pierceMax=(p.pierceMax||1)+lv;p.cd*=Math.pow(.97,lv)}
+  else if(wid==='spark'){p.dmg*=1+.08*lv;p.pierce=(p.pierce||0)+lv}
+  else if(wid==='dagger'){p.dmg*=1+.08*lv;p.cd*=Math.pow(.97,lv)}
+  else if(wid==='fuego'){p.dmg*=1+.1*lv;p.radius*=1+.08*lv}
+}
+function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1;i++)d.ups[i][1](p);if(w.evo)d.evo.fx(p);applyWeaponMastery(w.id,p);return p}
+function masteryUnlocked(d){if(!d.weapon)return true;if(meta.found[d.weapon])return true;return CHARS.some(c=>c.weapon===d.weapon&&meta.chars[c.id])}
 function addWeapon(id){meta.found[id]=1;saveMeta();const w={id,lv:1,evo:false,cd:.3,a:0};w.p=wparams(w);gear.w.push(w);return w}
 function recalc(){recalc0();relicStats()}
 function recalc0(){
@@ -5614,7 +5636,11 @@ const MEFF={
   escudo:l=>tf(l===1?'meff.escudo1':'meff.escudoN',{n:l}),jugosas:l=>tf('meff.jugosas',{n:20*l}),sedbayas:l=>tf('meff.sedbayas',{n:50*l}),revive:l=>l?t('meff.revive'):t('meff.none'),
   poder:l=>tf('meff.poder',{n:4*l}),ritmo:l=>tf('meff.ritmo',{n:3*l}),crit:l=>tf('meff.crit',{n:2*l}),letal:l=>tf('meff.letal',{n:8*l}),area:l=>tf('meff.area',{n:4*l}),pspd:l=>tf('meff.pspd',{n:4*l}),
   paso:l=>tf('meff.paso',{n:3*l}),iman:l=>tf('meff.iman',{n:12*l}),sabio:l=>tf('meff.sabio',{n:6*l}),semilla:l=>l?tf('meff.semilla',{n:20*l}):t('meff.none'),skip:l=>tf('meff.skip',{n:25+10*l}),mano:l=>tf(l===1?'meff.mano1':'meff.manoN',{n:l}),
-  avaricia:l=>tf('meff.avaricia',{n:8*l}),fortuna:l=>tf('meff.fortuna',{n:8*l})
+  avaricia:l=>tf('meff.avaricia',{n:8*l}),fortuna:l=>tf('meff.fortuna',{n:8*l}),
+  mluz:l=>tf('meff.mluz',{n:8*l,p:l,c:Math.round((1-Math.pow(.97,l))*100)}),
+  mspark:l=>tf('meff.mspark',{n:8*l,p:l}),
+  mdagger:l=>tf('meff.mdagger',{n:8*l,c:Math.round((1-Math.pow(.97,l))*100)}),
+  mfuego:l=>tf('meff.mfuego',{n:10*l,a:Math.round(8*l)})
 };
 let selectedUp='vida';
 const tpips=(lv,max)=>'<span class="tp">'+Array.from({length:max},(_,k)=>'<i class="'+(k<lv?(lv>=max?'max':'on'):'')+'"></i>').join('')+'</span>';
@@ -5623,12 +5649,13 @@ function renderShop(){
   $('shopBank').innerHTML='<img class="coin-i" style="margin:0" alt="" src="'+iconURL('coin')+'"> '+meta.bank;
   const list=$('shopCards');list.innerHTML='';
   // Categorías y mejoras ordenadas de menor a mayor precio (las mejoras al máximo van al final).
-  const minCost=cat=>{let m=Infinity;for(const id in MDEF){const d=MDEF[id];if(d.cat!==cat)continue;const lv=mlv(id);if(lv>=d.max)continue;m=Math.min(m,mcost(id,lv))}return m};
+  const minCost=cat=>{let m=Infinity;for(const id in MDEF){const d=MDEF[id];if(d.cat!==cat||!masteryUnlocked(d))continue;const lv=mlv(id);if(lv>=d.max)continue;m=Math.min(m,mcost(id,lv))}return m};
   const cats=[...MCATS].sort((a,b)=>minCost(a[0])-minCost(b[0]));
   for(const [cid,cname] of cats){
+    const ids=Object.keys(MDEF).filter(id=>MDEF[id].cat===cid&&masteryUnlocked(MDEF[id]));
+    if(!ids.length)continue;
     const h=document.createElement('div');h.className='pg-cat';h.textContent=cname;list.appendChild(h);
     const g=document.createElement('div');g.className='tiles';list.appendChild(g);
-    const ids=Object.keys(MDEF).filter(id=>MDEF[id].cat===cid);
     ids.sort((a,b)=>{const A=MDEF[a],B=MDEF[b],la=mlv(a),lb=mlv(b),ma=la>=A.max,mb=lb>=B.max;if(ma!==mb)return ma?1:-1;return mcost(a,la)-mcost(b,lb)});
     for(const id of ids){
       const d=MDEF[id];const lv=mlv(id),maxed=lv>=d.max,can=!maxed&&meta.bank>=mcost(id,lv);
