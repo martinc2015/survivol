@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 01:32 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 17:54 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3215,7 +3215,7 @@ function newFly(){return{x:player.x+rand(-W/2,W/2),y:player.y+rand(-H/2,H/2),t:r
 
 /* ---------- Enemigos ---------- */
 let ROSTER=new Set(),eshots=[];
-function pickKind(){const t=elapsed,kw1=curMap().kw,kw2=curDiff().kw,fv=WX.fav,fm=id=>(fv&&fv.indexOf(id)>=0)?3.4:1,w=[['moth',t<120?55:34],['root',30],['shroom',t>60?24:6],['wisp',t>180?20:3],['stump',t>240?(t>500?10:6):0]];for(const k of w)k[1]*=(kw1[k[0]]||1)*(kw2[k[0]]||1)*((curMap().bk&&curMap().bk[k[0]]!=null)?curMap().bk[k[0]]:.4)*fm(k[0]);const ex=EXBY[curMap().id],di=DIFFS.indexOf(curDiff());if(ex)for(const [id,wt,t0,dif] of ex)if(t>=t0&&dif<=di&&(!NEWID.has(id)||ROSTER.has(id)||fm(id)>1))w.push([id,wt*(1+Math.min(t,600)/600)*(kw2[id]||1)*(dif?(1+Math.min(t,600)/300)*(1+Math.max(0,buildPressure()-1)*2.2):1)*fm(id)]);let tot=0;for(const k of w)tot+=k[1];let r=Math.random()*tot;for(const k of w)if((r-=k[1])<=0)return k[0];return 'moth'}
+function pickKind(){const t=elapsed,kw1=curMap().kw,kw2=curDiff().kw,fv=WX.fav,fm=id=>(fv&&fv.indexOf(id)>=0)?3.4:1,mp=1+metaPressure(),w=[['moth',t<120?55:34],['root',30],['shroom',t>60?24:6],['wisp',t>180?20:3],['stump',t>240?(t>500?10:6):0]];for(const k of w)k[1]*=(kw1[k[0]]||1)*(kw2[k[0]]||1)*((curMap().bk&&curMap().bk[k[0]]!=null)?curMap().bk[k[0]]:.4)*fm(k[0]);const ex=EXBY[curMap().id],di=DIFFS.indexOf(curDiff());if(ex)for(const [id,wt,t0,dif] of ex)if(t>=t0&&dif<=di&&(!NEWID.has(id)||ROSTER.has(id)||fm(id)>1))w.push([id,wt*(1+Math.min(t,600)/600)*(kw2[id]||1)*(dif?(1+Math.min(t,600)/300)*(1+Math.max(0,buildPressure()-1)*2.2)*mp:1)*fm(id)]);let tot=0;for(const k of w)tot+=k[1];let r=Math.random()*tot;for(const k of w)if((r-=k[1])<=0)return k[0];return 'moth'}
 // Cada partida sortea 12 de los 20 enemigos nuevos del mapa (siempre con 3 de los primeros minutos) para que ninguna se parezca a la anterior.
 function pickRoster(){
   const mid=curMap().id,pool=[...NEWID].filter(id=>KIND[id].map===mid);
@@ -3227,19 +3227,21 @@ function pickRoster(){
 // Hordas que cierran el círculo: la clase de enemigo cambia en cada partida.
 function hordeKind(avoid){const MP=curMap(),c=[...MP.rings];for(const id of ROSTER){const x=EXBY[MP.id].find(q=>q[0]===id),K=KIND[id];if(x&&x[2]<=170&&K.grp&&K.grp[1]>=3)c.push(id,id)}const f=c.filter(id=>id!==avoid);return f[(Math.random()*f.length)|0]}
 function eliteHordeKind(){const MP=curMap(),c=[];for(const id of ROSTER){const K=KIND[id];if(K&&(K.elite||K.jefe||(K.grp&&K.grp[1]<=2)))c.push(id)}if((!MP.bk||MP.bk.stump!==0)&&KIND.stump)c.push('stump','stump');return c.length?c[(Math.random()*c.length)|0]:hordeKind()}
-function quietRing(kind,n){if(!KIND[kind])return;n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU+rand(-.05,.05);pushEnemy(makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R))}}
+const WAVE_MILE_MUL=1.75;
+function buffWaveEnemy(e){if(!e)return e;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*WAVE_MILE_MUL));e.dmg*=WAVE_MILE_MUL;e.sp*=WAVE_MILE_MUL;e.waveMile=1;return e}
+function quietRing(kind,n,wave){if(!KIND[kind])return;n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU+rand(-.05,.05),e=makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);if(wave)buffWaveEnemy(e);pushEnemy(e)}}
 function waveN(base){return Math.min(enemyRoom(),Math.round(base*(maxEn()/200)))}
-// 3′: masa menor · 6′: élites · 9′: jefes en cantidad (de una).
-function waveMile1(){const kind=hordeKind(),n=waveN(40);toast(t('wave.m1t'),tf('wave.m1d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n)}
-function waveMile2(){const kind=eliteHordeKind(),n=waveN(70);toast(t('wave.m2t'),tf('wave.m2d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n)}
+// 3′: masa menor · 6′: élites · 9′: jefes en cantidad (de una). +75% poder/velocidad.
+function waveMile1(){const kind=hordeKind(),n=waveN(40);toast(t('wave.m1t'),tf('wave.m1d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1)}
+function waveMile2(){const kind=eliteHordeKind(),n=waveN(70);toast(t('wave.m2t'),tf('wave.m2d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1)}
 function waveMile3(){
   const bosses=4+Math.max(0,DIFFS.indexOf(curDiff()))*2,L=MINI_BY[curMap().id]||[];
   toast(t('wave.m3t'),tf('wave.m3d',{n:bosses}));SFX.play('alarm');shake=Math.max(shake,5);
   for(let i=0;i<bosses;i++){
-    if(L.length&&i%2===0){const q=L[i%L.length],[x,y]=ringPos(28),e=makeEnemy(q.id,x,y);e.pats=q.pats;pushEnemyCritical(e)}
-    else{const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=(1200+i*120)*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][i%4];pushEnemyCritical(e)}
+    if(L.length&&i%2===0){const q=L[i%L.length],[x,y]=ringPos(28),e=buffWaveEnemy(makeEnemy(q.id,x,y));e.pats=q.pats;pushEnemyCritical(e)}
+    else{const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=(1200+i*120)*curDiff().hp*mapTier()*WAVE_MILE_MUL;e.dmg*=WAVE_MILE_MUL;e.sp*=WAVE_MILE_MUL;e.waveMile=1;const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][i%4];pushEnemyCritical(e)}
   }
-  quietRing(hordeKind(),waveN(50));
+  quietRing(hordeKind(),waveN(50),1);
 }
 function spawnFinalClimax(){
   const id=FINALS[curMap().id].id,pow=3.5,R0=Math.max(W,H);
@@ -3269,15 +3271,18 @@ const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia
 // Score del build: evoluciones y espejo pesan más → enemigos más duros/rápidos y pagan más.
 function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
+function metaInvest(){let got=0,cap=0;for(const id in MDEF){cap+=MDEF[id].max;got+=mlv(id)}return cap?got/cap:0}
+function metaPressure(){return metaInvest()} // 0..1 según libro meta comprado
 function buildPressure(){return 1+Math.min(.9,powerScore()/60)}
-function speedPressure(){return 1+Math.min(.45,(buildPressure()-1)*.5)}
+function speedPressure(){return 1+Math.min(.45,(buildPressure()-1)*.5)*(1+metaPressure()*.2)}
 function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*buildPressure();if(K.elite)m*=1+.35*K.elite;return m}
 // Pantalla llena: el tope escala con la dificultad (200/300/400) y el spawn empuja a llenarlo.
 function hordeTarget(bossPhase){
-  const cap=maxEn();
+  const cap=maxEn(),mp=metaPressure();
   if(bossPhase)return Math.min(cap,Math.round(cap*.45+elapsed*.28));
   let t=18+elapsed*.85+Math.max(0,elapsed-220)*.28+Math.max(0,elapsed-550)*.16;
   if(elapsed>90)t+=Math.min(cap*.4,powerScore()*1.35+(buildPressure()-1)*55);
+  t+=mp*48*(cap/200);
   t*=cap/200;
   return Math.min(cap,t);
 }
@@ -3285,12 +3290,21 @@ function hordeSpawnMul(bossPhase,target){
   if(bossPhase)return .4;
   let m=elapsed>600?.9:1.1;
   if(elapsed>90)m*=1+Math.min(.85,powerScore()/70);
+  m*=1+metaPressure()*.4;
   const gap=target-enemies.length;
   if(gap>20)m*=1+Math.min(1.8,gap/50);
   return m;
 }
 function coinWorth(base,K){return Math.max(1,Math.round(base*rewardPressure(K)))}
-function makeEnemy(kind,x,y){const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),press=K.final?1:charThreat()*buildPressure(),spd=K.final?1:speedPressure(),hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp)*press,vs=SETS[kind];return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1])*spd,dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier*(K.final?1:Math.sqrt(press)),t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}}
+function makeEnemy(kind,x,y){
+  const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),mp=metaPressure();
+  // Libro full endurece trash; el jefe final solo gana vida (no daño) por meta.
+  const press=K.final?(1+mp*.25):charThreat()*buildPressure()*(1+mp*.35);
+  const spd=K.final?1:speedPressure();
+  const hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp)*press,vs=SETS[kind];
+  const dmgMul=K.final?1:Math.sqrt(charThreat()*buildPressure()*(1+mp*.35));
+  return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1])*spd,dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier*dmgMul,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}
+}
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
 function enemyRoom(){return Math.max(0,maxEn()-enemies.length)}
 function pushEnemy(e){
@@ -3952,15 +3966,20 @@ function collectRunes(){
 }
 function extraTick(dt){
   if(combo>0){comboT-=dt;if(comboT<=0)combo=0}
+  if(gemDroughtToast>0)gemDroughtToast-=dt;
+  if(metaIntroT>0){metaIntroT-=dt;if(metaIntroT<=0)toast(t('flow.metaT'),t('flow.metaD'))}
+  while(killWin.length&&elapsed-killWin[0]>12)killWin.shift();
   collectRunes();
   zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
  'flow.tideT':['Marea','Tide'],'flow.tideD':['La horda se aprieta unos segundos sin traer más cuerpos','The horde tightens for a few seconds without more bodies'],
+ 'flow.droughtT':['La noche se niega','The night withholds'],'flow.droughtD':['Tanta sangre: casi no caen diamantes','So much blood: almost no diamonds drop'],
+ 'flow.metaT':['El bosque recuerda','The forest remembers'],'flow.metaD':['Tus mejoras lo endurecen','Your upgrades make it harsher'],
  'flow.preyT':['Presa marcada','Marked prey'],'flow.preyD':['Matala a tiempo: monedas y respiro','Kill it in time: coins and breathing room'],
  'flow.preyWinT':['Presa cazada','Prey down'],'flow.preyWinD':['Monedas y la masa se corre un paso','Coins and the horde steps back'],
  'flow.preyFailT':['Se escapó la presa','Prey escaped'],'flow.preyFailD':['Llegan refuerzos a tu alrededor','Reinforcements close in around you'],
@@ -4028,7 +4047,7 @@ function damageEnemy(e,dmg,kx,ky){
 function kill(e){
   if(e.brk){breakBrk(e);return}
   if(e.prey||e.id===preyId)preyReward(e);
-  e.dead=true;kills++;if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
+  e.dead=true;kills++;noteKillDrought();if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(e.climax){
@@ -4036,12 +4055,12 @@ function kill(e){
     climaxLeft=Math.max(0,climaxLeft-1);
     if(climaxLeft<=0&&winT<=0){const bonus=Math.max(8,Math.round(40*COIN_RATE*mapCoinMul()));coins+=bonus;actualizarContadorMonedas();depositarMonedasPendientes();toast(t('wave.lastWin'),t('wave.lastWinD')+' · +'+bonus);winT=2.4;player.inv=Math.max(player.inv,4);SFX.play('win')}
   }else if(K.final){
-    meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+5,e.y,K.xp);dropGem(e.x-5,e.y,K.xp);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));player.inv=Math.max(player.inv,8);
+    meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+5,e.y,K.xp,1);dropGem(e.x-5,e.y,K.xp,1);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));player.inv=Math.max(player.inv,8);
     for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}
     if(modOn('sinfin'))winT=2.4;else spawnFinalClimax();
   }
-  else if(e.boss){dropGem(e.x,e.y,K.xp*1.6);dropGem(e.x+6,e.y,K.xp);for(let i=0;i<16;i++)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});if(Math.random()<.18)dropBerry(e.x,e.y,10);if(Math.random()<Math.max(.35,K.pouch||0))pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
-  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp);dropGem(e.x+4,e.y,K.xp);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});if(Math.random()<.22)dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
+  else if(e.boss){dropGem(e.x,e.y,K.xp*1.6,1);dropGem(e.x+6,e.y,K.xp,1);for(let i=0;i<16;i++)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});if(Math.random()<.18)dropBerry(e.x,e.y,10);if(Math.random()<Math.max(.35,K.pouch||0))pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
+  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+4,e.y,K.xp,1);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});if(Math.random()<.22)dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
   else{dropGem(e.x,e.y,(e.kid?K.xp*.4:K.xp)*rewardPressure(K));addCoins(e.kid?KILL_COIN*.4:KILL_COIN);if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<Math.min(.55,K.coin[0]*1.15*MM.luck))pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.004*MM.berry)dropBerry(e.x,e.y)}
 }
 
@@ -4320,7 +4339,18 @@ function weapons(dt){
 }
 
 /* ---------- Recompensas y niveles ---------- */
-function dropGem(x,y,v){
+// Sequía de diamantes: matar en masa corta XP; chests / barajadas / bosses no se tocan.
+let killWin=[],gemDroughtToast=0,metaIntroT=0;
+function noteKillDrought(){const now=elapsed;killWin.push(now);while(killWin.length&&now-killWin[0]>12)killWin.shift()}
+function gemDroughtChance(){return Math.max(0,Math.min(1,(killWin.length-25)/20))}
+function dropGem(x,y,v,force){
+  if(!force){
+    const d=gemDroughtChance();
+    if(d>0&&Math.random()<d){
+      if(d>.55&&gemDroughtToast<=0){gemDroughtToast=16;toast(t('flow.droughtT'),t('flow.droughtD'))}
+      return;
+    }
+  }
   if(pickups.length>=320){
     let best=null,bd=28*28;
     for(const p of pickups){if(p.type!=='gem'||p.pull)continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p}}
