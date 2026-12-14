@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 00:55 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 00:58 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3740,18 +3740,18 @@ const SKILLS={
  rastreador:{ic:'dagger',cd:9,n:['Esquive veloz','Quick dodge'],d:['Un salto rápido e invulnerable','A fast, invulnerable dash'],fn(){
    let dx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),dy=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);if(joy){dx=joy.x;dy=joy.y}
    if(!dx&&!dy)dx=player.face||1;const l=Math.hypot(dx,dy)||1;skillDash={t:.2,x:dx/l,y:dy/l};player.inv=Math.max(player.inv,.4)}},
- guardian:{ic:'pulse',cd:15,n:['Sed de sangre','Blood thirst'],d:['Drena a los enemigos cercanos y te cura','Drains nearby enemies and heals you'],fn(){
-   let n=0;query(player.x,player.y,70,e=>{if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<70+e.r){damageEnemy(e,28*stats.dmg,0,0);n++}});heal(Math.min(10,2+n));ringHit(70,0,'violet',60)}},
+ guardian:{ic:'pulse',cd:15,n:['Sed de sangre','Blood thirst'],d:['Drena a los cercanos, cura más y los aleja','Drains nearby foes, heals more and pushes them back'],fn(){
+   let n=0;query(player.x,player.y,70,e=>{if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<70+e.r){damageEnemy(e,28*stats.dmg,0,0);n++}});heal(Math.min(18,4+n*2));ringHit(75,12,'violet',200)}},
  elfa:{ic:'arco',cd:13,n:['Lluvia de flechas','Arrow storm'],d:['Dispara flechas en todas direcciones','Fires arrows in every direction'],fn(){for(let i=0;i<14;i++)shoot('dagger',player.x,player.y,i/14*TAU,170,1.1,24,2,{size:1});SFX.play('boom')}},
  maga:{ic:'fuego',cd:15,n:['Lluvia de meteoros','Meteor shower'],d:['Cinco rayos caen sobre los enemigos cercanos','Five bolts strike nearby enemies'],fn(){const ts=nearestTargets(5,220);if(!ts.length)for(let i=0;i<4;i++)strike(player.x+rand(-60,60),player.y+rand(-50,50),24,45);for(const e of ts)strike(e.x,e.y,24,45)}},
  caballero:{ic:'espada',cd:18,n:['Guardia férrea','Iron guard'],d:['Escudo extra, invulnerable 2 s y empuja','Extra shield, invulnerable for 2 s and pushes'],fn(){shieldLeft++;player.inv=Math.max(player.inv,2);ringHit(60,20,'violet',260)}},
- druida:{ic:'zarza',cd:20,n:['Savia vital','Vital sap'],d:['Recuperás 30% de tu vida','Recover 30% of your HP'],fn(){heal(Math.round(player.maxHp*.3));ringHit(70,15,'mint',120)}},
+ druida:{ic:'zarza',cd:20,n:['Savia vital','Vital sap'],d:['Recuperás 30% de tu vida y alejás lo cercano','Recover 30% HP and push nearby foes'],fn(){heal(Math.round(player.maxHp*.3));ringHit(80,20,'mint',200)}},
  clerica:{ic:'luz',cd:20,n:['Bendición','Blessing'],d:['Curás 25%, más daño 12 s y una onda que hiere y aleja','Heal 25%, more damage for 12 s, and a wave that hurts and pushes'],fn(){heal(Math.round(player.maxHp*.25));buffs.dmg=Math.max(buffs.dmg,12);recalc();ringHit(80,25,'mint',200)}},
  nigromante:{ic:'craneo',cd:24,n:['Marca de muerte','Death mark'],d:['Hiere a todos los enemigos en pantalla','Hurts every enemy on screen'],fn(){
    for(const e of enemies.slice()){if(e.dead||e.brk)continue;if(Math.hypot(e.x-player.x,e.y-player.y)<Math.max(W,H)*.6)damageEnemy(e,e.boss?e.maxHp*.04:e.maxHp*.22,0,0)}ringHit(90,0,'violet',0)}},
  alquimista:{ic:'frasco',cd:14,n:['Lluvia de frascos','Flask rain'],d:['Explosiones sobre los enemigos cercanos','Explosions on nearby enemies'],fn(){const ts=nearestTargets(4,220);if(!ts.length)explode(player.x,player.y,40,45,'violet');for(const e of ts)explode(e.x,e.y,38,45,'violet')}},
  // Personajes de Pesadilla: cada uno con su propia habilidad (antes caían en la de la farolera).
- circe:{ic:'moon',cd:16,n:['Hechizo del aquelarre','Coven hex'],d:['Onda embrujada que daña y te da más daño unos segundos','A hexed wave that hurts and boosts your damage for a few seconds'],fn(){ringHit(75,30,'violet',160);buffs.dmg=Math.max(buffs.dmg,6);recalc()}},
+ circe:{ic:'moon',cd:16,n:['Hechizo del aquelarre','Coven hex'],d:['Onda que hiere y aleja, invulnerable breve y más daño','A wave that hurts and pushes, brief invulnerability and more damage'],fn(){ringHit(80,35,'violet',220);player.inv=Math.max(player.inv,.7);buffs.dmg=Math.max(buffs.dmg,8);recalc()}},
  cazador:{ic:'arco',cd:12,n:['Ráfaga certera','Deadly volley'],d:['Abanico de virotes perforantes hacia el enemigo más cercano','A fan of piercing bolts toward the nearest enemy'],fn(){
    const tg=nearestTargets(1,260)[0],a=tg?Math.atan2(tg.y-player.y,tg.x-player.x):(player.face<0?Math.PI:0);
    for(let i=0;i<9;i++)shoot('dagger',player.x,player.y,a+(i-4)*.09,190,1.2,26,3,{size:1});SFX.play('boom')}},
@@ -3759,8 +3759,8 @@ const SKILLS={
    for(let i=0;i<6;i++){const a=i/6*TAU;explode(player.x+Math.cos(a)*34,player.y+Math.sin(a)*34,30,40,'violet')}player.inv=Math.max(player.inv,.5)}},
  valentina:{ic:'feather',cd:12,n:['Pasarela','Catwalk'],d:['Corrida veloz e invulnerable con destellos','A fast, invulnerable sprint with sparkles'],fn(){
    buffs.spd=Math.max(buffs.spd,4);player.inv=Math.max(player.inv,.8);ringHit(50,18,'mint',140)}},
- capitan:{ic:'frasco',cd:18,n:['Barril de ron','Rum barrel'],d:['Un barril estalla a tu lado y recuperás 15% de vida','A barrel bursts beside you and you recover 15% HP'],fn(){
-   explode(player.x,player.y,55,50,'mint');heal(Math.round(player.maxHp*.15))}},
+ capitan:{ic:'frasco',cd:18,n:['Barril de ron','Rum barrel'],d:['Estalla, cura 25%, abre hueco e invulnerable breve','Bursts, heals 25%, clears space and brief invulnerability'],fn(){
+   explode(player.x,player.y,55,50,'mint');ringHit(70,20,'mint',220);heal(Math.round(player.maxHp*.25));player.inv=Math.max(player.inv,.6)}},
  minero:{ic:'pico',cd:17,n:['Temblor','Tremor'],d:['Golpe al suelo que daña y aleja a todos los cercanos','A ground slam that hurts and pushes everyone nearby'],fn(){ringHit(110,30,'violet',340);shake=Math.max(shake,6)}}};
 let skillCd=6,skillMax=14,skillDash=null,skillHint=1.2,guardCd=0;
 const curSkill=()=>SKILLS[selectedChar]||SKILLS.farolera;
