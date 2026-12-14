@@ -540,7 +540,7 @@ const TR={
  'wave.m1t':['Primera marea','First tide'],'wave.m1d':['¡{n} {name} cierran el círculo!','{n} {name} close the circle!'],
  'wave.m2t':['Segunda marea','Second tide'],'wave.m2d':['Élites: {n} {name}','Elites: {n} {name}'],
  'wave.m3t':['Tercera marea','Third tide'],'wave.m3d':['¡{n} jefes entran al campo!','{n} bosses enter the field!'],
- 'wave.lastT':['Última marea','Last tide'],'wave.lastD':['30 ecos del jefe · más rápidos · 75% de poder','30 boss echoes · faster · 75% power'],
+ 'wave.lastT':['Última marea','Last tide'],'wave.lastD':['~100 ecos en anillos · 3,5× poder','~100 echoes in rings · 3.5× power'],
  'wave.lastWin':['Marea limpia','Tide cleared'],'wave.lastWinD':['La noche termina · monedas extra','The night ends · bonus coins'],
  'toast.guardianDown':['Guardián derribado','Guardian down'],'toast.guardianChest':['Botín del guardián: monedas y almas','Guardian loot: coins and souls'],
  'toast.bossDown':['Jefe derrotado','Boss defeated'],'toast.coinRain':['{name} · lluvia de monedas','{name} · coin rain'],
@@ -3213,13 +3213,17 @@ function waveMile3(){
   quietRing(hordeKind(),waveN(50));
 }
 function spawnFinalClimax(){
-  const id=FINALS[curMap().id].id,n=30;climaxLeft=n;
+  const id=FINALS[curMap().id].id,pow=3.5,R0=Math.max(W,H);
+  // Anillos densos (cerca / medio / borde): ~100 ecos a 3,5× para aplastar al héroe.
+  const layers=[[24,R0*.28],[36,R0*.48],[40,R0*.72]];
   toast(t('wave.lastT'),t('wave.lastD'));SFX.play('alarm');shake=Math.max(shake,8);player.inv=Math.max(player.inv,3);
-  for(let i=0;i<n;i++){
-    const a=i/n*TAU,R=Math.max(W,H)*.52,e=makeEnemy(id,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);
-    e.climax=1;e.boss=true;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*.75));e.dmg*=.75;e.sp*=1.4;e.sumT=1e9;
-    pushEnemyCritical(e);
+  let n=0;
+  for(const [cnt,R] of layers)for(let i=0;i<cnt;i++){
+    const a=i/cnt*TAU+rand(-.05,.05),e=makeEnemy(id,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);
+    e.climax=1;e.boss=true;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*pow));e.dmg*=pow;e.sp*=pow;e.sumT=1e9;
+    if(pushEnemyCritical(e))n++;
   }
+  climaxLeft=n;
 }
 // Rasgos al morir
 function deathTrait(e){const tr=e.tr;if(!tr)return;

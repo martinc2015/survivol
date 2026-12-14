@@ -3229,13 +3229,17 @@ function waveMile3(){
   quietRing(hordeKind(),waveN(50));
 }
 function spawnFinalClimax(){
-  const id=FINALS[curMap().id].id,n=30;climaxLeft=n;
+  const id=FINALS[curMap().id].id,pow=3.5,R0=Math.max(W,H);
+  // Anillos densos (cerca / medio / borde): ~100 ecos a 3,5× para aplastar al héroe.
+  const layers=[[24,R0*.28],[36,R0*.48],[40,R0*.72]];
   toast(t('wave.lastT'),t('wave.lastD'));SFX.play('alarm');shake=Math.max(shake,8);player.inv=Math.max(player.inv,3);
-  for(let i=0;i<n;i++){
-    const a=i/n*TAU,R=Math.max(W,H)*.52,e=makeEnemy(id,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);
-    e.climax=1;e.boss=true;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*.75));e.dmg*=.75;e.sp*=1.4;e.sumT=1e9;
-    pushEnemyCritical(e);
+  let n=0;
+  for(const [cnt,R] of layers)for(let i=0;i<cnt;i++){
+    const a=i/cnt*TAU+rand(-.05,.05),e=makeEnemy(id,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);
+    e.climax=1;e.boss=true;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*pow));e.dmg*=pow;e.sp*=pow;e.sumT=1e9;
+    if(pushEnemyCritical(e))n++;
   }
+  climaxLeft=n;
 }
 // Rasgos al morir
 function deathTrait(e){const tr=e.tr;if(!tr)return;
