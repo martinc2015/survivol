@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:46 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:59 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3832,6 +3832,21 @@ function safeStreakTick(dt){
   startFever(8);
   for(let i=0;i<10;i++){const a=i/10*TAU;addP(player.x,player.y,Math.cos(a)*70,Math.sin(a)*70,.28,i%2?'#ffe2a8':'#fff6cf',0,1)}
 }
+// Castigo al contacto · capa 1: herida (−daño infligido + slow de movimiento).
+let woundT=0;
+const WD={dmg:1,spd:1,mag:1,cd:1};
+function syncWound(){
+  WD.dmg=woundT>0?.8:1;
+  WD.spd=woundT>0?.74:1;
+  WD.mag=1;WD.cd=1;
+}
+function applyWound(){
+  if(state!=='playing'||!player)return;
+  const fresh=woundT<=0;woundT=4;syncWound();
+  if(fresh)toast(t('wound.name'),t('wound.desc'));
+  for(let i=0;i<8;i++){const a=i/8*TAU;addP(player.x,player.y,Math.cos(a)*55,Math.sin(a)*55,.25,i%2?'#ff5b6a':'#8a1f34',0,1)}
+}
+function woundTick(dt){if(woundT>0){woundT=Math.max(0,woundT-dt);if(woundT<=0)syncWound()}}
 // Marea: sin más bichos, unos segundos tiran la horda hacia vos.
 let tideWait=20,tideSqueeze=0;
 function tideTick(dt){
@@ -4123,10 +4138,10 @@ function extraTick(dt){
   if(metaIntroT>0){metaIntroT-=dt;if(metaIntroT<=0)toast(t('flow.metaT'),t('flow.metaD'))}
   while(killWin.length&&elapsed-killWin[0]>12)killWin.shift();
   collectRunes();
-  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);
+  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);woundTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;woundT=0;syncWound()}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4157,7 +4172,8 @@ Object.assign(TR,{
  'dq.win':['Ganá una partida','Win a run'],'dq.boss':['Derribá {n} guardianes o jefes','Fell {n} guardians or bosses'],'dq.level':['Alcanzá nivel {n}','Reach level {n}'],
  'dq.name.kills':['Cacería','Hunt'],'dq.name.time':['Resistencia','Endurance'],'dq.name.win':['Victoria','Victory'],'dq.name.boss':['Trofeo','Trophy'],'dq.name.level':['Ascenso','Ascent'],
  'dq.doneT':['Misión diaria','Daily quest'],'dq.allBonus':['+30 monedas bonus','+30 bonus coins'],
- 'dq.almostT':['Casi lo lográs','So close'],'dq.almostD':['Stipend extra: +{n} monedas','Extra stipend: +{n} coins']});
+ 'dq.almostT':['Casi lo lográs','So close'],'dq.almostD':['Stipend extra: +{n} monedas','Extra stipend: +{n} coins'],
+ 'wound.name':['Herida','Wound'],'wound.desc':['−daño y más lento unos segundos','−damage and slower for a few seconds']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
 function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];if(!pushEnemyCritical(e))return;toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
@@ -4203,7 +4219,7 @@ function separate(){
   })}
 }
 function damageEnemy(e,dmg,kx,ky){
-  if(e.dead)return;const crit=Math.random()<stats.crit;if(crit)dmg*=stats.critMul;if(e.tr==='armor')dmg*=.6;if(RX.furia&&player.hp<player.maxHp*.4)dmg*=1.4;dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
+  if(e.dead)return;dmg*=WD.dmg;const crit=Math.random()<stats.crit;if(crit)dmg*=stats.critMul;if(e.tr==='armor')dmg*=.6;if(RX.furia&&player.hp<player.maxHp*.4)dmg*=1.4;dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
   if(!e.brk)run.dmg+=Math.min(dmg,Math.max(0,e.hp));e.hp-=dmg;e.flash=.1;SFX.play('hit',crit);const kb=e.boss?.08:e.kind==='stump'?.35:(e.K&&e.K.kb)||1;e.kx+=kx*kb;e.ky+=ky*kb;
   addNum(e.x,e.y-e.r-4,dmg,crit?'crit':'dmg');
   if(e.hp<=0)kill(e);
@@ -4696,8 +4712,8 @@ function updateFx(dt){
 }
 function hurtPlayer(d){
   if(player._testInv)return;
-  if(shieldLeft>0){shieldLeft--;player.inv=1.0;hurtFlash=.15;SFX.play('pick');toast(t('toast.shield'),t('toast.shieldAbsorb')+(shieldLeft?tf('toast.shieldLeft',{n:shieldLeft}):''));for(let i=0;i<12;i++)addP(player.x,player.y,rand(-60,60),rand(-60,60),rand(.25,.45),i%2?'#c49aff':'#f1ddff',0,1);return}
-  d=Math.max(1,Math.round(d*MM.armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*.45)));player.hp-=d;safeStreakReset();relicHurt();SFX.play('hurt');player.inv=.75+MM.inv;hurtFlash=.35;shake=Math.max(shake,3.5);
+  if(shieldLeft>0){shieldLeft--;player.inv=1.0;hurtFlash=.15;SFX.play('pick');toast(t('toast.shield'),t('toast.shieldAbsorb')+(shieldLeft?tf('toast.shieldLeft',{n:shieldLeft}):''));for(let i=0;i<12;i++)addP(player.x,player.y,rand(-60,60),rand(-60,60),rand(.25,.45),i%2?'#c49aff':'#f1ddff',0,1);applyWound();return}
+  d=Math.max(1,Math.round(d*MM.armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*.45)));player.hp-=d;safeStreakReset();relicHurt();applyWound();SFX.play('hurt');player.inv=.75+MM.inv;hurtFlash=.35;shake=Math.max(shake,3.5);
   for(let i=0;i<8;i++)addP(player.x,player.y,rand(-60,60),rand(-70,10),rand(.25,.45),'#ff5b6a',90,1);
   if(player.hp<=0){
     if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast(t('toast.revive'),t('toast.reviveDesc'));
@@ -4739,7 +4755,7 @@ function update(dt){
   player.moving=ml>.05;if(Math.abs(mx)>.1)player.face=mx>0?1:-1;
   // Las dagas salen hacia donde camina la farolera (último rumbo).
   if(player.moving){const l=Math.hypot(mx,my)||1;player.ax=mx/l;player.ay=my/l}
-  updWeather(dt);const spd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd;player.x+=(mx*spd+WX.windX)*dt;player.y+=my*spd*dt;collidePlayer();if(player.moving)player.walk+=dt;
+  updWeather(dt);const spd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd*WD.spd;player.x+=(mx*spd+WX.windX)*dt;player.y+=my*spd*dt;collidePlayer();if(player.moving)player.walk+=dt;
   if((stats.regen>0||player.charRegen>0||WX.regen>0)&&player.hp<player.maxHp)player.hp=Math.min(player.maxHp,player.hp+(stats.regen+player.charRegen+WX.regen)*dt);
   if(buffs.dmg>0){buffs.dmg-=dt;if(buffs.dmg<=0){buffs.dmg=0;recalc()}}
   if(buffs.spd>0)buffs.spd=Math.max(0,buffs.spd-dt);
