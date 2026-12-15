@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 22:00 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 22:01 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3851,7 +3851,7 @@ function safeStreakTick(dt){
 }
 // Castigo al contacto · capas 1–2: herida + stacks (0–3). A 3 = quebrado.
 const WOUND_MAX=3;
-let woundT=0,woundStacks=0,woundDecay=0,magHurtT=0;
+let woundT=0,woundStacks=0,woundDecay=0,magHurtT=0,poisonT=0,poisonAcc=0;
 const WD={dmg:1,spd:1,mag:1,cd:1};
 function syncWound(){
   const br=woundStacks>=WOUND_MAX,on=woundT>0||woundStacks>0;
@@ -3859,6 +3859,8 @@ function syncWound(){
   WD.spd=(!on&&!br)?1:(br?.6:.74);
   WD.mag=magHurtT>0?.42:1;
   WD.cd=1;
+  // Capa 4: sabores por mapa encima del debuff base.
+  if(on||br){const id=curMap().id;if(id==='desierto')WD.spd*=.8;if(id==='frondoso')WD.cd=1.2}
 }
 function applyWound(){
   if(state!=='playing'||!player)return;
@@ -3867,6 +3869,8 @@ function applyWound(){
   // Capa 3: el roce corta fiebre/combo y apaga el imán unos segundos.
   if(feverT>0)feverT=0;
   combo=0;comboT=0;magHurtT=Math.max(magHurtT,6.5);
+  if(curMap().id==='selva')poisonT=Math.max(poisonT,3.8);
+  if(curMap().id==='desierto')woundT=Math.max(woundT,5.2);
   syncWound();
   if(was<WOUND_MAX&&woundStacks>=WOUND_MAX)toast(t('wound.break'),t('wound.breakD'));
   else if(was===0)toast(t('wound.name'),t('wound.desc'));
@@ -3875,6 +3879,10 @@ function applyWound(){
 function woundTick(dt){
   if(woundT>0)woundT=Math.max(0,woundT-dt);
   if(magHurtT>0){magHurtT=Math.max(0,magHurtT-dt);if(magHurtT<=0)syncWound()}
+  if(poisonT>0&&player&&state==='playing'){
+    poisonT=Math.max(0,poisonT-dt);poisonAcc+=dt;
+    while(poisonAcc>=.55){poisonAcc-=.55;if(player.hp>1){player.hp=Math.max(1,player.hp-Math.max(1,Math.round(player.maxHp*.012)));hurtFlash=Math.max(hurtFlash,.1)}}
+  }else poisonAcc=0;
   if(woundStacks>0){woundDecay-=dt;if(woundDecay<=0){woundStacks--;woundDecay=woundStacks?5.5:0;syncWound()}}
   else if(woundT<=0)syncWound();
 }
@@ -4130,6 +4138,12 @@ function drawHudExtras(){
     frame(bx+10,by+2,bw,5);fillBar(bx+11,by+3,bw-2,3,Math.min(1,magHurtT/6.5),'#c8d0e0','#6a748c','#3a4258','#12141c',0);
     by+=14;
   }
+  // Veneno (selva): ícono frasco + barra.
+  if(state==='playing'&&poisonT>0){
+    const ic=ICON.frasco;if(ic)drawSpr(ic,bx,by);
+    frame(bx+10,by+2,bw,5);fillBar(bx+11,by+3,bw-2,3,Math.min(1,poisonT/3.8),'#b6f5c4','#2f8a4a','#1c5a30','#0c1d14',0);
+    by+=14;
+  }
   // Racha ilesa: misma columna, ícono menta + barra.
   if(state==='playing'&&safeAcc>.08){
     const ic=ICON.safe;if(ic)drawSpr(ic,bx,by);
@@ -4155,17 +4169,16 @@ function drawHudExtras(){
       frame(x,y,w,4);fillBar(x+1,y+1,w-2,2,nx.fill,'#a8d4ff','#5a9ad4','#2a5080','#0c1420',0);
     }
   }
-  // Abajo: objetivo → emboscada → XP (XP está en drawHUD). Íconos para no dejar barras sueltas.
-  let bot=H-20;
+  // Abajo (centro): emboscada → objetivo, siempre sobre la XP (H-8) y lejos del botón de skill (derecha).
+  let bot=H-22;
+  if(poiAm){const k=Math.min(1,poiAm.t/22),w=64,x=((W-w)>>1);const ic=ICON.skull;if(ic)drawSpr(ic,x-12,bot-2);frame(x,bot,w,4);fillBar(x+1,bot+1,w-2,2,k,'#ffcf5a','#e08a35','#8a4a1c','#2a1606',0);bot-=14}
   if(mq&&state==='playing'){
     const k=Math.min(1,mq.got/mq.need),w=COARSE||W<260?70:84,x=((W-w)>>1);
     const ic=mq.k==='chest'?ICON.chest:mq.k==='gem'?ICON.coin:mq.k==='safe'?ICON.safe:ICON.skull;
     if(ic)drawSpr(ic,x-12,bot-10);
     text(String(Math.min(mq.need,Math.ceil(mq.got)))+'/'+mq.need,((W)>>1),bot-10,F.hud,.5);
     frame(x,bot,w,5);fillBar(x+1,bot+1,w-2,3,k,'#ffe2a8','#e08a35','#8a4a1c','#2a1606',0);
-    bot-=16;
   }
-  if(poiAm){const k=Math.min(1,poiAm.t/22),w=64,x=((W-w)>>1);const ic=ICON.skull;if(ic)drawSpr(ic,x-12,bot-2);frame(x,bot,w,4);fillBar(x+1,bot+1,w-2,2,k,'#ffcf5a','#e08a35','#8a4a1c','#2a1606',0)}
   drawSkillHud();
 }
 function collectRunes(){
@@ -4193,7 +4206,7 @@ function extraTick(dt){
   zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);woundTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;woundT=0;woundStacks=0;woundDecay=0;magHurtT=0;syncWound()}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;woundT=0;woundStacks=0;woundDecay=0;magHurtT=0;poisonT=0;poisonAcc=0;syncWound()}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4573,7 +4586,7 @@ function weapons(dt){
     if(w.id==='orb'||w.id==='aura_viviente'){w.a+=dt*(w.p.spin||2.8)*stats.pspd;if(w.id==='orb')continue}
     w.cd-=dt;if(w.cd>0)continue;
     const fn=FIRE[w.id];if(!fn){w.cd=.3;continue}
-    w.cd=fn(w,w.p)?w.p.cd*stats.cd/player.charFireRateMul:.15;
+    w.cd=fn(w,w.p)?w.p.cd*stats.cd*WD.cd/player.charFireRateMul:.15;
   }
   for(const s of strikes){s.t-=dt;if(s.t<=0){s.dead=true;strike(s.x,s.y,s.rad,s.dmg)}}
   strikes=compact(strikes,s=>!s.dead);
