@@ -3851,25 +3851,30 @@ function safeStreakTick(dt){
 }
 // Castigo al contacto · capas 1–2: herida + stacks (0–3). A 3 = quebrado.
 const WOUND_MAX=3;
-let woundT=0,woundStacks=0,woundDecay=0;
+let woundT=0,woundStacks=0,woundDecay=0,magHurtT=0;
 const WD={dmg:1,spd:1,mag:1,cd:1};
 function syncWound(){
-  if(woundStacks<=0&&woundT<=0){WD.dmg=1;WD.spd=1;WD.mag=1;WD.cd=1;return}
   const br=woundStacks>=WOUND_MAX,on=woundT>0||woundStacks>0;
-  WD.dmg=br?.68:(on?.8:1);
-  WD.spd=br?.6:(on?.74:1);
-  WD.mag=1;WD.cd=1;
+  WD.dmg=(!on&&!br)?1:(br?.68:.8);
+  WD.spd=(!on&&!br)?1:(br?.6:.74);
+  WD.mag=magHurtT>0?.42:1;
+  WD.cd=1;
 }
 function applyWound(){
   if(state!=='playing'||!player)return;
   const was=woundStacks;woundStacks=Math.min(WOUND_MAX,woundStacks+1);
-  woundT=3.5+woundStacks*.6;woundDecay=9;syncWound();
+  woundT=3.5+woundStacks*.6;woundDecay=9;
+  // Capa 3: el roce corta fiebre/combo y apaga el imán unos segundos.
+  if(feverT>0)feverT=0;
+  combo=0;comboT=0;magHurtT=Math.max(magHurtT,6.5);
+  syncWound();
   if(was<WOUND_MAX&&woundStacks>=WOUND_MAX)toast(t('wound.break'),t('wound.breakD'));
   else if(was===0)toast(t('wound.name'),t('wound.desc'));
   for(let i=0;i<8;i++){const a=i/8*TAU;addP(player.x,player.y,Math.cos(a)*55,Math.sin(a)*55,.25,i%2?'#ff5b6a':'#8a1f34',0,1)}
 }
 function woundTick(dt){
   if(woundT>0)woundT=Math.max(0,woundT-dt);
+  if(magHurtT>0){magHurtT=Math.max(0,magHurtT-dt);if(magHurtT<=0)syncWound()}
   if(woundStacks>0){woundDecay-=dt;if(woundDecay<=0){woundStacks--;woundDecay=woundStacks?5.5:0;syncWound()}}
   else if(woundT<=0)syncWound();
 }
@@ -4119,6 +4124,12 @@ function drawHudExtras(){
     frame(bx+10,by+8,bw,4);fillBar(bx+11,by+9,bw-2,2,k,'#ff8a96','#d8344e','#8a1f34','#2a0d16',0);
     by+=18;
   }
+  // Imán apagado tras roce: misma columna, ícono imán + barra.
+  if(state==='playing'&&magHurtT>0){
+    const ic=ICON.magnet;if(ic)drawSpr(ic,bx,by);
+    frame(bx+10,by+2,bw,5);fillBar(bx+11,by+3,bw-2,3,Math.min(1,magHurtT/6.5),'#c8d0e0','#6a748c','#3a4258','#12141c',0);
+    by+=14;
+  }
   // Racha ilesa: misma columna, ícono menta + barra.
   if(state==='playing'&&safeAcc>.08){
     const ic=ICON.safe;if(ic)drawSpr(ic,bx,by);
@@ -4182,7 +4193,7 @@ function extraTick(dt){
   zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);woundTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;woundT=0;woundStacks=0;woundDecay=0;syncWound()}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;woundT=0;woundStacks=0;woundDecay=0;magHurtT=0;syncWound()}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4734,7 +4745,7 @@ function openPouch(p){
   else{buffs.spd=40;toast(t('toast.pouch'),t('toast.pouchSpd'))}
 }
 function updatePickups(dt){
-  const mag=24*stats.magnet*(hordeRelief>0?1.7:1)*(feverT>0?1.55:1);
+  const mag=24*stats.magnet*WD.mag*(hordeRelief>0?1.7:1)*(feverT>0?1.55:1);
   let any=false;
   for(const p of pickups){
     p.t+=dt;const dx=player.x-p.x,dy=player.y-p.y;
