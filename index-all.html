@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 01:13 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 01:41 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -579,6 +579,17 @@ const TR={
  'meff.mspark':['Chispas: +{n}% daño, +{p} pierce','Sparks: +{n}% dmg, +{p} pierce'],
  'meff.mdagger':['Dagas: +{n}% daño, −{c}% CD','Daggers: +{n}% dmg, −{c}% CD'],
  'meff.mfuego':['Fuego: +{n}% daño, +{a}% área','Fire: +{n}% dmg, +{a}% area'],
+  'meff.mpulse':['Pulso: +{n}% daño, +{a}% radio, −{c}% CD','Pulse: +{n}% dmg, +{a}% radius, −{c}% CD'],
+  'meff.mespada':['Espada: +{n}% daño, +{a}% alcance','Sword: +{n}% dmg, +{a}% reach'],
+  'meff.mzarza':['Zarza: +{n}% daño, +{a}% duración','Brambles: +{n}% dmg, +{a}% duration'],
+  'meff.morb':['Polillas: +{n}% daño, +{a}% radio','Moths: +{n}% dmg, +{a}% radius'],
+  'meff.marco':['Arco: +{n}% daño, −{c}% CD','Bow: +{n}% dmg, −{c}% CD'],
+  'meff.segundo_aliento':['+{n} resurrección extra','+{n} extra revive'],
+  'meff.corona_noche':['+{n}% daño · −{a}% recibido','+{n}% dmg · −{a}% taken'],
+  'meff.reloj_bosque':['−{n}% CD de habilidad','−{n}% skill CD'],
+  'meff.sed_eterna':['+{n}% imán · +{a}% bayas','+{n}% magnet · +{a}% berries'],
+  'meff.eco_final':['+{n}% monedas','+{n}% coins'],
+  'meff.pacto_sombras':['+{n}% daño · −{a}% vida máx','+{n}% dmg · −{a}% max HP'],
  // Logros (textos generados)
  'achname.a_play':['Primeros pasos','First Steps'],'achdesc.a_play':['Jugá tu primera partida.','Play your first run.'],
  'achname.a_brk100':['Podador','Pruner'],'achdesc.a_brk100':['Rompé 100 objetos en total.','Break 100 objects in total.'],
@@ -648,7 +659,7 @@ const DATA_EN={
   nigromante:{name:'Malakar, the Necromancer',desc:'Skulls that chase their prey.',lore:'Malakar gave the forest skulls their breath back. Now they follow him, and hunt for him.',skill:'Bone pact: his skulls chase enemies.'},
   alquimista:{name:'Paracelsus, the Alchemist',desc:'Explosive flasks and toxic puddles.',lore:'Paracelsus mixes what should never be mixed. Sometimes it blows up in his face, but almost always in everyone else\'s.',skill:'Unstable mix: his flasks leave poison.'}
  },
- mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy',arc:'Arsenal'},
+ mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy',arc:'Arsenal',fin:'Relics'},
  mdef:{
   vida:{name:'Vitality',desc:'+12 max health per level'},
   savia:{name:'Ancestral Sap',desc:'+2 regeneration per level (health restored every 10 s)'},
@@ -675,7 +686,18 @@ const DATA_EN={
   mluz:{name:'Beam Liturgy',desc:'+8% damage, +1 pierce and −3% beam CD per level'},
   mspark:{name:'Spark Storm',desc:'+8% spark damage and +1 pierce per level'},
   mdagger:{name:'Dagger Rain',desc:'+8% dagger damage and −3% reload per level'},
-  mfuego:{name:'Eternal Ember',desc:'+10% fireball damage and +8% blast radius per level'}
+  mfuego:{name:'Eternal Ember',desc:'+10% fireball damage and +8% blast radius per level'},
+  mpulse:{name:'Lantern Beat',desc:'+8% pulse damage, +5% radius and −3% CD per level'},
+  mespada:{name:'Sworn Edge',desc:'+10% sword damage and +6% reach per level'},
+  mzarza:{name:'Eternal Thorns',desc:'+8% bramble damage and longer thorns per level'},
+  morb:{name:'Living Orbit',desc:'+8% moth damage and +6% radius per level'},
+  marco:{name:'Millennial String',desc:'+8% bow damage, more arrows and −3% CD per level'},
+  segundo_aliento:{name:'Second Wind',desc:'+1 extra revive per run (stacks with Spark of Life)'},
+  corona_noche:{name:'Crown of Night',desc:'+8% damage and −4% damage taken per level'},
+  reloj_bosque:{name:'Forest Clock',desc:'−8% skill cooldown per level'},
+  sed_eterna:{name:'Eternal Thirst',desc:'+8% magnet and +10% berries per level'},
+  eco_final:{name:'Final Echo',desc:'+12% coins per level'},
+  pacto_sombras:{name:'Shadow Pact',desc:'+10% damage and −5% max health per level'}
  },
  pdef:{
   aceite:{name:'Lantern Oil',desc:'+10% damage on all your weapons'},
@@ -753,7 +775,7 @@ function localizeData(){
  for(const m of MAPS){const b=DATA_BASE.maps[m.id],e=DATA_EN.maps[m.id];m.name=en?e.name:b.name;m.tag=en?e.tag:b.tag;m.desc=en?e.desc:b.desc}
  for(const d of DIFFS){const b=DATA_BASE.diffs[d.id],e=DATA_EN.diffs[d.id];d.name=en?e.name:b.name;d.rew=en?e.rew:b.rew;d.info=en?e.info:b.info}
  for(const c of CHARS){const b=DATA_BASE.chars[c.id],e=DATA_EN.chars[c.id];c.name=en?e.name:b.name;c.desc=en?e.desc:b.desc;c.lore=en?e.lore:b.lore;c.skill=en?e.skill:b.skill}
- for(const k in MDEF){const b=DATA_BASE.mdef[k],e=DATA_EN.mdef[k];MDEF[k].name=en?e.name:b.name;MDEF[k].desc=en?e.desc:b.desc}
+ for(const k in MDEF){const b=DATA_BASE.mdef[k],e=DATA_EN.mdef[k];if(!b)continue;MDEF[k].name=en&&e?e.name:b.name;MDEF[k].desc=en&&e?e.desc:b.desc}
  for(const k in WDEF){const b=DATA_BASE.wdef[k],e=DATA_EN.wdef[k];if(!b)continue;WDEF[k].name=en&&e?e.name:b.name;WDEF[k].tag=en&&e?e.tag:b.tag;for(let i=0;i<b.ups.length;i++)WDEF[k].ups[i][0]=en&&e&&e.ups?e.ups[i]:b.ups[i];if(WDEF[k].evo){WDEF[k].evo.name=en&&e&&e.evoName?e.evoName:b.evoName;WDEF[k].evo.desc=en&&e&&e.evoDesc?e.evoDesc:b.evoDesc}}
  for(const k in PDEF){const b=DATA_BASE.pdef[k],e=DATA_EN.pdef[k];PDEF[k].name=en?e.name:b.name;PDEF[k].desc=en?e.desc:b.desc}
  for(const k in KIND){const esN=DATA_BASE.kind[k]||ES_KIND[k]||k;KIND[k].name=en?(DATA_EN.kind[k]||esN):esN}
@@ -3040,11 +3062,13 @@ const DIFFS=[
 ];
 // Reglas de sistemas por dificultad (flags + escalares). Fácil ≠ Difícil÷2: otra experiencia.
 const DIFF_RULES={
- normal:{fuse:0,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0},
- media:{fuse:1,contact:1,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1},
- dificil:{fuse:2,contact:1.25,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1}
+ normal:{fuse:0,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0},
+ media:{fuse:1,contact:1,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1},
+ dificil:{fuse:2,contact:1.25,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25}
 };
 const DR=()=>DIFF_RULES[selectedDiff]||DIFF_RULES.normal;
+// Proyectiles enemigos: 0 sin meta (principiante intacto). Solo escala con libro comprado × shotMul de diff.
+function shotPressure(){return Math.max(0,metaPressure())*(DR().shotMul||0)}
 let selectedMap='bosque',selectedDiff='normal';
 const curMap=()=>MAPS.find(m=>m.id===selectedMap)||MAPS[0];
 const curDiff=()=>DIFFS.find(d=>d.id===selectedDiff)||DIFFS[0];
@@ -3102,7 +3126,7 @@ function addLight(x,y,r,i){const n=gLights.length;let a=gLPool[n];if(!a)a=gLPool
 function compact(arr,keep){let w=0;for(let i=0;i<arr.length;i++){if(keep(arr[i]))arr[w++]=arr[i]}arr.length=w;return arr}
 /* ================= Mejoras permanentes (se compran en la tienda con las monedas de las partidas) ================= */
 const META_KEY='sombras-meta-TEST';
-const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía'],['arc','Arsenal']];
+const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía'],['arc','Arsenal'],['fin','Reliquias']];
 const MDEF={
   // Supervivencia (más niveles y más efecto; costos base más altos → grind largo pero se siente)
   vida:{cat:'sup',name:'Vitalidad',icon:'heartwood',max:8,base:70,desc:'+12 de vida máxima por nivel'},
@@ -3134,7 +3158,19 @@ const MDEF={
   mluz:{cat:'arc',name:'Liturgia del rayo',icon:'luz',max:5,base:180,weapon:'luz',desc:'+8% daño, +1 pierce y −3% CD del rayo por nivel'},
   mspark:{cat:'arc',name:'Tormenta de chispas',icon:'spark',max:5,base:160,weapon:'spark',desc:'+8% daño y +1 pierce de chispas por nivel'},
   mdagger:{cat:'arc',name:'Lluvia de dagas',icon:'dagger',max:5,base:160,weapon:'dagger',desc:'+8% daño y −3% recarga de dagas por nivel'},
-  mfuego:{cat:'arc',name:'Brasa eterna',icon:'fuego',max:5,base:170,weapon:'fuego',desc:'+10% daño y +8% área de bolas de fuego por nivel'}
+  mfuego:{cat:'arc',name:'Brasa eterna',icon:'fuego',max:5,base:170,weapon:'fuego',desc:'+10% daño y +8% área de bolas de fuego por nivel'},
+  mpulse:{cat:'arc',name:'Latido del farol',icon:'pulse',max:5,base:200,weapon:'pulse',desc:'+8% daño, +5% radio y −3% CD del pulso por nivel'},
+  mespada:{cat:'arc',name:'Filo jurado',icon:'espada',max:5,base:200,weapon:'espada',desc:'+10% daño y +6% alcance de la espada por nivel'},
+  mzarza:{cat:'arc',name:'Espinas eternas',icon:'zarza',max:5,base:190,weapon:'zarza',desc:'+8% daño y zarzas más duraderas por nivel'},
+  morb:{cat:'arc',name:'Órbita viva',icon:'moth',max:5,base:190,weapon:'orb',desc:'+8% daño y +6% radio de las polillas por nivel'},
+  marco:{cat:'arc',name:'Cuerda de milenio',icon:'arco',max:5,base:190,weapon:'arco',desc:'+8% daño, más flechas y −3% CD del arco por nivel'},
+  // Reliquias: sinks carísimos (endgame). No afectan el progreso del principiante.
+  segundo_aliento:{cat:'fin',name:'Segundo aliento',icon:'spark',max:1,base:1200,desc:'+1 resurrección extra por partida (se suma a Chispa de vida)'},
+  corona_noche:{cat:'fin',name:'Corona de la noche',icon:'moon',max:2,base:1500,desc:'+8% de daño y −4% de daño recibido por nivel'},
+  reloj_bosque:{cat:'fin',name:'Reloj del bosque',icon:'wick',max:3,base:1000,desc:'−8% de enfriamiento de la habilidad por nivel'},
+  sed_eterna:{cat:'fin',name:'Sed eterna',icon:'magnet',max:2,base:900,desc:'+8% de imán y +10% de bayas por nivel'},
+  eco_final:{cat:'fin',name:'Eco final',icon:'coin',max:2,base:1100,desc:'+12% de monedas por nivel'},
+  pacto_sombras:{cat:'fin',name:'Pacto de sombras',icon:'oil',max:2,base:1800,desc:'+10% de daño y −5% de vida máxima por nivel'}
 };
 const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
@@ -3142,10 +3178,19 @@ try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.ba
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
 // ===== MODO TEST: todo desbloqueado, monedas de sobra, progreso aparte =====
 for(const c of CHARS)meta.chars[c.id]=1;if(meta.bank<99999)meta.bank=99999;
-const mlv=id=>Math.min(MDEF[id].max,meta.ups[id]|0);
-const mcost=(id,lv)=>Math.round(MDEF[id].base*(1+lv*1.15));
-function metaMods(){return{hp:12*mlv('vida'),spd:1+.04*mlv('paso'),dmg:1+.05*mlv('poder'),rate:1+.04*mlv('ritmo'),mag:1+.12*mlv('iman'),xp:1+.07*mlv('sabio'),coin:1+.1*mlv('avaricia'),regen:.2*mlv('savia'),revive:mlv('revive'),
-  armor:1-.04*mlv('armadura'),inv:.12*mlv('resist'),healAmt:1+.2*mlv('jugosas'),berry:1+.15*mlv('sedbayas'),crit:.025*mlv('crit'),critMul:.1*mlv('letal'),area:1+.05*mlv('area'),pspd:1+.05*mlv('pspd'),luck:1+.1*mlv('fortuna'),skip:.25+.1*mlv('skip')}}
+const mlv=id=>Math.min((MDEF[id]&&MDEF[id].max)|0,meta.ups[id]|0);
+const mcost=(id,lv)=>{const d=MDEF[id],grow=d.cat==='fin'?1.75:1.15;return Math.round(d.base*(1+lv*grow))};
+function metaMods(){
+  const pacto=mlv('pacto_sombras'),corona=mlv('corona_noche'),sed=mlv('sed_eterna'),eco=mlv('eco_final'),reloj=mlv('reloj_bosque');
+  return{hp:12*mlv('vida'),hpMul:1-.05*pacto,spd:1+.04*mlv('paso'),
+    dmg:(1+.05*mlv('poder'))*(1+.08*corona)*(1+.1*pacto),rate:1+.04*mlv('ritmo'),
+    mag:(1+.12*mlv('iman'))*(1+.08*sed),xp:1+.07*mlv('sabio'),coin:(1+.1*mlv('avaricia'))*(1+.12*eco),
+    regen:.2*mlv('savia'),revive:mlv('revive')+mlv('segundo_aliento'),
+    armor:(1-.04*mlv('armadura'))*(1-.04*corona),inv:.12*mlv('resist'),healAmt:1+.2*mlv('jugosas'),
+    berry:(1+.15*mlv('sedbayas'))*(1+.1*sed),crit:.025*mlv('crit'),critMul:.1*mlv('letal'),
+    area:1+.05*mlv('area'),pspd:1+.05*mlv('pspd'),luck:1+.1*mlv('fortuna'),skip:.25+.1*mlv('skip'),
+    skillCd:Math.max(.7,1-.08*reloj)}
+}
 let MM=metaMods(),reviveLeft=0,shieldLeft=0,freeRerolls=0,coinFrac=0,runBanked=false,buffs={dmg:0,regen:0,spd:0};
 const COIN_RATE=.35; // economía: matar tiene que pagar (antes .1 dejaba runs de 8 monedas)
 const MAP_COIN_STEP=1.44; // cada mapa paga x1,44 más que el anterior (los enemigos suben x1,2 en vida y daño)
@@ -3199,7 +3244,7 @@ function resetGame(){
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
   MM=metaMods();{const B=ch.bonus||{};if(B.dmg)MM.dmg*=B.dmg;if(B.coin)MM.coin*=B.coin;if(B.xp)MM.xp*=B.xp;if(B.luck)MM.luck*=B.luck;if(B.armor)MM.armor*=B.armor;if(B.crit)MM.crit+=B.crit}buffs={dmg:0,regen:0,spd:0};reviveLeft=MM.revive|0;shieldLeft=mlv('escudo');freeRerolls=mlv('mano');xp=Math.floor(xpNeed*.2*mlv('semilla'));coinFrac=0;runBanked=false;
-  const mhp=ch.hp+(ch.bonus.hp||0)+MM.hp;
+  const mhp=Math.max(8,Math.round((ch.hp+(ch.bonus.hp||0)+MM.hp)*(MM.hpMul||1)));
 player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:0,dx:0,dy:0,ax:1,ay:0,spr:ch.sprite[0],charSpeedMul:ch.speedMul*MM.spd,charFireRateMul:ch.fireRateMul*MM.rate,charRegen:(ch.bonus.regen||0)+MM.regen,charSparkMul:ch.bonus.sparkDmg||1};
 gear={w:[],p:[]};recalc();
 addWeapon(ch.weapon||'spark');
@@ -3752,11 +3797,12 @@ function drawPOIs(ox,oy){
 // ---- Patrones de ataque de guardianes y campeones ----
 function guardianAI(e,dt,d,dx,dy){
   const ps=e.pats||[e.pat];if(!e.pts)e.pts={};
-  const sh=(a,sp,dm)=>eshots.push({x:e.x,y:e.y-2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:3.4,dmg:e.dmg*(dm||.45),col:e.K.shot||'#ff6a4a'});
+  const spP=shotPressure();
+  const sh=(a,sp,dm)=>eshots.push({x:e.x,y:e.y-2,vx:Math.cos(a)*sp*(1+spP*.2),vy:Math.sin(a)*sp*(1+spP*.2),life:3.4,dmg:e.dmg*(dm||.45)*(1+spP*.25),col:e.K.shot||'#ff6a4a'});
   for(const P of ps){
     const T=(e.pts[P]===undefined?rand(1,2.5):e.pts[P])-dt;e.pts[P]=T;
-    if(P==='nova'){if(T<=0&&d<260){e.pts[P]=3.2;e.flash=.12;SFX.play('boom');for(let i=0;i<14;i++)sh(i/14*TAU+e.t,62)}}
-    else if(P==='fan'){if(T<=0&&d<260){e.pts[P]=2.3;e.flash=.1;const a0=Math.atan2(dy,dx);for(let i=-2;i<=2;i++)sh(a0+i*.3,88)}}
+    if(P==='nova'){if(T<=0&&d<260){e.pts[P]=3.2/(1+spP*.45);e.flash=.12;SFX.play('boom');for(let i=0;i<14;i++)sh(i/14*TAU+e.t,62)}}
+    else if(P==='fan'){if(T<=0&&d<260){e.pts[P]=2.3/(1+spP*.45);e.flash=.1;const a0=Math.atan2(dy,dx);for(let i=-2;i<=2;i++)sh(a0+i*.3,88)}}
     else if(P==='summon'){if(T<=0&&d<300&&enemies.length<maxEn()){e.pts[P]=6;e.flash=.15;const k=hordeKind();for(let i=0;i<4&&enemies.length<maxEn();i++)pushEnemy(makeEnemy(k,e.x+rand(-14,14),e.y+rand(-14,14)))}}
     else if(P==='charge'){
       if(e.cs>0){e.cs-=dt;e.flash=.05;if(e.cs<=0){const a=Math.atan2(dy,dx);e.cx=Math.cos(a);e.cy=Math.sin(a);e.dd=.55}}
@@ -4182,7 +4228,7 @@ const SKILLS={
  minero:{ic:'pico',cd:17,n:['Temblor','Tremor'],d:['Golpe al suelo que daña y aleja a todos los cercanos','A ground slam that hurts and pushes everyone nearby'],fn(){ringHit(110,30,'violet',340);shake=Math.max(shake,6)}}};
 let skillCd=6,skillMax=14,skillDash=null,skillHint=1.2,guardCd=0;
 const curSkill=()=>SKILLS[selectedChar]||SKILLS.farolera;
-function armSkill(opening){const S=curSkill();skillMax=S.cd;skillCd=opening?Math.min(6,skillMax):skillMax}
+function armSkill(opening){const S=curSkill();skillMax=S.cd*(MM.skillCd||1);skillCd=opening?Math.min(6,skillMax):skillMax}
 function useSkill(){if(state!=='playing'||skillCd>0||!player)return;const S=curSkill();S.fn();armSkill(false);SFX.play('evolve')}
 function skillTick(dt){
   if(skillCd>0)skillCd=Math.max(0,skillCd-dt);
@@ -4459,7 +4505,14 @@ function updateEnemies(dt){
     if(tr){
       if(tr==='regen'){if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.035*dt)}
       else if(tr==='blink'){e.trT-=dt;if(e.trT<=0&&d>70){e.trT=rand(4,7);for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1);const a=Math.atan2(e.y-player.y,e.x-player.x)+rand(-.8,.8),R2=rand(34,48);const nb=nudgeFree(player.x+Math.cos(a)*R2,player.y+Math.sin(a)*R2,e.r);e.x=nb[0];e.y=nb[1];for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1)}}
-      else if(tr==='shoot'){e.trT-=dt;if(e.trT<=0&&d<150&&d>24){e.trT=rand(2.4,3.6);e.flash=.08;eshots.push({x:e.x,y:e.y-2,vx:dx/d*70,vy:dy/d*70,life:3.2,dmg:e.dmg*.55,col:e.K.shot||'#ffd060'})}}
+      else if(tr==='shoot'){e.trT-=dt;if(e.trT<=0&&d<150&&d>24){const sp=shotPressure();e.trT=rand(2.4,3.6)/(1+sp*1.2);e.flash=.08;const spd=70*(1+sp*.35),dm=e.dmg*.55*(1+sp*.5),a0=Math.atan2(dy,dx),n=sp>.45&&Math.random()<Math.min(.7,sp*.5)?2:1;for(let i=0;i<n;i++){const ang=a0+(n>1?(i-.5)*.22:0);eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,life:3.2,dmg:dm,col:e.K.shot||'#ffd060'})}}}
+    }else{
+      // Solo con libro cargado (sp>.75): trash sin trait tira un proyectil improvisado tarde. Principiante: nunca.
+      const sp=shotPressure();
+      if(sp>.75&&elapsed>140&&!e.boss&&!e.K.final&&!e.clone&&!e.climax){
+        e.impShot=(e.impShot===undefined?rand(5,9):e.impShot)-dt;
+        if(e.impShot<=0&&d<135&&d>32){e.impShot=rand(6,10)/(1+sp*.35);e.flash=.06;const spd=55*(1+sp*.25),a0=Math.atan2(dy,dx);eshots.push({x:e.x,y:e.y-2,vx:Math.cos(a0)*spd,vy:Math.sin(a0)*spd,life:2.6,dmg:e.dmg*.32*(1+sp*.25),col:e.K.col[0]||'#ffd060'})}
+      }
     }
     if(e.clone)cloneTech(e,dt,d,dx,dy);
     if(e.pat||e.pats)guardianAI(e,dt,d,dx,dy);
@@ -4685,6 +4738,11 @@ function applyWeaponMastery(wid,p){
   else if(wid==='spark'){p.dmg*=1+.08*lv;p.pierce=(p.pierce||0)+lv}
   else if(wid==='dagger'){p.dmg*=1+.08*lv;p.cd*=Math.pow(.97,lv)}
   else if(wid==='fuego'){p.dmg*=1+.1*lv;p.radius*=1+.08*lv}
+  else if(wid==='pulse'){p.dmg*=1+.08*lv;p.radius*=1+.05*lv;p.cd*=Math.pow(.97,lv)}
+  else if(wid==='espada'){p.dmg*=1+.1*lv;p.radius*=1+.06*lv}
+  else if(wid==='zarza'){p.dmg*=1+.08*lv;p.dur=(p.dur||1)*(1+.08*lv);if(lv>=3)p.amount=(p.amount||1)+1}
+  else if(wid==='orb'){p.dmg*=1+.08*lv;p.radius*=1+.06*lv;if(lv>=3)p.amount=(p.amount||1)+1}
+  else if(wid==='arco'){p.dmg*=1+.08*lv;p.cd*=Math.pow(.97,lv);if(lv>=3)p.amount=(p.amount||1)+1}
 }
 function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1&&i<d.ups.length;i++)d.ups[i][1](p);if(w.evo&&d.evo&&d.evo.fx)d.evo.fx(p);applyWeaponMastery(w.id,p);return p}
 function masteryUnlocked(d){if(!d.weapon)return true;if(meta.found[d.weapon])return true;return CHARS.some(c=>c.weapon===d.weapon&&meta.chars[c.id])}
@@ -6287,7 +6345,18 @@ const MEFF={
   mluz:l=>tf('meff.mluz',{n:8*l,p:l,c:Math.round((1-Math.pow(.97,l))*100)}),
   mspark:l=>tf('meff.mspark',{n:8*l,p:l}),
   mdagger:l=>tf('meff.mdagger',{n:8*l,c:Math.round((1-Math.pow(.97,l))*100)}),
-  mfuego:l=>tf('meff.mfuego',{n:10*l,a:Math.round(8*l)})
+  mfuego:l=>tf('meff.mfuego',{n:10*l,a:Math.round(8*l)}),
+  mpulse:l=>tf('meff.mpulse',{n:8*l,a:Math.round(5*l),c:Math.round((1-Math.pow(.97,l))*100)}),
+  mespada:l=>tf('meff.mespada',{n:10*l,a:Math.round(6*l)}),
+  mzarza:l=>tf('meff.mzarza',{n:8*l,a:Math.round(8*l)}),
+  morb:l=>tf('meff.morb',{n:8*l,a:Math.round(6*l)}),
+  marco:l=>tf('meff.marco',{n:8*l,c:Math.round((1-Math.pow(.97,l))*100)}),
+  segundo_aliento:l=>tf('meff.segundo_aliento',{n:l}),
+  corona_noche:l=>tf('meff.corona_noche',{n:8*l,a:4*l}),
+  reloj_bosque:l=>tf('meff.reloj_bosque',{n:8*l}),
+  sed_eterna:l=>tf('meff.sed_eterna',{n:8*l,a:10*l}),
+  eco_final:l=>tf('meff.eco_final',{n:12*l}),
+  pacto_sombras:l=>tf('meff.pacto_sombras',{n:10*l,a:5*l})
 };
 let selectedUp='vida';
 const tpips=(lv,max)=>'<span class="tp">'+Array.from({length:max},(_,k)=>'<i class="'+(k<lv?(lv>=max?'max':'on'):'')+'"></i>').join('')+'</span>';
