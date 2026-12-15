@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:07 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:08 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3689,9 +3689,21 @@ function endRecords(){
   if(modOn('diario')&&elapsed>=300&&meta.dailyDone!==dayKey()){meta.dailyDone=dayKey();meta.bank+=15;toast(t('mod.dailyT'),t('mod.dailyDone'))}
 }
 // ---- Combo de muertes ----
-let combo=0,comboT=0,comboBest=0;
+let combo=0,comboT=0,comboBest=0,feverT=0;
 const comboMul=()=>1+Math.min(.35,combo*.005);
-function comboKill(){combo++;comboT=4;if(combo>comboBest)comboBest=combo;if(combo%25===0){toast(t('combo.name'),tf('combo.up',{n:combo,p:Math.round((comboMul()-1)*100)}));SFX.play('pick')}}
+function startFever(sec){
+  if(sec<=0||state!=='playing'||!player)return;
+  const was=feverT>0;feverT=Math.max(feverT,sec);
+  if(!was){toast(t('flow.feverT'),t('flow.feverD'));SFX.play('levelup')}
+  for(let i=0;i<12;i++){const a=i/12*TAU;addP(player.x,player.y,Math.cos(a)*95,Math.sin(a)*95,.3,i%2?'#ffcf5a':'#5ff0c8',0,1)}
+}
+function comboKill(){
+  combo++;comboT=4;if(combo>comboBest)comboBest=combo;
+  const mile=combo===10||combo===25||combo===50||combo===75||combo===100||(combo>100&&combo%25===0);
+  if(!mile)return;
+  toast(t('combo.name'),tf('combo.up',{n:combo,p:Math.round((comboMul()-1)*100)}));SFX.play('pick');
+  if(combo===10||combo===50||combo===100||combo%50===0){addCoins(5+Math.min(10,combo>>2));startFever(combo>=100?12:8)}
+}
 // Mini-objetivos rotativos (~45 s): estímulo corto tipo Candy Crush, premio chico.
 let mq=null,mqCd=14,mqLast='';
 const MQ_KINDS=['kill','safe','gem','chest','prey'];
@@ -3747,6 +3759,7 @@ function safeStreakTick(dt){
   safeAcc=0;safePay=(safePay+1)%3;
   if(safePay===1){freeRerolls++;toast(t('flow.safeT'),t('flow.safeReroll'));SFX.play('chest')}
   else{addCoins(10+Math.min(8,level));toast(t('flow.safeT'),t('flow.safeCoin'));SFX.play('pick')}
+  startFever(8);
   for(let i=0;i<10;i++){const a=i/10*TAU;addP(player.x,player.y,Math.cos(a)*70,Math.sin(a)*70,.28,i%2?'#ffe2a8':'#fff6cf',0,1)}
 }
 // Marea: sin más bichos, unos segundos tiran la horda hacia vos.
@@ -3996,6 +4009,7 @@ function drawHudExtras(){
   // En pantallas angostas los contadores bajan a y=22/32 (drawHUD): el combo va debajo de ellos.
   if(combo>=3){const rx=W-6,y0=W<260?44:24;text(String(combo),rx,y0,F.big,1);vc.fillStyle='#000';vc.fillRect(rx-40,y0+12,40,3);vc.fillStyle='#ff9a3a';vc.fillRect(rx-39,y0+13,Math.round(38*Math.max(0,comboT/4)),1);
     text('+'+Math.round((comboMul()-1)*100)+'%',rx,y0+17,F.hud,1)}
+  if(feverT>0){const rx=W-6,y0=(combo>=3?(W<260?44:24):0)+28;text(t('flow.feverT'),rx,y0,F.hud,1);vc.fillStyle='#000';vc.fillRect(rx-36,y0+10,36,3);vc.fillStyle='#5ff0c8';vc.fillRect(rx-35,y0+11,Math.round(34*Math.min(1,feverT/12)),1)}
   if(state==='playing'&&preyT>0&&preyId){
     const e=enemies.find(q=>q.id===preyId&&!q.dead);
     if(e&&e.vis&&e.fr){const pw=40,px=Math.round(e.dx+e.fr.w/2-pw/2),py=Math.max(2,e.dy-9);frame(px,py,pw,4);fillBar(px+1,py+1,pw-2,2,Math.max(0,preyT/9),'#ffcf5a','#e08a35','#8a4a1c','#2a1606',0)}
@@ -4025,6 +4039,7 @@ function collectRunes(){
 }
 function extraTick(dt){
   if(combo>0){comboT-=dt;if(comboT<=0)combo=0}
+  if(feverT>0)feverT=Math.max(0,feverT-dt);
   if(gemDroughtToast>0)gemDroughtToast-=dt;
   if(metaIntroT>0){metaIntroT-=dt;if(metaIntroT<=0)toast(t('flow.metaT'),t('flow.metaD'))}
   while(killWin.length&&elapsed-killWin[0]>12)killWin.shift();
@@ -4032,7 +4047,7 @@ function extraTick(dt){
   zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4046,6 +4061,7 @@ Object.assign(TR,{
  'flow.preyWinT':['Presa cazada','Prey down'],'flow.preyWinD':['Monedas y la masa se corre un paso','Coins and the horde steps back'],
  'flow.preyFailT':['Se escapó la presa','Prey escaped'],'flow.preyFailD':['Llegan refuerzos a tu alrededor','Reinforcements close in around you'],
  'flow.safeT':['Intocable','Untouchable'],'flow.safeCoin':['Seguís ileso: monedas extra','Still untouched: bonus coins'],'flow.safeReroll':['Seguís ileso: barajada gratis','Still untouched: free reroll'],
+ 'flow.feverT':['Fiebre','Fever'],'flow.feverD':['Imán fuerte y +25% XP unos segundos','Strong magnet and +25% XP for a few seconds'],
  'zone.claro':['Claro de luna','Moonlit glade'],'zoneD.claro':['Recuperás vida mientras estés dentro','Recover HP while inside'],
  'zone.arena':['Arenas movedizas','Quicksand'],'zoneD.arena':['Te movés más lento dentro','You move slower inside'],
  'zone.veneno':['Charco venenoso','Poison pool'],'zoneD.veneno':['Te quita vida mientras estés dentro','Drains your HP while inside'],
@@ -4423,7 +4439,7 @@ function dropGem(x,y,v,force){
   pickups.push({type:'gem',x,y,v,t:rand(0,9),pull:false,sp:0});
 }
 function heal(n){n=Math.round(n*MM.healAmt*MOD.heal);const before=player.hp;player.hp=Math.min(player.maxHp,player.hp+n);const got=Math.round(player.hp-before);if(got>0)addNum(player.x,player.y-14,'+'+got,'heal')}
-function gainXp(v){xp+=v;while(xp>=xpNeed){xp-=xpNeed;levelUp()}}
+function gainXp(v){if(feverT>0)v*=1.25;xp+=v;while(xp>=xpNeed){xp-=xpNeed;levelUp()}}
 function levelUp(){
   level++;xpNeed=xpFor(level);pendLv++;SFX.play('levelup');
   lvlFlash=1;player.beam=.6;player.inv=Math.max(player.inv,.6);
@@ -4482,7 +4498,7 @@ function openPouch(p){
   else{buffs.spd=40;toast(t('toast.pouch'),t('toast.pouchSpd'))}
 }
 function updatePickups(dt){
-  const mag=24*stats.magnet*(hordeRelief>0?1.7:1);
+  const mag=24*stats.magnet*(hordeRelief>0?1.7:1)*(feverT>0?1.55:1);
   let any=false;
   for(const p of pickups){
     p.t+=dt;const dx=player.x-p.x,dy=player.y-p.y;
