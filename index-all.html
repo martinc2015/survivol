@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:18 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:46 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -1649,21 +1649,22 @@ const GLOW={amber:glowStamp('255,170,70'),mint:glowStamp('95,240,200'),violet:gl
 
 /* ================= Fuente pixel 3x5 (números del HUD y del daño) ================= */
 const GLYPH={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001011001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001010010','8':'111101111101111','9':'111101111001111',':':'000010000010000','/':'001001010100100','+':'000010111010000'};
-function glyphSet(col,shade,s){
-  const set={s};
+function glyphSet(col,shade,sc){
+  // Escala en .sc (no .s): la letra "s" de textos tipo "180s" no puede chocar con la escala.
+  const set={sc};
   for(const ch in GLYPH){
-    const bits=GLYPH[ch],gw=3*s,gh=5*s,c=mk(gw+2,gh+2),g=c.getContext('2d');
-    const on=(x,y)=>x>=0&&y>=0&&x<gw&&y<gh&&bits[((y/s)|0)*3+((x/s)|0)]==='1';
+    const bits=GLYPH[ch],gw=3*sc,gh=5*sc,c=mk(gw+2,gh+2),g=c.getContext('2d');
+    const on=(x,y)=>x>=0&&y>=0&&x<gw&&y<gh&&bits[((y/sc)|0)*3+((x/sc)|0)]==='1';
     g.fillStyle=PAL.K;
     for(let y=-1;y<=gh;y++)for(let x=-1;x<=gw;x++){if(on(x,y))continue;let n=false;for(let dy=-1;dy<=1&&!n;dy++)for(let dx=-1;dx<=1;dx++)if(on(x+dx,y+dy)){n=true;break}if(n)g.fillRect(x+1,y+1,1,1)}
-    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(on(x,y)){g.fillStyle=y>=gh-s?shade:col;g.fillRect(x+1,y+1,1,1)}
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(on(x,y)){g.fillStyle=y>=gh-sc?shade:col;g.fillRect(x+1,y+1,1,1)}
     set[ch]=c;
   }
   return set;
 }
 const F={hud:glyphSet('#f3e6c8','#bfae8a',1),big:glyphSet('#fff3dc','#e0c79a',2),dmg:glyphSet('#fff3dc','#d9b98f',1),crit:glyphSet('#ffd45a','#ff7a2a',2),heal:glyphSet('#b9ffc8','#5fd07a',1),gold:glyphSet('#ffd77a','#c98b2a',1)};
-const textW=(str,set)=>str.length*(3*set.s+1)-1;
-function text(str,x,y,set,align){x=Math.round(x-textW(str,set)*(align||0));y=Math.round(y);for(const ch of str){const gl=set[ch];if(gl)vc.drawImage(gl,x-1,y-1);x+=3*set.s+1}}
+const textW=(str,set)=>str.length*(3*set.sc+1)-1;
+function text(str,x,y,set,align){x=Math.round(x-textW(str,set)*(align||0));y=Math.round(y);for(const ch of str){const gl=set[ch];if(gl&&gl.getContext)vc.drawImage(gl,x-1,y-1);x+=3*set.sc+1}}
 
 /* ================= Suelo del bosque, generado por zonas ================= */
 function makeTile(P){
