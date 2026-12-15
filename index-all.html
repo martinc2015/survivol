@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:08 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:15 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3123,7 +3123,7 @@ const MDEF={
 };
 const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
-try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
+try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
 // ===== MODO TEST: todo desbloqueado, monedas de sobra, progreso aparte =====
 for(const c of CHARS)meta.chars[c.id]=1;if(meta.bank<99999)meta.bank=99999;
@@ -3614,6 +3614,46 @@ const healAllowed=()=>MOD.heal>0;
 function dropBerry(x,y,jit){if(!healAllowed())return;pickups.push({type:'heal',x:x+(jit?rand(-jit,jit):0),y:y+(jit?rand(-jit,jit):0),t:jit?rand(0,9):0,pull:false,sp:0})}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dailyIds(){let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const ids=['veloz','rocosos','horda','sincura','cristal'],a=h%5;return[ids[a],ids[(a+1+((h>>3)%4))%5]]}
+// Misiones diarias (3): progreso entre partidas del mismo día → monedas al banco.
+let lastDq=[],lastDqAll=0,almostBonus=0;
+const DQ_IDS=['kills','time','win','boss','level'];
+function dayHash(){let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;return h}
+function dqNeed(id,h){
+  if(id==='kills')return 100+((h%5)*20);
+  if(id==='time')return 180+(((h>>3)%4)*45);
+  if(id==='level')return 11+((h>>4)%3);
+  if(id==='boss')return 1+((h>>5)%2);
+  return 1;
+}
+function ensureDailyQuests(){
+  const dk=dayKey(),h=dayHash();
+  if(meta.dq&&meta.dq.day===dk&&Array.isArray(meta.dq.tasks)&&meta.dq.tasks.length===3)return meta.dq;
+  const a=h%5,pick=[DQ_IDS[a],DQ_IDS[(a+1)%5],DQ_IDS[(a+3)%5]];
+  meta.dq={day:dk,tasks:pick.map(id=>({id,need:dqNeed(id,h),got:0,done:0})),all:0};
+  saveMeta();return meta.dq;
+}
+function dqLabel(t){return tf('dq.'+t.id,{n:t.need})}
+function dqLine(t){const g=Math.min(t.got|0,t.need);return(t.done?'✓ ':'· ')+dqLabel(t)+' ('+g+'/'+t.need+')'}
+function dqHtml(){const dq=ensureDailyQuests();return dq.tasks.map(dqLine).join('<br>')+(dq.all?'<br>✓ '+t('dq.allDone'):'')}
+function dqApplyRun(won){
+  if(!player)return;
+  const dq=ensureDailyQuests();lastDq=[];lastDqAll=0;
+  const bank0=meta.bank;
+  for(const t of dq.tasks){
+    if(t.done)continue;
+    let v=0;
+    if(t.id==='kills')v=kills|0;
+    else if(t.id==='time')v=Math.floor(elapsed);
+    else if(t.id==='win')v=won?1:0;
+    else if(t.id==='boss')v=(run.boss|0)+(run.jefes|0);
+    else if(t.id==='level')v=level|0;
+    if(t.id==='kills'||t.id==='boss')t.got=(t.got|0)+v;
+    else t.got=Math.max(t.got|0,v);
+    if(t.got>=t.need){t.done=1;t.got=t.need;meta.bank+=18;lastDq.push(t.id)}
+  }
+  if(dq.tasks.every(x=>x.done)&&!dq.all){dq.all=1;meta.bank+=30;lastDqAll=1}
+  if(meta.bank!==bank0&&!saveMeta())meta.bank=bank0;
+}
 const modOn=id=>!!(meta.mods&&meta.mods[id]);
 const modAct=id=>modOn(id)||(modOn('diario')&&dailyIds().indexOf(id)>=0);
 function modBonus(){let s=0;for(const m of MODS)if(modAct(m.id))s+=m.b;return s}
@@ -3624,6 +3664,8 @@ function buildModRow(){
   const show=()=>{const on=MODS.filter(m=>modOn(m.id));let txt=on.length?on.map(m=>rl(m.d)).join(' · ')+' — '+tf('mod.bonus',{n:Math.round(modBonus()*100)}):t('mod.none');
     if(modOn('diario')){const d=dailyIds().map(id=>rl(MODS.find(m=>m.id===id).n));txt+=' · '+tf('mod.dailyInfo',{a:d[0],b:d[1]})}
     if(modOn('sinfin'))txt+=' · '+t('mod.record')+': '+fmt(meta.endless&&meta.endless[selectedMap]|0);
+    const dq=ensureDailyQuests(),left=dq.tasks.filter(x=>!x.done).length;
+    txt+=' · '+t('dq.title')+': '+(left?left+'/3':t('dq.clear'));
     info.textContent=txt;for(const x of row.children)x.classList.toggle('sel',modAct(x.dataset.m))};
   for(const m of MODS){const b=document.createElement('button');b.type='button';b.className='dbtn';b.dataset.m=m.id;b.textContent=rl(m.n)+' +'+Math.round(m.b*100)+'%';b.style.cssText='font-size:11px;letter-spacing:0;padding:8px 4px;line-height:1.2;min-width:0';
     b.addEventListener('click',()=>{if(!meta.mods)meta.mods={};if(meta.mods[m.id])delete meta.mods[m.id];else meta.mods[m.id]=1;saveMeta();SFX.init();SFX.play('move');show()});row.appendChild(b)}
@@ -4101,7 +4143,14 @@ Object.assign(TR,{
  'shop.merchSub':['Tenés {n} monedas','You have {n} coins'],'shop.noCoins':['Monedas insuficientes','Not enough coins'],'shop.noEffect':['No tendría efecto ahora','It would have no effect now'],'shop.leave':['Salir','Leave'],
  'mod.endlessT':['Sin fin','Endless'],'mod.endlessD':['No hay jefe final: aguantá todo lo que puedas','There is no final boss: survive as long as you can'],
  'mod.dailyT':['Desafío del día','Daily challenge'],'mod.dailyDone':['+15 monedas por completarlo','+15 coins for completing it'],
- 'mod.record':['Récord','Best'],'mod.dailyInfo':['Hoy: {a} + {b}','Today: {a} + {b}']});
+ 'mod.record':['Récord','Best'],'mod.dailyInfo':['Hoy: {a} + {b}','Today: {a} + {b}'],
+ 'dq.title':['Misiones del día','Daily quests'],'dq.hint':['+18 monedas por misión · +30 al completar las 3','+18 coins per quest · +30 for all 3'],
+ 'dq.clear':['listas','done'],'dq.allDone':['Bonus diario cobrado','Daily bonus claimed'],
+ 'dq.kills':['Matá {n} enemigos','Kill {n} enemies'],'dq.time':['Sobreviví {n} s en una run','Survive {n}s in one run'],
+ 'dq.win':['Ganá una partida','Win a run'],'dq.boss':['Derribá {n} guardianes o jefes','Fell {n} guardians or bosses'],'dq.level':['Alcanzá nivel {n}','Reach level {n}'],
+ 'dq.name.kills':['Cacería','Hunt'],'dq.name.time':['Resistencia','Endurance'],'dq.name.win':['Victoria','Victory'],'dq.name.boss':['Trofeo','Trophy'],'dq.name.level':['Ascenso','Ascent'],
+ 'dq.doneT':['Misión diaria','Daily quest'],'dq.allBonus':['+30 monedas bonus','+30 bonus coins'],
+ 'dq.almostT':['Casi lo lográs','So close'],'dq.almostD':['Stipend extra: +{n} monedas','Extra stipend: +{n} coins']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
 function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];if(!pushEnemyCritical(e))return;toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
@@ -5485,7 +5534,8 @@ function renderMapCards(){
     '<div class="d-sec"><h4>'+t('map.breakTitle')+'</h4><div style="font-size:13.5px">'+brk+'</div></div>'+
     '<div class="d-sec"><h4>'+t('map.itemsTitle')+'</h4><div id="mapItems"></div></div>'+
     '<div class="d-sec"><h4>'+t('map.diffTitle')+' <span style="text-transform:none;letter-spacing:0;font:italic 11.5px Georgia;color:var(--mut)">'+t('map.diffStarNote')+'</span></h4><div class="dbtns" id="diffRow"></div><div class="cds" id="diffInfo" style="font:italic 13px Georgia;color:var(--mut)"></div></div>'+
-    '<div class="d-sec"><h4>'+t('mod.title')+'</h4><div class="dbtns" id="modRow"></div><div class="cds" id="modInfo" style="font:italic 13px Georgia;color:var(--mut);margin-top:6px"></div></div>';
+    '<div class="d-sec"><h4>'+t('mod.title')+'</h4><div class="dbtns" id="modRow"></div><div class="cds" id="modInfo" style="font:italic 13px Georgia;color:var(--mut);margin-top:6px"></div></div>'+
+    '<div class="d-sec"><h4>'+t('dq.title')+'</h4><div style="font-size:13px;line-height:1.45">'+dqHtml()+'</div><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+t('dq.hint')+'</div></div>';
   dt.querySelector('.mprev').style.backgroundImage=sceneURL(m);
   const r=$('diffRow'),showInfo=()=>{const d=curDiff();$('diffInfo').textContent=diffMsg||(diffUnlocked(selectedMap,d.id)?d.info+' · '+d.rew:tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:d.name}));for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
   for(const x of DIFFS){const b=document.createElement('button');b.type='button';const un=diffUnlocked(selectedMap,x.id);b.className='dbtn'+(un?'':' lock');b.dataset.d=x.id;b.innerHTML=(un?'':'🔒 ')+x.name+(hasWon(selectedMap,x.id)?'<span class="star" title="'+t('map.wonTitle')+'">★</span>':'');b.addEventListener('click',()=>{if(un){selectedDiff=x.id;diffMsg='';showInfo();$('mapNextBtn').disabled=false}else{diffMsg=tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:x.name});showInfo()}});r.appendChild(b)}
@@ -5602,8 +5652,15 @@ function renderCharCards(){
 function startGame(){fpsVis=new URLSearchParams(location.search).get('test')==='1';FPS_HUD.style.display=fpsVis?'block':'none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
 function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';fillPauseBuild();UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
 function finish(won){endRecords();SFX.music.rewind();
-  if(player&&!runRec){const f=won?1:Math.min(1,elapsed/curMap().bossT);coins+=Math.round(RUN_STIPEND*mapCoinMul()*f)+Math.floor(kills*.06)}
-  state=won?'won':'gameover';recordRun(won);bankRun();SFX.play(won?'win':'lose');
+  almostBonus=0;
+  if(player&&!runRec){
+    const f=won?1:Math.min(1,elapsed/curMap().bossT);
+    let add=Math.round(RUN_STIPEND*mapCoinMul()*f)+Math.floor(kills*.06);
+    // Stipend “casi”: morir al ≥90% del tiempo al jefe paga un consuelo extra.
+    if(!won&&elapsed>=curMap().bossT*.9){almostBonus=Math.round(RUN_STIPEND*mapCoinMul()*.5);add+=almostBonus}
+    coins+=add;
+  }
+  state=won?'won':'gameover';recordRun(won);bankRun();dqApplyRun(won);SFX.play(won?'win':'lose');
   renderEnd(won);UI.end.classList.remove('hidden');$('endOverlay').scrollTop=0;
 }
 // Etiqueta del botón de Mejoras al morir: muestra el saldo del banco para invitar a gastarlo.
@@ -5615,7 +5672,7 @@ function renderEnd(won){
   const ws=gear.w.map(w=>{const D=WDEF[w.id];return gi(D.icon,w.evo?D.evo.name:D.name,w.evo?t('card.evolution'):tf('levelShort',{n:w.lv}))}).join('');
   const ps=gear.p.map(q=>{const D=PDEF[q.id];return gi(D.icon,D.name,tf('levelShort',{n:q.lv}))}).join('');
   $('endLeft').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+(won?t('end.victory'):t('end.defeat'))+'</div><div class="pg-title">'+m.name+' · '+d.name+'</div></div></div>'+
-    '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(lastChar?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charUnlocked')+'</h4><div style="font-size:14px"><b>'+CHARS.find(c=>c.id===lastChar).name+'</b></div></div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
+    '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(almostBonus?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.almostT')+'</h4><div style="font-size:14px">'+tf('dq.almostD',{n:almostBonus})+'</div></div>':'')+(lastDq.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.doneT')+'</h4><div style="font-size:14px"><b>'+lastDq.map(id=>t('dq.name.'+id)).join(', ')+'</b>'+(lastDqAll?' · '+t('dq.allBonus'):'')+'</div></div>':'')+(lastChar?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charUnlocked')+'</h4><div style="font-size:14px"><b>'+CHARS.find(c=>c.id===lastChar).name+'</b></div></div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
     '<p class="d-lore">'+(won?tf('end.loreWin',{name:FINALS[m.id].name}):t('end.loreLose'))+'</p>'+
     '<div class="end-hero"><span class="d-big"></span><div><div class="pg-eyebrow">'+t('end.yourChar')+'</div><h2 class="d-name">'+ch.name+'</h2><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">'+tf('level',{n:level})+'</div></div></div>'+
     '<div class="end-sum"><div>'+t('end.survived')+'<b>'+fmt(elapsed)+'</b></div><div>'+t('end.enemies')+'<b>'+kills+'</b></div><div>'+t('end.coins')+'<b>'+coins+'</b></div><div>'+t('end.bank')+'<b>'+meta.bank+'</b></div></div>';
