@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 00:47 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 00:50 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3257,21 +3257,66 @@ function miniWaveTick(dt){
 // 3′: masa menor · 6′: élites · 9′: jefes en cantidad (de una). +75% poder/velocidad.
 function waveMile1(){const kind=hordeKind(),n=waveN(40);toast(t('wave.m1t'),tf('wave.m1d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1);queueHordeRelief(9,2.2)}
 function waveMile2(){const kind=eliteHordeKind(),n=waveN(70);toast(t('wave.m2t'),tf('wave.m2d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1);queueHordeRelief(9,2.2)}
-// Oleada de clones malvados: copia tintada del campeón (usa tu forma actual).
+// Sprites malignos cacheados por campeón.
+const CLONE_SPR={};
+function evilCharSpr(ch){
+  if(CLONE_SPR[ch.id])return CLONE_SPR[ch.id];
+  const f=ch.sprite.map(s=>tintSprite(s,'#6a1a8a',.62)),l=ch.spritel.map(s=>tintSprite(s,'#6a1a8a',.62));
+  return CLONE_SPR[ch.id]={f,l};
+}
+function cloneFire(e,d,dx,dy){
+  const a=Math.atan2(dy,dx),dm=e.dmg*.5,w=e.cloneWep||'spark',ux=dx/d,uy=dy/d;
+  e.flash=.1;
+  if(w==='dagger'){for(let i=-1;i<=1;i++){const ang=a+i*.11;eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*150,vy:Math.sin(ang)*150,life:1.35,dmg:dm*.75,col:'#c8d0ff',r:5})}}
+  else if(w==='arco'){for(let i=-2;i<=2;i++){const ang=a+i*.13;eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*125,vy:Math.sin(ang)*125,life:1.6,dmg:dm*.65,col:'#7fe29a',r:5})}}
+  else if(w==='fuego'){eshots.push({x:e.x,y:e.y-2,vx:ux*58,vy:uy*58,life:2.6,dmg:dm*1.15,col:'#ff6a3a',r:7,boom:30})}
+  else if(w==='frasco'){eshots.push({x:e.x,y:e.y-2,vx:ux*70,vy:uy*70,life:2.1,dmg:dm,col:'#5fe08a',r:6,boom:34})}
+  else if(w==='luz'){for(let i=0;i<4;i++)eshots.push({x:e.x+Math.cos(a)*i*10,y:e.y-2+Math.sin(a)*i*10,vx:ux*160,vy:uy*160,life:1.1,dmg:dm*.7,col:'#ffe2a8',r:5})}
+  else if(w==='craneo'){eshots.push({x:e.x,y:e.y-2,vx:ux*70,vy:uy*70,life:3.4,dmg:dm*.9,col:'#c49aff',r:6,chase:1})}
+  else if(w==='pulse'||w==='espada'){if(d<58&&player.inv<=0)hurtPlayer(dm*1.05);for(let i=0;i<10;i++){const ang=i/10*TAU;addP(e.x,e.y,Math.cos(ang)*70,Math.sin(ang)*70,.28,w==='espada'?'#c8d0e0':'#c49aff',0,1)}}
+  else if(w==='zarza'){const px=player.x+rand(-16,16),py=player.y+rand(-12,12);for(let i=0;i<8;i++)addP(px,py,rand(-25,25),rand(-35,-5),.4,'#3a8a4a',40,1);if(Math.hypot(player.x-px,player.y-py)<26&&player.inv<=0)hurtPlayer(dm*.7)}
+  else{eshots.push({x:e.x,y:e.y-2,vx:ux*100,vy:uy*100,life:2.1,dmg:dm,col:'#ffd060',r:5})} // spark / default
+}
+function cloneSkillBurst(e,d,dx,dy){
+  const a=Math.atan2(dy,dx),id=e.cloneChar,w=e.cloneWep,dm=e.dmg*.85;e.flash=.18;
+  if(id==='rastreador'||id==='valentina'){const s=36;e.x+=dx/d*s;e.y+=dy/d*s;for(let i=0;i<6;i++)addP(e.x,e.y,rand(-20,20),rand(-20,20),.3,'#9ffbe6',0,1)}
+  else if(w==='arco'||id==='elfa'||id==='cazador'){for(let i=0;i<10;i++){const ang=a+(i-4.5)*.1;eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*155,vy:Math.sin(ang)*155,life:1.3,dmg:dm*.55,col:'#7fe29a',r:5})}}
+  else if(w==='fuego'||id==='maga'){const tx=player.x+rand(-24,24),ty=player.y+rand(-18,18);for(let i=0;i<12;i++)addP(tx,ty,rand(-40,40),rand(-50,10),.35,'#ff6a3a',0,1);if(Math.hypot(player.x-tx,player.y-ty)<36&&player.inv<=0)hurtPlayer(dm)}
+  else if(w==='frasco'||id==='alquimista'||id==='capitan'){const tx=player.x+rand(-20,20),ty=player.y+rand(-16,16);for(let i=0;i<14;i++)addP(tx,ty,rand(-45,45),rand(-45,45),.3,'#5fe08a',0,1);if(Math.hypot(player.x-tx,player.y-ty)<40&&player.inv<=0)hurtPlayer(dm)}
+  else if(w==='craneo'||id==='nigromante'){for(let i=0;i<3;i++){const ang=a+(i-1)*.35;eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*65,vy:Math.sin(ang)*65,life:3.2,dmg:dm*.7,col:'#c49aff',r:6,chase:1})}}
+  else if(w==='pulse'||w==='espada'||id==='caballero'||id==='guardian'||id==='preso'||id==='minero'){if(d<75&&player.inv<=0)hurtPlayer(dm*1.1);for(let i=0;i<14;i++){const ang=i/14*TAU;addP(e.x,e.y,Math.cos(ang)*90,Math.sin(ang)*90,.32,'#c49aff',0,1)}}
+  else if(id==='druida'||w==='zarza'){for(let k=0;k<3;k++){const px=player.x+rand(-28,28),py=player.y+rand(-22,22);for(let i=0;i<6;i++)addP(px,py,rand(-20,20),rand(-30,-5),.35,'#3a8a4a',40,1);if(Math.hypot(player.x-px,player.y-py)<24&&player.inv<=0)hurtPlayer(dm*.55)}}
+  else{if(d<70&&player.inv<=0)hurtPlayer(dm*.9);for(let i=0;i<12;i++){const ang=i/12*TAU;addP(e.x,e.y,Math.cos(ang)*80,Math.sin(ang)*80,.3,'#ffe2a8',0,1)}}
+}
+function cloneTech(e,dt,d,dx,dy){
+  if(!e.clone||!player)return;
+  e.cloneCd=(e.cloneCd||1)-dt;e.cloneSkill=(e.cloneSkill||6)-dt;
+  if(e.cloneSkill<=0&&d<140){e.cloneSkill=rand(6.5,11);cloneSkillBurst(e,d,dx,dy)}
+  if(e.cloneCd>0||d>195||d<16)return;
+  e.cloneCd=rand(1.35,2.5)*(e.cloneWep==='espada'||e.cloneWep==='pulse'?.75:1);
+  cloneFire(e,d,dx,dy);
+}
+// Oleada de clones: varios campeones (no solo el tuyo), cada uno con su técnica nativa.
 function spawnCloneWave(){
   if(state!=='playing'||!player||winT>0||climaxLeft>0)return;
   const n=waveN(7+Math.round(adaptThreat()*8)+charForm*2);
   toast(t('clone.waveT'),t('clone.waveD'));SFX.play('alarm');shake=Math.max(shake,5);
-  const ch=CHARS.find(c=>c.id===selectedChar),srcF=(formSprF&&formSprF.length)?formSprF:ch.sprite,srcL=(formSprL&&formSprL.length)?formSprL:ch.spritel;
-  const evilF=srcF.map(s=>tintSprite(s,'#6a1a8a',.62)),evilL=srcL.map(s=>tintSprite(s,'#6a1a8a',.62));
+  const pool=CHARS.filter(c=>c.sprite&&c.spritel&&c.weapon);
+  if(!pool.length)return;
+  const picks=[];
+  const mine=pool.find(c=>c.id===selectedChar);if(mine)picks.push(mine);
+  const others=pool.filter(c=>c.id!==selectedChar);for(let i=others.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[others[i],others[j]]=[others[j],others[i]]}
+  for(const c of others){if(picks.length>=n)break;picks.push(c)}
+  while(picks.length<n)picks.push(pool[(Math.random()*pool.length)|0]);
   const R=Math.max(W,H)*.56;
-  for(let i=0;i<n;i++){
-    const a=i/n*TAU+rand(-.04,.04),e=makeEnemy(hordeKind(),player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);
-    if(!e)continue;
-    e.clone=1;e.frames=evilF.length>1?evilF:[evilF[0],evilF[0]];e.cloneL=evilL;
-    e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*(1.55+charForm*.2)*WAVE_MINI_MUL));
-    e.dmg*=1.25+charForm*.08;e.sp*=1.2+charForm*.06;e.r=Math.max(e.r,6);
-    e.K=Object.assign({},e.K,{name:t('clone.name'),anim:8,mode:'walk',elite:1});
+  for(let i=0;i<picks.length;i++){
+    const ch=picks[i],spr=evilCharSpr(ch),a=i/picks.length*TAU+rand(-.04,.04);
+    const e=makeEnemy(hordeKind(),player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);if(!e)continue;
+    e.clone=1;e.cloneChar=ch.id;e.cloneWep=ch.weapon;e.cloneCd=rand(.4,1.4);e.cloneSkill=rand(3.5,7);
+    e.frames=spr.f.length>1?spr.f:[spr.f[0],spr.f[0]];e.cloneL=spr.l;
+    e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*(1.5+charForm*.2+(ch.threat||1)*.12)*WAVE_MINI_MUL));
+    e.dmg*=1.2+charForm*.08;e.sp*=(1.12+charForm*.05)*(ch.speedMul||1);e.r=Math.max(e.r,6);
+    e.K=Object.assign({},e.K,{name:tf('clone.of',{name:ch.name}),anim:8,mode:'walk',elite:1});
     pushEnemyCritical(e);
   }
   queueHordeRelief(6,1.8);
@@ -3325,7 +3370,15 @@ function deathTrait(e){const tr=e.tr;if(!tr)return;
   else if(tr==='volatile'){for(let i=0;i<14;i++){const a=rand(0,TAU),sp=rand(25,70);addP(e.x,e.y,Math.cos(a)*sp,Math.sin(a)*sp,rand(.25,.5),i%2?'#ffd060':e.K.col[0],0,1)}if(Math.hypot(player.x-e.x,player.y-e.y)<26&&player.inv<=0)hurtPlayer(e.dmg*.8)}}
 // Disparos enemigos
 function updateEShots(dt){
-  for(const q of eshots){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(player.inv<=0&&Math.hypot(player.x-q.x,player.y-3-q.y)<6){q.life=0;hurtPlayer(q.dmg)}}
+  for(const q of eshots){
+    if(q.chase&&player){const dx=player.x-q.x,dy=player.y-3-q.y,d=Math.hypot(dx,dy)||1,sp=Math.hypot(q.vx,q.vy)||80;q.vx=q.vx*.9+dx/d*sp*.22;q.vy=q.vy*.9+dy/d*sp*.22}
+    q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
+    const hr=q.r||6;
+    if(player.inv<=0&&Math.hypot(player.x-q.x,player.y-3-q.y)<hr){
+      q.life=0;hurtPlayer(q.dmg);
+      if(q.boom){for(let i=0;i<10;i++)addP(q.x,q.y,rand(-50,50),rand(-50,50),.28,q.col||'#ff6a3a',0,1);if(Math.hypot(player.x-q.x,player.y-q.y)<q.boom&&player.inv<=0)hurtPlayer(q.dmg*.55)}
+    }else if(q.life<=0&&q.boom){for(let i=0;i<8;i++)addP(q.x,q.y,rand(-40,40),rand(-40,40),.25,q.col||'#ff6a3a',0,1);if(player&&Math.hypot(player.x-q.x,player.y-q.y)<q.boom&&player.inv<=0)hurtPlayer(q.dmg*.5)}
+  }
   if(eshots.length)eshots=compact(eshots,q=>q.life>0)}
 function tierIdx(){const m=MAPS.find(x=>x.id===selectedMap);return m&&m.tierIdx!=null?m.tierIdx:Math.max(0,MAPS.findIndex(x=>x.id===selectedMap))}
 function mapTier(){return Math.pow(MAP_STEP,tierIdx())}
@@ -4358,8 +4411,8 @@ Object.assign(TR,{
  'form.awakened':['Despertar: tu luz cambia','Awakening: your light shifts'],
  'form.ascended':['Ascensión: poder nuevo','Ascension: new power'],
  'form.transcendent':['Trascendencia: superación','Transcendence: beyond'],
- 'clone.waveT':['Espejos rotos','Broken mirrors'],'clone.waveD':['Clones malvados de tu forma','Evil clones of your form'],
- 'clone.name':['Clone sombrío','Shadow clone']});
+ 'clone.waveT':['Espejos rotos','Broken mirrors'],'clone.waveD':['Clones de varios campeones y sus técnicas','Clones of many champions and their techniques'],
+ 'clone.name':['Clone sombrío','Shadow clone'],'clone.of':['Sombra de {name}','Shadow of {name}']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
 function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];if(!pushEnemyCritical(e))return;toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
@@ -4393,6 +4446,7 @@ function updateEnemies(dt){
       else if(tr==='blink'){e.trT-=dt;if(e.trT<=0&&d>70){e.trT=rand(4,7);for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1);const a=Math.atan2(e.y-player.y,e.x-player.x)+rand(-.8,.8),R2=rand(34,48);const nb=nudgeFree(player.x+Math.cos(a)*R2,player.y+Math.sin(a)*R2,e.r);e.x=nb[0];e.y=nb[1];for(let i=0;i<6;i++)addP(e.x,e.y,rand(-30,30),rand(-30,30),.3,e.K.col[1],0,1)}}
       else if(tr==='shoot'){e.trT-=dt;if(e.trT<=0&&d<150&&d>24){e.trT=rand(2.4,3.6);e.flash=.08;eshots.push({x:e.x,y:e.y-2,vx:dx/d*70,vy:dy/d*70,life:3.2,dmg:e.dmg*.55,col:e.K.shot||'#ffd060'})}}
     }
+    if(e.clone)cloneTech(e,dt,d,dx,dy);
     if(e.pat||e.pats)guardianAI(e,dt,d,dx,dy);
     if(e.K.final&&!e.climax){e.sumT=(e.sumT===undefined?5:e.sumT)-dt;if(e.sumT<=0){const rage=e.hp<e.maxHp*.5;e.sumT=rage?Math.max(5,7-adaptThreat()*1.5):Math.max(7,11-adaptThreat()*2);const n=(rage?7:5)+Math.round(adaptThreat()*3+metaPressure()*2);for(let i=0;i<n&&enemies.length<maxEn();i++){const a=rand(0,TAU);pushEnemy(makeEnemy(e.K.minion,e.x+Math.cos(a)*26,e.y+Math.sin(a)*26))}SFX.play('alarm')}}
     e.kx*=damp;e.ky*=damp;
