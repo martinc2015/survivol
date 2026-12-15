@@ -193,6 +193,10 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 .card.evo .ic{border-color:#c49aff;box-shadow:inset 0 0 0 1px #06070d,0 0 14px #c49aff55}
 .card.evo .nm{color:#ecdcff}
 .card.evo:hover,.card.evo.sel{border-color:#d9b8ff;box-shadow:inset 0 0 0 1px #06070d,0 0 22px #c49aff55}
+.card.combo{border-color:#c48a28;background:linear-gradient(#3a2810,#1a1208)}
+.card.combo .ic{border-color:#ffcf5a;box-shadow:inset 0 0 0 1px #06070d,0 0 14px #ffcf5a44}
+.card.combo .nm{color:#ffe2a8}
+.card.combo:hover,.card.combo.sel{border-color:#ffe2a8;box-shadow:inset 0 0 0 1px #06070d,0 0 22px #ffcf5a55}
 .ghost:disabled{opacity:.45;cursor:default}
 .ghost:disabled:hover{border-color:#3a3350;color:var(--cream)}
 /* Botón de salida: recuadro rojo claro para distinguirse del resto de acciones. */
@@ -379,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:15 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:18 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -487,9 +491,10 @@ const TR={
  'char.startWeapon':['Arma inicial','Starting weapon'],'char.evolvesTo':['Evoluciona a {evo} con {passive} al nivel {lv}.','Evolves into {evo} with {passive} at level {lv}.'],
  'char.skill':['Habilidad','Skill'],
  // Cartas de mejora
- 'card.newWeapon':['Nueva arma','New weapon'],'card.newPassive':['Nuevo','New'],'card.evolution':['Evolución','Evolution'],
+ 'card.newWeapon':['Nueva arma','New weapon'],'card.newPassive':['Nuevo','New'],'card.evolution':['Evolución','Evolution'],'card.union':['Unión','Union'],
  'card.evolvesWith':['Evoluciona con {name} al nivel {lv}','Evolves with {name} at level {lv}'],
  'card.makesEvolve':['Hace evolucionar: {list}','Makes evolve: {list}'],
+ 'toast.union':['¡Unión!','Union!'],'toast.unionD':['{a} + {b} → {to}','{a} + {b} → {to}'],
  'card.extra':['Extra','Extra'],'card.berry':['Baya del bosque','Forest Berry'],'card.berryDesc':['Recuperás 30 de vida','Restore 30 health'],
  'card.goldBag':['Bolsa de monedas','Coin bag'],'card.goldBagDesc':['+10 monedas para barajar opciones','+10 coins to reroll options'],
  // Fin de partida
@@ -749,7 +754,7 @@ function localizeData(){
  for(const d of DIFFS){const b=DATA_BASE.diffs[d.id],e=DATA_EN.diffs[d.id];d.name=en?e.name:b.name;d.rew=en?e.rew:b.rew;d.info=en?e.info:b.info}
  for(const c of CHARS){const b=DATA_BASE.chars[c.id],e=DATA_EN.chars[c.id];c.name=en?e.name:b.name;c.desc=en?e.desc:b.desc;c.lore=en?e.lore:b.lore;c.skill=en?e.skill:b.skill}
  for(const k in MDEF){const b=DATA_BASE.mdef[k],e=DATA_EN.mdef[k];MDEF[k].name=en?e.name:b.name;MDEF[k].desc=en?e.desc:b.desc}
- for(const k in WDEF){const b=DATA_BASE.wdef[k],e=DATA_EN.wdef[k];WDEF[k].name=en?e.name:b.name;WDEF[k].tag=en?e.tag:b.tag;for(let i=0;i<b.ups.length;i++)WDEF[k].ups[i][0]=en?e.ups[i]:b.ups[i];if(WDEF[k].evo){WDEF[k].evo.name=en?e.evoName:b.evoName;WDEF[k].evo.desc=en?e.evoDesc:b.evoDesc}}
+ for(const k in WDEF){const b=DATA_BASE.wdef[k],e=DATA_EN.wdef[k];if(!b)continue;WDEF[k].name=en&&e?e.name:b.name;WDEF[k].tag=en&&e?e.tag:b.tag;for(let i=0;i<b.ups.length;i++)WDEF[k].ups[i][0]=en&&e&&e.ups?e.ups[i]:b.ups[i];if(WDEF[k].evo){WDEF[k].evo.name=en&&e&&e.evoName?e.evoName:b.evoName;WDEF[k].evo.desc=en&&e&&e.evoDesc?e.evoDesc:b.evoDesc}}
  for(const k in PDEF){const b=DATA_BASE.pdef[k],e=DATA_EN.pdef[k];PDEF[k].name=en?e.name:b.name;PDEF[k].desc=en?e.desc:b.desc}
  for(const k in KIND){const esN=DATA_BASE.kind[k]||ES_KIND[k]||k;KIND[k].name=en?(DATA_EN.kind[k]||esN):esN}
  for(const k in FINALS){const b=DATA_BASE.finals[k],e=DATA_EN.finals[k];FINALS[k].name=en?e:b}
@@ -3179,7 +3184,7 @@ function resize(){
 function makeVig(rgb,a){const VW=W+1,VH=H+1,c=mk(VW,VH),g=c.getContext('2d'),r=Math.hypot(VW,VH)/2,gr=g.createRadialGradient(VW/2,VH/2,r*.35,VW/2,VH/2,r);gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(1,`rgba(${rgb},${a})`);g.fillStyle=gr;g.fillRect(0,0,VW,VH);return c}
 
 function resetGame(){
-  run={dmg:0,boss:0,jefes:0,brk:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;climaxLeft=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
+  run={dmg:0,boss:0,jefes:0,brk:0,combo:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;climaxLeft=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
   pendLv=0;pendChest=0;rerollCost=2;choice=null;runLog=[];
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
@@ -3300,7 +3305,7 @@ function tierIdx(){const m=MAPS.find(x=>x.id===selectedMap);return m&&m.tierIdx!
 function mapTier(){return Math.pow(MAP_STEP,tierIdx())}
 const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia','ceniza']);
 // Score del build: evoluciones y espejo pesan más → enemigos más duros/rápidos y pagan más.
-function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
+function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0)+(WDEF[w.id]&&WDEF[w.id].combo?6:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
 function metaInvest(){let got=0,cap=0;for(const id in MDEF){cap+=MDEF[id].max;got+=mlv(id)}return cap?got/cap:0}
 function metaPressure(){return metaInvest()} // 0..1 según libro meta comprado
@@ -3961,8 +3966,9 @@ const SHOP=[
  {id:'reliquia',ic:'eye',c:22,n:['Reliquia rara','Rare relic'],d:['Una reliquia al azar','A random relic'],can:()=>relics.length<RELICS.length,fn(){const o=relicOptions();if(!o.length)return false;takeRelic(o[0].id)}}];
 // ¿El elixir puede subir algo? Mismas reglas que buildChoices, sin efectos secundarios.
 function elixirCan(){
-  if(gear.w.some(w=>!w.evo&&w.lv<WMAX)||gear.p.some(p=>p.lv<PDEF[p.id].max))return true;
-  if(gear.w.length<MAXW)for(const id in WDEF)if(!getW(id)&&isUnlocked(id))return true;
+  if(gear.w.some(w=>!w.evo&&!WDEF[w.id].combo&&w.lv<WMAX)||gear.p.some(p=>p.lv<PDEF[p.id].max))return true;
+  if(comboOffers().length)return true;
+  if(gear.w.length<MAXW)for(const id in WDEF)if(!WDEF[id].combo&&!getW(id)&&isUnlocked(id))return true;
   if(gear.p.length<MAXP)for(const id in PDEF)if(!getP(id)&&isUnlocked(id))return true;
   return false;
 }
@@ -4288,8 +4294,27 @@ const WDEF={
   frasco:{ex:1,name:'Frasco explosivo',icon:'frasco',tag:'Lanza frascos que explotan y dejan un charco tóxico',
     base:{dmg:9,cd:2.6,amount:1,radius:18,puddle:2.2,pdmg:3},
     ups:[['Explosión +12%',p=>p.radius*=1.12],['+5 de daño',p=>p.dmg+=5],['+1 frasco',p=>p.amount++],['El charco dura 0,8 s más',p=>p.puddle+=.8],['+3 de daño del charco',p=>p.pdmg+=3],['+1 frasco',p=>p.amount++],['Explosión +12%',p=>p.radius*=1.12]],
-    evo:{need:'aceite',name:'Elixir letal',desc:'Frascos más grandes con charcos fuertes',fx:p=>{p.amount++;p.radius*=1.2;p.pdmg*=1.5;p.puddle*=1.3}}}
-
+    evo:{need:'aceite',name:'Elixir letal',desc:'Frascos más grandes con charcos fuertes',fx:p=>{p.amount++;p.radius*=1.2;p.pdmg*=1.5;p.puddle*=1.3}}},
+  // Capa 2 · uniones (no salen sueltas; reemplazan 2 evos).
+  juicio_meteorico:{combo:1,name:'Juicio meteórico',icon:'luz',tag:'Haz sagrado que detona al final del alcance',
+    base:{dmg:18,cd:1.75,amount:1,length:140,width:7,pierceMax:5,boom:34},ups:[],
+    evo:{need:null,name:'Juicio meteórico',desc:'Haz que explota al llegar al corte',fx:p=>{p.dmg*=1.08}}},
+  cielo_roto:{combo:1,name:'Cielo roto',icon:'rayo',tag:'Chispas y truenos caen juntos sobre la horda',
+    base:{dmg:14,cd:.42,amount:3,pierce:1,speed:230,life:1.15,size:1.25,bolts:2},ups:[],
+    evo:{need:null,name:'Cielo roto',desc:'Lluvia de chispas con truenos en zona',fx:p=>{p.dmg*=1.06}}},
+  tormenta_agujas:{combo:1,name:'Tormenta de agujas',icon:'arco',tag:'Abanico perforante continuo de dagas-flecha',
+    base:{dmg:9,cd:.55,amount:5,pierce:2,speed:310,life:.85,spread:.11},ups:[],
+    evo:{need:null,name:'Tormenta de agujas',desc:'Abanico denso que atraviesa',fx:p=>{p.amount+=1;p.cd*=.92}}},
+  aura_viviente:{combo:1,name:'Aura viviente',icon:'moth',tag:'Anillo de polillas y pulsos que curan al golpear',
+    base:{dmg:10,cd:2.2,amount:4,radius:36,spin:3.1,big:1,heal:1,pulseR:58},ups:[],
+    evo:{need:null,name:'Aura viviente',desc:'Polillas + pulso curativo',fx:p=>{p.dmg*=1.1;p.radius*=1.08}}}
+};
+// Recetas de unión: ambas armas deben estar evolucionadas.
+const COMBOS={
+  juicio_meteorico:{need:['luz','fuego']},
+  cielo_roto:{need:['spark','rayo']},
+  tormenta_agujas:{need:['dagger','arco']},
+  aura_viviente:{need:['pulse','orb']}
 };
 const PDEF={
   aceite:{name:'Aceite de farol',icon:'oil',max:5,desc:'+10% de daño en todas tus armas'},
@@ -4308,13 +4333,19 @@ const getW=id=>gear.w.find(w=>w.id===id),getP=id=>gear.p.find(p=>p.id===id);
 const pLv=id=>{const p=getP(id);return p?p.lv:0};
 function weaponMasteryLv(wid){for(const id in MDEF){const d=MDEF[id];if(d.weapon===wid)return mlv(id)}return 0}
 function applyWeaponMastery(wid,p){
+  const def=WDEF[wid];
+  if(def&&def.combo&&COMBOS[wid]){
+    const lv=Math.max(0,...COMBOS[wid].need.map(weaponMasteryLv));
+    if(lv)p.dmg*=1+.05*lv;
+    return;
+  }
   const lv=weaponMasteryLv(wid);if(!lv)return;
   if(wid==='luz'){p.dmg*=1+.08*lv;p.pierceMax=(p.pierceMax||1)+lv;p.cd*=Math.pow(.97,lv)}
   else if(wid==='spark'){p.dmg*=1+.08*lv;p.pierce=(p.pierce||0)+lv}
   else if(wid==='dagger'){p.dmg*=1+.08*lv;p.cd*=Math.pow(.97,lv)}
   else if(wid==='fuego'){p.dmg*=1+.1*lv;p.radius*=1+.08*lv}
 }
-function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1;i++)d.ups[i][1](p);if(w.evo)d.evo.fx(p);applyWeaponMastery(w.id,p);return p}
+function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1&&i<d.ups.length;i++)d.ups[i][1](p);if(w.evo&&d.evo&&d.evo.fx)d.evo.fx(p);applyWeaponMastery(w.id,p);return p}
 function masteryUnlocked(d){if(!d.weapon)return true;if(meta.found[d.weapon])return true;return CHARS.some(c=>c.weapon===d.weapon&&meta.chars[c.id])}
 function addWeapon(id){meta.found[id]=1;saveMeta();const w={id,lv:1,evo:false,cd:.3,a:0};w.p=wparams(w);gear.w.push(w);return w}
 function recalc(){recalc0();relicStats()}
@@ -4328,7 +4359,8 @@ function nearestTargets(n,range){const out=[],r2=range*range;for(const e of enem
 function nearestBrk(n,range){const out=[],r2=range*range;for(const b of brks){if(b.dead)continue;const dx=b.x-player.x,dy=b.y-player.y,d=dx*dx+dy*dy;if(d<r2)out.push([d,b])}out.sort((a,b)=>a[0]-b[0]);return out.slice(0,n).map(o=>o[1])}
 // Cada cierto número de disparos, uno se desvía a un rompible cercano (aunque haya enemigos).
 function withBrk(w,ts,n,every){const nb=nearestBrk(Math.max(1,n),110);if(!nb.length)return ts;w.bn=(w.bn||0)+1;if(ts.length<n)ts.push(...nb.slice(0,n-ts.length));else if(w.bn%every===0)ts[ts.length-1]=nb[0];return ts}
-function orbPositions(){const w=getW('orb');if(!w)return[];const p=w.p,n=p.amount+stats.amount,R=p.radius*stats.area,out=[];for(let i=0;i<n;i++){const a=w.a+i/n*TAU;out.push([player.x+Math.cos(a)*R,player.y+Math.sin(a)*R*.8])}return out}
+function orbWeapon(){return getW('orb')||getW('aura_viviente')}
+function orbPositions(){const w=orbWeapon();if(!w)return[];const p=w.p,n=p.amount+stats.amount,R=p.radius*stats.area,out=[];for(let i=0;i<n;i++){const a=w.a+i/n*TAU;out.push([player.x+Math.cos(a)*R,player.y+Math.sin(a)*R*.8])}return out}
 // Proyectil genérico. pierce>=99 = atraviesa todo y puede volver a golpear al mismo enemigo tras "rehit" segundos.
 const MAX_BUL=280;
 function shoot(kind,x,y,a,sp,life,dmg,pierce,o){const b={kind,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,max:life,age:0,dmg,pierce,hits:pierce>=99?new Map():[],trail:[],dead:false,r:3,size:1,rehit:.4};if(o)Object.assign(b,o);bullets.push(b);if(bullets.length>MAX_BUL)bullets.splice(0,bullets.length-MAX_BUL);return b}
@@ -4427,14 +4459,51 @@ const FIRE={
     for(let i=0;i<n;i++){const e=vis.length?vis[(Math.random()*vis.length)|0]:bb[0];lobs.push({x0:player.x,y0:player.y,x1:e.x+rand(-5,5),y1:e.y+rand(-5,5),t:0,dur:.55,dmg:p.dmg,rad:p.radius*stats.area,pud:p.puddle,pdmg:p.pdmg})}
     SFX.play('dagger');return true;
   },
-  pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area,dmg:p.dmg,kb:70,hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0});SFX.play('pulse');return true}
+  pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area,dmg:p.dmg,kb:70,hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0});SFX.play('pulse');return true},
+  juicio_meteorico(w,p){
+    const n=p.amount+stats.amount,ts=nearestTargets(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrk(1,p.length);if(!bb.length)return false;ts.push(bb[0])}
+    const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3);
+    for(let i=0;i<n;i++){
+      const t=ts[i%ts.length],a=Math.atan2(t.y-player.y,t.x-player.x)+(i>=ts.length?rand(-.2,.2):0),c=Math.cos(a),s=Math.sin(a),seen=new Set();
+      let hits=0,reach=L;
+      for(let d=4;d<=L;d+=5){
+        const px=player.x+c*d,py=player.y+s*d;
+        if(shotBlocked(px,py)){reach=d;break}
+        query(px,py,rw,e=>{if(hits>=maxHit||seen.has(e.id))return;const dx=e.x-px,dy=e.y-py,rr=rw+e.r;if(dx*dx+dy*dy>=rr*rr)return;seen.add(e.id);hits++;damageEnemy(e,p.dmg*stats.dmg,c*40,s*40)});
+        if(hits>=maxHit){reach=d;break}
+      }
+      const x1=player.x+c*reach,y1=player.y+s*reach;
+      bolts.push({pts:[player.x,player.y-2,x1,y1],t:0,dur:.28,x:x1,y:y1,rad:0,c1:'#ffd45a',c2:'#ff7a3a',w:Math.max(3,Math.round(p.width*stats.area*.85)),noRing:1});
+      explode(x1,y1,(p.boom||30)*stats.area,p.dmg*.75,'fire');
+    }
+    SFX.play('pulse');return true;
+  },
+  cielo_roto(w,p){
+    const n=p.amount+stats.amount,ts=nearestTargets(n,Math.max(W,H)*.65);withBrk(w,ts,n,3);if(!ts.length)return false;
+    const sx=player.x+5*player.face,sy=player.y+3,sp=p.speed*stats.pspd,r=3*p.size*Math.sqrt(stats.area);
+    for(let i=0;i<n;i++){const t=ts[i%ts.length];let a=Math.atan2(t.y-sy,t.x-sx);if(i>=ts.length)a+=rand(-.35,.35);shoot('spark',sx,sy,a,sp,p.life,p.dmg*player.charSparkMul,p.pierce+stats.pierce,{size:p.size,r})}
+    const hw=W/2,hh=H/2,vis=enemies.filter(e=>!e.dead&&Math.abs(e.x-player.x)<hw&&Math.abs(e.y-player.y)<hh);
+    if(vis.length){const bn=p.bolts||2,rad=14*p.size*stats.area;for(let i=0;i<bn;i++){const e=vis[(Math.random()*vis.length)|0];strike(e.x,e.y,rad,p.dmg*.85)}}
+    SFX.play('spark');return true;
+  },
+  tormenta_agujas(w,p){
+    const n=p.amount+stats.amount,ts=withBrk(w,nearestTargets(1,Math.max(W,H)*.65),1,3),t=ts[0];if(!t)return false;
+    const a0=Math.atan2(t.y-player.y,t.x-player.x),sp=p.speed*stats.pspd;
+    for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*p.spread+rand(-.02,.02);shoot('dagger',player.x,player.y+2,a,sp*rand(.96,1.04),p.life,p.dmg,p.pierce+stats.pierce,{r:2.4})}
+    SFX.play('dagger');return true;
+  },
+  aura_viviente(w,p){
+    rings.push({t:0,dur:.42,R:(p.pulseR||p.radius)*stats.area,dmg:p.dmg,kb:75,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?5:0,healed:0});
+    SFX.play('pulse');return true;
+  }
 };
 const HITCOL={arrow:['#a07e58','#efe0c6'],fire:['#ff5b47','#ffd85a'],skull:['#9a80c8','#b6f5c4'],spark:['#ffcf5a','#fff4c0'],dagger:['#62e4ff','#d4fbff'],hoz:['#e6e2c0','#fff0b0'],prisma:['#c49aff','#f1ddff']};
 function weapons(dt){
   for(const w of gear.w){
-    if(w.id==='orb'){w.a+=dt*w.p.spin*stats.pspd;continue}
+    if(w.id==='orb'||w.id==='aura_viviente'){w.a+=dt*(w.p.spin||2.8)*stats.pspd;if(w.id==='orb')continue}
     w.cd-=dt;if(w.cd>0)continue;
-    w.cd=FIRE[w.id](w,w.p)?w.p.cd*stats.cd/player.charFireRateMul:.15;
+    const fn=FIRE[w.id];if(!fn){w.cd=.3;continue}
+    w.cd=fn(w,w.p)?w.p.cd*stats.cd/player.charFireRateMul:.15;
   }
   for(const s of strikes){s.t-=dt;if(s.t<=0){s.dead=true;strike(s.x,s.y,s.rad,s.dmg)}}
   strikes=compact(strikes,s=>!s.dead);
@@ -4485,12 +4554,13 @@ function weapons(dt){
   patches=compact(patches,q=>!q.dead);
   for(const lb of lobs){lb.t+=dt;if(lb.t>=lb.dur){lb.dead=true;explode(lb.x1,lb.y1,lb.rad,lb.dmg,'green');patches.push({x:lb.x1,y:lb.y1,r:lb.rad*.9,t:0,dur:lb.pud,dmg:lb.pdmg,tick:.2,kind:'poison',seed:(Math.random()*1e5)|0})}}
   lobs=compact(lobs,l=>!l.dead);
-  const ow=getW('orb');
+  const ow=orbWeapon();
   if(ow){
     const hr=(ow.p.big?6:4)*Math.sqrt(stats.area);
     for(const [x,y] of orbPositions())query(x,y,hr,e=>{
       if(e.orbCd>0)return;const dx=e.x-x,dy=e.y-y,rr=e.r+hr;if(dx*dx+dy*dy>=rr*rr)return;
       e.orbCd=.45;const ex=e.x-player.x,ey=e.y-player.y,d=Math.hypot(ex,ey)||1;damageEnemy(e,ow.p.dmg*stats.dmg,ex/d*40,ey/d*40);
+      if(ow.id==='aura_viviente'&&ow.p.heal&&Math.random()<.12)heal(1);
     });
   }
 }
@@ -4533,16 +4603,28 @@ function offerWeaponWt(id){
   if(isExcl(id)||CHARS.some(c=>c.weapon===id&&c.id!==selectedChar))return .3;
   return 2;
 }
+function comboOffers(){
+  if(!run||run.combo)return[];
+  const out=[];
+  for(const id in COMBOS){
+    const C=COMBOS[id];
+    if(getW(id))continue;
+    if(C.need.every(wid=>{const w=getW(wid);return w&&w.evo}))out.push({type:'combo',id,wt:.28});
+  }
+  return out;
+}
 function buildChoices(chest){
   lastRelic=false;if(chest&&pendRelic>0){const ro=relicOptions();if(ro.length){lastRelic=true;return ro}}
-  const evo=[],pool=[];
-  for(const w of gear.w){if(w.evo)continue;if(w.lv>=WMAX){if(pLv(WDEF[w.id].evo.need)>0)evo.push({type:'evo',id:w.id})}else pool.push({type:'w',id:w.id,wt:3})}
+  const evo=[],pool=[],combos=comboOffers();
+  for(const w of gear.w){if(w.evo||(WDEF[w.id]&&WDEF[w.id].combo))continue;if(w.lv>=WMAX){const need=WDEF[w.id].evo&&WDEF[w.id].evo.need;if(need&&pLv(need)>0)evo.push({type:'evo',id:w.id})}else pool.push({type:'w',id:w.id,wt:3})}
   for(const p of gear.p)if(p.lv<PDEF[p.id].max)pool.push({type:'p',id:p.id,wt:2.2});
-  if(gear.w.length<MAXW)for(const id in WDEF)if(!getW(id)&&isUnlocked(id))pool.push({type:'w',id,wt:offerWeaponWt(id)});
+  if(gear.w.length<MAXW)for(const id in WDEF)if(!WDEF[id].combo&&!getW(id)&&isUnlocked(id))pool.push({type:'w',id,wt:offerWeaponWt(id)});
   if(gear.p.length<MAXP)for(const id in PDEF)if(!getP(id)&&isUnlocked(id))pool.push({type:'p',id,wt:1.6});
   // Evos raras: peso bajo en el pool. El cofre solo las fuerza a veces (~35%).
   if(chest&&evo.length&&Math.random()<.35)return evo.slice(0,3);
+  if(chest&&combos.length&&Math.random()<.15)return combos.slice(0,3);
   for(const e of evo)pool.push({type:'evo',id:e.id,wt:.55});
+  for(const c of combos)pool.push(c);
   const out=[];
   while(out.length<3&&pool.length){let tot=0;for(const c of pool)tot+=c.wt;let r=Math.random()*tot,i=0;for(;i<pool.length-1;i++)if((r-=pool[i].wt)<=0)break;out.push(pool.splice(i,1)[0])}
   for(const f of ['heal','gold'])if(out.length<3&&(f!=='heal'||healAllowed()))out.push({type:f});
@@ -4555,6 +4637,14 @@ function applyChoice(o){
     const w=getW(o.id);w.evo=true;w.p=wparams(w);toast(t('toast.evolution'),tf('toast.became',{from:WDEF[o.id].name,to:WDEF[o.id].evo.name}));
     shake=Math.max(shake,4);lvlFlash=1;SFX.play('evolve');
     for(let i=0;i<40;i++){const a=rand(0,TAU),s=rand(30,110);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.8),i%2?'#c49aff':'#ffe2a8',0,1)}
+  }
+  else if(o.type==='combo'){
+    const C=COMBOS[o.id],D=WDEF[o.id],na=WDEF[C.need[0]].evo.name,nb=WDEF[C.need[1]].evo.name;
+    for(const wid of C.need){const i=gear.w.findIndex(w=>w.id===wid);if(i>=0)gear.w.splice(i,1)}
+    const w={id:o.id,lv:1,evo:true,cd:.2,a:0};w.p=wparams(w);gear.w.push(w);run.combo=1;
+    toast(t('toast.union'),tf('toast.unionD',{a:na,b:nb,to:D.name}));
+    shake=Math.max(shake,5);lvlFlash=1;SFX.play('evolve');
+    for(let i=0;i<48;i++){const a=rand(0,TAU),s=rand(35,120);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.85),i%2?'#ffcf5a':'#5ff0c8',0,1)}
   }
   else if(o.type==='relic')takeRelic(o.id);
   else if(o.type==='heal')heal(30);
@@ -4855,7 +4945,7 @@ function render(){
   bc=0;for(const bl of bullets){if(bc++>120)break;const g=bl.kind==='dagger'?GLOW.cyan:bl.kind==='prisma'?GLOW.violet:GLOW.amber;glowAt(g,bl.x-ox,bl.y-oy,bl.kind==='hoz'?7+4*bl.size:bl.size>1.2?12:8,.5)}
   for(const b of bolts)glowAt(GLOW.cyan,b.x-ox,b.y-oy,b.rad+10,.7*(1-b.t/b.dur));
   for(const p of pickups)if(p.type==='chest')glowAt(GLOW.amber,p.x-ox,p.y-oy,16,.5);
-  const ow=getW('orb'),big=ow&&ow.p.big;
+  const ow=orbWeapon(),big=ow&&ow.p.big;
   for(const o of orbs)glowAt(GLOW.amber,o[0]-ox,o[1]-oy,big?15:10,.45);
   for(const q of gGlows)glowAt(GLOW.cyan,q.x-ox,q.y-oy,7,.35);
   wl=0;for(const e of gList)if(e.K&&e.K.glow&&wl++<60)glowAt(GLOW.mint,e.x-ox,e.y-oy,10,.3);
@@ -5457,7 +5547,7 @@ const ICON_HI={};for(const k in NMICON)ICON_HI[k]=sprite(NMICON[k].r,Object.assi
 localizeData();buildAchs();
 const achName=id=>(ACHS.find(a=>a.id===id)||{}).name||id;
 function itemInfo(id){const w=WDEF[id];if(w)return{id,kind:t('items.kind.weapon'),name:w.name,icon:w.icon,desc:w.tag};const q=PDEF[id];return{id,kind:t('items.kind.upgrade'),name:q.name,icon:q.icon,desc:q.desc}}
-const ALL_ITEMS=()=>[...Object.keys(WDEF),...Object.keys(PDEF)];
+const ALL_ITEMS=()=>[...Object.keys(WDEF).filter(id=>!WDEF[id].combo),...Object.keys(PDEF)];
 const charOf=id=>CHARS.find(c=>c.weapon===id&&(c.price||c.unlockMap));
 const isExcl=id=>!!(WDEF[id]&&WDEF[id].ex);
 function isUnlocked(id){if(isExcl(id)){const c=charOf(id);return !!(c&&meta.chars[c.id])}const u=ITEM_UNLOCK[id];return !u||!!meta.ach[u.ach]}
@@ -5559,6 +5649,7 @@ function cardInfo(o){
   if(o.type==='p'){const d=PDEF[o.id],p=getP(o.id),lv=p?p.lv:0,ws=Object.keys(WDEF).filter(k=>WDEF[k].evo.need===o.id&&isUnlocked(k));
     return{icon:d.icon,name:d.name,tag:p?tf('level',{n:lv+1}):t('card.newPassive'),tc:p?'':'new',desc:d.desc,ev:ws.length?tf('card.makesEvolve',{list:ws.map(k=>WDEF[k].name).join(', ')}):'',lv,max:d.max}}
   if(o.type==='evo'){const d=WDEF[o.id];return{icon:d.icon,name:d.evo.name,tag:t('card.evolution'),tc:'evo',desc:d.evo.desc,ev:d.name+' + '+PDEF[d.evo.need].name,lv:0,max:0}}
+  if(o.type==='combo'){const d=WDEF[o.id],C=COMBOS[o.id];return{icon:d.icon,name:d.name,tag:t('card.union'),tc:'combo',desc:d.tag,ev:WDEF[C.need[0]].evo.name+' + '+WDEF[C.need[1]].evo.name,lv:0,max:0}}
   if(o.type==='heal')return{icon:'berry',name:t('card.berry'),tag:t('card.extra'),tc:'',desc:t('card.berryDesc'),ev:'',lv:0,max:0};
   return{icon:'coin',name:t('card.goldBag'),tag:t('card.extra'),tc:'',desc:t('card.goldBagDesc'),ev:'',lv:0,max:0};
 }
@@ -5580,7 +5671,7 @@ function showChoice(){
   if(LV.coinsWrap)LV.coinsWrap.style.display=c.shop?'flex':'none';
   if(c.shop&&LV.coins){LV.coins.textContent=coins;if(LV.coinIco)LV.coinIco.src=iconURL('coin');const lbl=tf('shop.coins',{n:coins});LV.coinsWrap.title=lbl;LV.coinsWrap.setAttribute('aria-label',lbl)}
   LV.cards.innerHTML='';
-  c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='evo'||o.type==='relic'?' evo':'');b.innerHTML=cardHTML(o,i);
+  c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='combo'?' combo':o.type==='evo'||o.type==='relic'?' evo':'');b.innerHTML=cardHTML(o,i);
     b.addEventListener('click',()=>pick(i));b.addEventListener('mouseenter',()=>selCard(i,false));LV.cards.appendChild(b)});
   LV.reroll.innerHTML=freeRerolls>0?tf('lvl.rerollFree',{n:freeRerolls}):tf('lvl.rerollCost',{n:rerollCost})+'<img class="coin-i" alt=" '+t('shop.coinsWord')+'" src="'+iconURL('coin')+'">';
   // Barajar no sirve si el cofre ofrece evoluciones (siempre saldrían las mismas).
@@ -5592,7 +5683,7 @@ function showChoice(){
 function selCard(i,focus){const cs=LV.cards.children;if(!cs.length)return;lvlSel=(i+cs.length)%cs.length;for(let k=0;k<cs.length;k++)cs[k].classList.toggle('sel',k===lvlSel);if(focus)cs[lvlSel].focus({preventScroll:true})}
 function pick(i){
   if(state!=='levelup'||performance.now()<lvlLock)return;const o=choice.opts[i];if(!o)return;if(choice.shop){shopBuy(i,o);return}
-  if(o.type!=='evo')SFX.play('pick');applyChoice(o);if(choice.chest){pendChest--;if(choice.relic)pendRelic--}else pendLv--;nextChoice();
+  if(o.type!=='evo'&&o.type!=='combo')SFX.play('pick');applyChoice(o);if(choice.chest){pendChest--;if(choice.relic)pendRelic--}else pendLv--;nextChoice();
 }
 function reroll(){
   if(state!=='levelup'||choice.shop||(coins<rerollCost&&freeRerolls<=0)||performance.now()<lvlLock)return;
@@ -5669,7 +5760,7 @@ function renderEnd(won){
   const ch=CHARS.find(c=>c.id===selectedChar)||CHARS[0],m=curMap(),d=curDiff();
   const row=(l,v)=>'<div class="strow"><span>'+l+'</span><b>'+v+'</b></div>';
   const gi=(k,n,lv)=>'<span><span class="d-ic"><img alt="" src="'+iconURL(k)+'"></span>'+n+(lv?'<br>'+lv:'')+'</span>';
-  const ws=gear.w.map(w=>{const D=WDEF[w.id];return gi(D.icon,w.evo?D.evo.name:D.name,w.evo?t('card.evolution'):tf('levelShort',{n:w.lv}))}).join('');
+  const ws=gear.w.map(w=>{const D=WDEF[w.id];return gi(D.icon,w.evo?(D.evo.name||D.name):D.name,D.combo?t('card.union'):w.evo?t('card.evolution'):tf('levelShort',{n:w.lv}))}).join('');
   const ps=gear.p.map(q=>{const D=PDEF[q.id];return gi(D.icon,D.name,tf('levelShort',{n:q.lv}))}).join('');
   $('endLeft').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+(won?t('end.victory'):t('end.defeat'))+'</div><div class="pg-title">'+m.name+' · '+d.name+'</div></div></div>'+
     '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(almostBonus?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.almostT')+'</h4><div style="font-size:14px">'+tf('dq.almostD',{n:almostBonus})+'</div></div>':'')+(lastDq.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.doneT')+'</h4><div style="font-size:14px"><b>'+lastDq.map(id=>t('dq.name.'+id)).join(', ')+'</b>'+(lastDqAll?' · '+t('dq.allBonus'):'')+'</div></div>':'')+(lastChar?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charUnlocked')+'</h4><div style="font-size:14px"><b>'+CHARS.find(c=>c.id===lastChar).name+'</b></div></div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
@@ -5739,7 +5830,7 @@ if(new URLSearchParams(location.search).get('test')==='1'){
     get shopOpen(){return state==='levelup'&&!!choice&&!!choice.shop},get shopOpts(){return choice&&choice.shop?choice.opts.map(o=>o.id):[]},
     get elixirCan(){return elixirCan()},
     get gearSig(){return JSON.stringify({w:gear.w.map(w=>[w.id,w.lv,!!w.evo]),p:gear.p.map(p=>[p.id,p.lv])})},
-    maxOutGear(){for(const id in WDEF){if(gear.w.length>=MAXW)break;if(!getW(id)&&isUnlocked(id))addWeapon(id)}for(const w of gear.w){w.lv=WMAX;w.p=wparams(w)}
+    maxOutGear(){for(const id in WDEF){if(WDEF[id].combo)continue;if(gear.w.length>=MAXW)break;if(!getW(id)&&isUnlocked(id))addWeapon(id)}for(const w of gear.w){w.lv=WMAX;w.p=wparams(w)}
       for(const id in PDEF){if(gear.p.length>=MAXP)break;if(!getP(id)&&isUnlocked(id))gear.p.push({id,lv:1})}for(const p of gear.p)p.lv=PDEF[p.id].max;recalc()},
     get music(){return SFX.music.info()},
     finishRun(won){finish(!!won)},
