@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 00:37 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 00:47 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -854,6 +854,7 @@ function sprite(rows,pal,emitAll){
 function mapSprite(s,fn){return{base:fn(s.base),em:s.em?fn(s.em):null,white:fn(s.white),w:0,h:0}}
 function flipSprite(s){const o=mapSprite(s,c=>{const n=mk(c.width,c.height),g=n.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return n});o.w=s.w;o.h=s.h;return o}
 function scaleSprite(s,k){const o=mapSprite(s,c=>{const n=mk(c.width*k,c.height*k),g=n.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,n.width,n.height);return n});o.w=s.w*k;o.h=s.h*k;return o}
+function tintSprite(s,col,a){const o=mapSprite(s,c=>{const n=mk(c.width,c.height),g=n.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a==null?.5:a;g.fillStyle=col;g.fillRect(0,0,n.width,n.height);g.globalCompositeOperation='source-over';g.globalAlpha=1;return n});o.w=s.w;o.h=s.h;return o}
 const sp=(rows,o,all)=>sprite(rows,o?Object.assign({},PAL,o):PAL,!!all);
 function drawSpr(s,x,y,v){v=v||1;if(v>1){const w=s.w*v,h=s.h*v;vc.drawImage(s.base,x-w/2,y-h/2,w,h);if(s.em)vc.drawImage(s.em,x-w/2,y-h/2,w,h)}else{vc.drawImage(s.base,x,y);if(s.em)vc.drawImage(s.em,x,y)}}
 function addOutline(c){const g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h).data;const op=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>0;g.fillStyle=PAL.K;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!op(x,y)&&(op(x-1,y)||op(x+1,y)||op(x,y-1)||op(x,y+1)))g.fillRect(x,y,1,1);return c}
@@ -3215,7 +3216,7 @@ addWeapon(ch.weapon||'spark');
   {const MP=curMap(),bt=MP.bossT;
   // Hitos de asedio: 3′ trash · 6′ élites · 9′ jefes · jefe final a bossT · última marea al matarlo.
   events=[
-    {t:180,f:waveMile1},{t:360,f:waveMile2},{t:540,f:waveMile3},
+    {t:180,f:waveMile1},{t:270,f:spawnCloneWave},{t:360,f:waveMile2},{t:540,f:waveMile3},
     {t:bt-30,f:()=>toast(t('toast.bossNear'),tf('toast.bossWake',{name:FINALS[MP.id].name}))},
     {t:bt,f:spawnFinal}
   ];
@@ -3260,7 +3261,7 @@ function miniWaveTick(dt){
   if(hordeRelief>0)hordeRelief=Math.max(0,hordeRelief-dt);
   if(reliefQueue>0){reliefQueue-=dt;if(reliefQueue<=0){startHordeRelief(reliefQueueSec);reliefQueueSec=0}}
   if(state!=='playing'||!player||winT>0||climaxLeft>0||(finalBoss&&!finalBoss.dead)||elapsed<55)return;
-  const bt=curMap().bossT,near=[180,360,540,bt].some(T=>Math.abs(elapsed-T)<20);
+  const bt=curMap().bossT,near=[180,270,360,540,bt].some(T=>Math.abs(elapsed-T)<20);
   miniWaveCd-=dt;
   if(near){if(miniWaveCd<14)miniWaveCd=14;return}
   if(miniWaveCd>0||enemies.length>maxEn()*.85)return;
@@ -3272,6 +3273,25 @@ function miniWaveTick(dt){
 // 3′: masa menor · 6′: élites · 9′: jefes en cantidad (de una). +75% poder/velocidad.
 function waveMile1(){const kind=hordeKind(),n=waveN(40);toast(t('wave.m1t'),tf('wave.m1d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1);queueHordeRelief(9,2.2)}
 function waveMile2(){const kind=eliteHordeKind(),n=waveN(70);toast(t('wave.m2t'),tf('wave.m2d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1);queueHordeRelief(9,2.2)}
+// Oleada de clones malvados: copia tintada del campeón (usa tu forma actual).
+function spawnCloneWave(){
+  if(state!=='playing'||!player||winT>0||climaxLeft>0)return;
+  const n=waveN(7+Math.round(adaptThreat()*8)+charForm*2);
+  toast(t('clone.waveT'),t('clone.waveD'));SFX.play('alarm');shake=Math.max(shake,5);
+  const ch=CHARS.find(c=>c.id===selectedChar),srcF=(formSprF&&formSprF.length)?formSprF:ch.sprite,srcL=(formSprL&&formSprL.length)?formSprL:ch.spritel;
+  const evilF=srcF.map(s=>tintSprite(s,'#6a1a8a',.62)),evilL=srcL.map(s=>tintSprite(s,'#6a1a8a',.62));
+  const R=Math.max(W,H)*.56;
+  for(let i=0;i<n;i++){
+    const a=i/n*TAU+rand(-.04,.04),e=makeEnemy(hordeKind(),player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);
+    if(!e)continue;
+    e.clone=1;e.frames=evilF.length>1?evilF:[evilF[0],evilF[0]];e.cloneL=evilL;
+    e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*(1.55+charForm*.2)*WAVE_MINI_MUL));
+    e.dmg*=1.25+charForm*.08;e.sp*=1.2+charForm*.06;e.r=Math.max(e.r,6);
+    e.K=Object.assign({},e.K,{name:t('clone.name'),anim:8,mode:'walk',elite:1});
+    pushEnemyCritical(e);
+  }
+  queueHordeRelief(6,1.8);
+}
 function waveMile3(){
   const bosses=4+Math.max(0,DIFFS.indexOf(curDiff()))*2,L=MINI_BY[curMap().id]||[];
   toast(t('wave.m3t'),tf('wave.m3d',{n:bosses}));SFX.play('alarm');shake=Math.max(shake,5);
@@ -3286,13 +3306,14 @@ function nextEventInfo(){
   if(state!=='playing'||!player||winT>0||climaxLeft>0||(finalBoss&&!finalBoss.dead))return null;
   const c=[],bt=curMap().bossT;
   if(180>elapsed+.8)c.push({t:180,k:'m1'});
+  if(270>elapsed+.8)c.push({t:270,k:'clone'});
   if(360>elapsed+.8)c.push({t:360,k:'m2'});
   if(540>elapsed+.8)c.push({t:540,k:'m3'});
   if(bt>elapsed+.8)c.push({t:bt,k:'boss'});
   if(!wx&&wxNext>elapsed+.8&&elapsed<bt-45)c.push({t:wxNext,k:'wx'});
   if(elapsed>=50){
     const mt=elapsed+Math.max(0,miniWaveCd);
-    if(mt>elapsed+.8&&![180,360,540,bt].some(T=>Math.abs(mt-T)<20))c.push({t:mt,k:'min'});
+    if(mt>elapsed+.8&&![180,270,360,540,bt].some(T=>Math.abs(mt-T)<20))c.push({t:mt,k:'min'});
   }
   if(events)for(const e of events){if(e.t>elapsed+.8&&e.f===spawnMerchant){c.push({t:e.t,k:'merch'});break}}
   if(!c.length)return null;
@@ -3378,6 +3399,41 @@ function adaptTick(dt){
   }
 }
 function resetAdapt(){comfort=.45;comfortAvg=.45;adaptToastCd=0;adaptRingCd=18}
+// ---- Formas del campeón (Super Saiyan): 3 ascensos por run con cambio visual lumínico ----
+const FORM_MAX=3,FORM_NEED=[9,17,28];
+const FORM_COLS={farolera:['#ffcf5a','#fff0b0','#ffe27a'],rastreador:['#9ab0d8','#d0dcff','#e8f0ff'],guardian:['#ff5b6a','#ff9aa8','#ffd0d8'],elfa:['#7fe29a','#c8ffe0','#e8fff4'],maga:['#ff8a3a','#ffcf5a','#ffe2a8'],caballero:['#c8d0e0','#e8eef8','#fff6cf'],druida:['#5fd07a','#b6f5c4','#e0ffe8'],clerica:['#ffe2a8','#fff6cf','#ffffff'],nigromante:['#c49aff','#e0c8ff','#f4e8ff'],alquimista:['#7fe29a','#b6f5c4','#e8ffe0']};
+let charForm=0,formFlash=0,formBurst=0,formSprF=null,formSprL=null;
+function upgradePoints(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?6:0)+(WDEF[w.id]&&WDEF[w.id].combo?8:0);for(const p of gear.p)s+=(p.lv|0);return s}
+function formColor(){const c=FORM_COLS[selectedChar]||['#ffcf5a','#fff6cf','#ffffff'];return c[Math.min(Math.max(0,charForm-1),c.length-1)]}
+function formDmgMul(){return 1+charForm*.08}
+function formSpdMul(){return 1+charForm*.05}
+function buildFormSprites(){
+  const ch=CHARS.find(c=>c.id===selectedChar);if(!ch||charForm<=0){formSprF=null;formSprL=null;return}
+  const col=formColor(),a=.32+.16*charForm;
+  formSprF=ch.sprite.map(s=>tintSprite(s,col,a));formSprL=ch.spritel.map(s=>tintSprite(s,col,a));
+}
+function ascendChar(){
+  if(!player||charForm>=FORM_MAX)return;
+  charForm++;formFlash=1.35;formBurst=1;lvlFlash=1;shake=Math.max(shake,7);
+  player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.1);
+  SFX.play('evolve');buildFormSprites();
+  const key=charForm===1?'form.awakened':charForm===2?'form.ascended':'form.transcendent';
+  toast(t('form.title'),t(key));
+  heal(Math.max(4,Math.round(player.maxHp*(.1+.05*(charForm-1)))));
+  const col=formColor();
+  for(let i=0;i<60;i++){const a=i/60*TAU,sp=rand(40,140);addP(player.x,player.y,Math.cos(a)*sp,Math.sin(a)*sp,rand(.45,.95),i%3?col:'#ffffff',0,1)}
+  rings.push({t:0,dur:.55,R:95+charForm*12,dmg:0,kb:140,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});
+}
+function tryCharForm(){
+  if(!player||charForm>=FORM_MAX)return;
+  const pts=upgradePoints(),need=FORM_NEED[charForm];
+  if(pts<need)return;
+  // A partir de la 2ª forma hace falta haber evolucionado un arma (fantasía de poder ganado).
+  if(charForm>=1&&!gear.w.some(w=>w.evo))return;
+  if(charForm>=2&&!(gear.w.some(w=>w.evo)||run.combo))return;
+  ascendChar();
+}
+function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null}
 // Pantalla llena: el tope escala con la dificultad (200/300/400) y el spawn empuja a llenarlo.
 function hordeTarget(bossPhase){
   const cap=maxEn(),mp=metaPressure(),ad=adaptThreat();
@@ -4275,7 +4331,7 @@ function extraTick(dt){
   zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);woundTick(dt);adaptTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;statusKind=null;statusT=0;statusMax=0;poisonAcc=0;woundStacks=0;woundDecay=0;syncWound();resetAdapt()}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;statusKind=null;statusT=0;statusMax=0;poisonAcc=0;woundStacks=0;woundDecay=0;syncWound();resetAdapt();resetCharForm()}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4313,7 +4369,13 @@ Object.assign(TR,{
  'status.poison':['Envenenado','Poisoned'],'status.poisonD':['Veneno: daño en el tiempo','Poison: damage over time'],
  'status.wound':['Herida','Wound'],'status.woundD':['−daño saliente unos segundos','−outgoing damage for a few seconds'],
  'status.shock':['Aturdido','Shocked'],'status.shockD':['Imán flojo unos segundos','Weak magnet for a few seconds'],
- 'adapt.closeT':['La noche se cierra','The night closes in'],'adapt.closeD':['La horda aprendió tu ritmo','The horde learned your rhythm']});
+ 'adapt.closeT':['La noche se cierra','The night closes in'],'adapt.closeD':['La horda aprendió tu ritmo','The horde learned your rhythm'],
+ 'form.title':['¡Forma despertada!','Form awakened!'],
+ 'form.awakened':['Despertar: tu luz cambia','Awakening: your light shifts'],
+ 'form.ascended':['Ascensión: poder nuevo','Ascension: new power'],
+ 'form.transcendent':['Trascendencia: superación','Transcendence: beyond'],
+ 'clone.waveT':['Espejos rotos','Broken mirrors'],'clone.waveD':['Clones malvados de tu forma','Evil clones of your form'],
+ 'clone.name':['Clone sombrío','Shadow clone']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
 function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];if(!pushEnemyCritical(e))return;toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
@@ -4366,7 +4428,7 @@ function separate(){
   })}
 }
 function damageEnemy(e,dmg,kx,ky){
-  if(e.dead)return;dmg*=WD.dmg;const crit=Math.random()<stats.crit;if(crit)dmg*=stats.critMul;if(e.tr==='armor')dmg*=.6;if(RX.furia&&player.hp<player.maxHp*.4)dmg*=1.4;dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
+  if(e.dead)return;dmg*=WD.dmg*formDmgMul();const crit=Math.random()<stats.crit;if(crit)dmg*=stats.critMul;if(e.tr==='armor')dmg*=.6;if(RX.furia&&player.hp<player.maxHp*.4)dmg*=1.4;dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
   if(!e.brk)run.dmg+=Math.min(dmg,Math.max(0,e.hp));e.hp-=dmg;e.flash=.1;SFX.play('hit',crit);const kb=e.boss?.08:e.kind==='stump'?.35:(e.K&&e.K.kb)||1;e.kx+=kx*kb;e.ky+=ky*kb;
   addNum(e.x,e.y-e.r-4,dmg,crit?'crit':'dmg');
   if(e.hp<=0)kill(e);
@@ -4813,6 +4875,7 @@ function applyChoice(o){
   else if(o.type==='relic')takeRelic(o.id);
   else if(o.type==='heal')heal(30);
   else{coins+=10;actualizarContadorMonedas();depositarMonedasPendientes()}
+  tryCharForm();
 }
 function actualizarContadorMonedas(){
   $('shopBank')?$('shopBank').innerHTML='<img class="coin-i" style="margin:0" alt="" src="'+iconURL('coin')+'"> '+meta.bank:$('bank')?$('bank').textContent=meta.bank:void 0;
@@ -4910,7 +4973,8 @@ function update(dt){
   player.moving=ml>.05;if(Math.abs(mx)>.1)player.face=mx>0?1:-1;
   // Las dagas salen hacia donde camina la farolera (último rumbo).
   if(player.moving){const l=Math.hypot(mx,my)||1;player.ax=mx/l;player.ay=my/l}
-  updWeather(dt);const spd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd*WD.spd;player.x+=(mx*spd+WX.windX)*dt;player.y+=my*spd*dt;collidePlayer();if(player.moving)player.walk+=dt;
+  updWeather(dt);const spd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd*WD.spd*formSpdMul();player.x+=(mx*spd+WX.windX)*dt;player.y+=my*spd*dt;collidePlayer();if(player.moving)player.walk+=dt;
+  if(formFlash>0)formFlash=Math.max(0,formFlash-dt);if(formBurst>0)formBurst=Math.max(0,formBurst-dt);
   if((stats.regen>0||player.charRegen>0||WX.regen>0)&&player.hp<player.maxHp)player.hp=Math.min(player.maxHp,player.hp+(stats.regen+player.charRegen+WX.regen)*dt);
   if(buffs.dmg>0){buffs.dmg-=dt;if(buffs.dmg<=0){buffs.dmg=0;recalc()}}
   if(buffs.spd>0)buffs.spd=Math.max(0,buffs.spd-dt);
@@ -4953,23 +5017,26 @@ function drawFog(ox,oy){for(const [k,sx,sy,al] of [[.9,7,2,.55],[1.1,-4,3,.4]]){
 // Escala visual exclusiva para móviles (<= 760px): factor de dibujo solo, colisiones/physics intactas.
 function mobVis(){return typeof window!=='undefined'&&window.innerWidth<=760?1.5:1}
 function drawPlayer(ox,oy){
-  const spr=CHARS.find(c=>c.id===selectedChar);const arr=player.face<0?spr.spritel:spr.sprite;const f=player.moving?((player.walk*7)|0)&1:0,s=arr[f],bob=player.moving&&f?-1:0;
+  const spr=CHARS.find(c=>c.id===selectedChar);const arr=player.face<0?(formSprL||spr.spritel):(formSprF||spr.sprite);const f=player.moving?((player.walk*7)|0)&1:0,s=arr[f]||spr.sprite[0],bob=player.moving&&f?-1:0;
   const x=Math.round(player.x-ox-s.w/2),y=Math.round(player.y-oy-s.h/2+bob);
   player.spr=s;player.dx=x;player.dy=y;
   if(player.inv>0&&hurtFlash>0&&((player.inv*18)|0)&1)vc.globalAlpha=.45;
   const vs=mobVis(),pw=s.w*vs,ph=s.h*vs;
   const dx=x+(s.w-pw)/2,dy=y+(s.h-ph)/2;
-  // Coloración del campeón por estado: aura + pulso; el tinte real va con source-atop en buffer 1-frame.
-  if(statusKind&&statusT>0){
-    const col=STATUS_COL[statusKind];
-    vc.globalAlpha=.38+.24*Math.abs(Math.sin(clock*10));
+  // Aura de forma (Super Saiyan) + estado de contacto.
+  if(charForm>0||(statusKind&&statusT>0)){
+    const col=statusKind&&statusT>0?STATUS_COL[statusKind]:formColor();
+    vc.globalAlpha=.34+.24*Math.abs(Math.sin(clock*10))+formFlash*.25;
     vc.fillStyle=col;
     vc.fillRect(Math.round(player.x-ox-pw*.45),Math.round(player.y-oy+ph*.3),Math.round(pw*.9),3);
     vc.globalAlpha=1;
   }
   const stPulse=statusKind&&statusT>0&&Math.sin(clock*12)>.35;
-  if(statusKind&&statusT>0&&!drawPlayer._buf){const c=document.createElement('canvas');c.width=64;c.height=64;drawPlayer._buf=c;drawPlayer._bg=c.getContext('2d')}
-  if(statusKind&&statusT>0){
+  const formPulse=formFlash>0||(charForm>0&&Math.sin(clock*14)>.55);
+  if((statusKind&&statusT>0||formFlash>.4)&&!drawPlayer._buf){const c=document.createElement('canvas');c.width=64;c.height=64;drawPlayer._buf=c;drawPlayer._bg=c.getContext('2d')}
+  if(formFlash>.15){
+    vc.globalAlpha=.55+formFlash*.4;vc.drawImage(s.white||s.base,dx,dy,pw,ph);vc.globalAlpha=1;
+  }else if(statusKind&&statusT>0){
     const b=drawPlayer._buf,g=drawPlayer._bg,bw=Math.ceil(pw)+2,bh=Math.ceil(ph)+2;
     if(b.width<bw||b.height<bh){b.width=bw;b.height=bh}
     g.clearRect(0,0,b.width,b.height);g.imageSmoothingEnabled=false;
@@ -4979,7 +5046,7 @@ function drawPlayer(ox,oy){
     g.fillStyle=STATUS_COL[statusKind];g.fillRect(0,0,pw,ph);
     g.globalCompositeOperation='source-over';g.globalAlpha=1;
     vc.drawImage(b,0,0,pw,ph,dx,dy,pw,ph);
-  }else vc.drawImage(hurtFlash>.22?s.white:s.base,dx,dy,pw,ph);
+  }else vc.drawImage(hurtFlash>.22||formPulse?s.white:s.base,dx,dy,pw,ph);
   vc.globalAlpha=1;
 }
 function frame(x,y,w,h){vc.fillStyle='#6b5232';vc.fillRect(x-2,y-2,w+4,h+4);vc.fillStyle=PAL.K;vc.fillRect(x-1,y-1,w+2,h+2);vc.fillStyle='#ffcf5a';vc.fillRect(x-2,y-2,1,1);vc.fillRect(x+w+1,y-2,1,1);vc.fillRect(x-2,y+h+1,1,1);vc.fillRect(x+w+1,y+h+1,1,1)}
@@ -5096,7 +5163,9 @@ function render(){
   gList.length=0;vc.globalAlpha=.5;
   const vs=mobVis();
   for(const e of enemies){
-    const fr=e.frames[((e.t*e.K.anim)|0)&1],m=e.K.mode;let bob;
+    let fr=e.frames[((e.t*e.K.anim)|0)&1];
+    if(e.clone&&e.cloneL&&player&&e.x<player.x)fr=e.cloneL[((e.t*e.K.anim)|0)&1]||fr;
+    const m=e.K.mode;let bob;
     if(m==='hop')bob=-Math.abs(Math.sin(e.t*7))*3;else if(m==='fly')bob=Math.sin(e.t*6)*1.5-4;else if(m==='float')bob=Math.sin(e.t*3)*1.5-3;else bob=(((e.t*e.K.anim)|0)&1)?-1:0;
     const x=Math.round(e.x-ox-fr.w/2),y=Math.round(e.y-oy-fr.h/2+bob);
     e.vis=!(x>W||y>H||x+fr.w<0||y+fr.h<0);if(!e.vis)continue;
@@ -5120,7 +5189,7 @@ function render(){
   drawFog(ox,oy);
   {const MP=curMap();if(MP.tintA){vc.globalAlpha=MP.tintA;vc.fillStyle=MP.tint;vc.fillRect(0,0,W+1,H+1);vc.globalAlpha=1}}
   // Luces que atraviesan la noche
-  const flick=1+Math.sin(clock*11)*.035+Math.sin(clock*6.1)*.03,lx=player.x+5*player.face-ox,ly=player.y+3-oy;gLights.length=0;addLight(lx,ly,140*flick*WX.light,1);
+  const flick=1+Math.sin(clock*11)*.035+Math.sin(clock*6.1)*.03,lx=player.x+5*player.face-ox,ly=player.y+3-oy;gLights.length=0;addLight(lx,ly,(140+charForm*18+formBurst*90)*flick*WX.light,1+(formBurst>.2?.4:0));
   for(const p of gProps)if(p.light)addLight(p.x+p.lx-ox,p.y+p.ly-oy,p.light*(p.ptype==='shrine'?flick:1),p.li);
   for(const q of gGlows)addLight(q.x-ox,q.y-oy,20,.4);
   {let sc=0;for(const q of eshots){if(sc++>30)break;addLight(q.x-ox,q.y-oy,12,.5)}}
