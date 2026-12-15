@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 22:01 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 22:30 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3833,42 +3833,63 @@ function safeStreakTick(dt){
   startFever(8);
   for(let i=0;i<10;i++){const a=i/10*TAU;addP(player.x,player.y,Math.cos(a)*70,Math.sin(a)*70,.28,i%2?'#ffe2a8':'#fff6cf',0,1)}
 }
-// Castigo al contacto · capas 1–2: herida + stacks (0–3). A 3 = quebrado.
+// Contacto = castigo obligatorio, pero UN solo estado a la vez (nunca mixtos).
+// slow ≈2s solo frena; poison solo DoT; wound solo −dmg; shock solo imán flojo.
 const WOUND_MAX=3;
-let woundT=0,woundStacks=0,woundDecay=0,magHurtT=0,poisonT=0,poisonAcc=0;
+const STATUS_COL={slow:'#6ab8ff',poison:'#5fe08a',wound:'#ff6a7a',shock:'#c8d0e0'};
+const STATUS_DUR={slow:2,poison:3.6,wound:3.2,shock:2.4};
+let statusKind=null,statusT=0,statusMax=0,poisonAcc=0,woundStacks=0,woundDecay=0;
 const WD={dmg:1,spd:1,mag:1,cd:1};
+function contactKind(){
+  const id=curMap().id;
+  if(id==='selva')return 'poison';
+  if(id==='frondoso')return 'wound';
+  if(id==='desierto')return 'slow';
+  return 'shock'; // bosque: cortá el ritmo (imán), sin slow ni DoT
+}
 function syncWound(){
-  const br=woundStacks>=WOUND_MAX,on=woundT>0||woundStacks>0;
-  WD.dmg=(!on&&!br)?1:(br?.68:.8);
-  WD.spd=(!on&&!br)?1:(br?.6:.74);
-  WD.mag=magHurtT>0?.42:1;
-  WD.cd=1;
-  // Capa 4: sabores por mapa encima del debuff base.
-  if(on||br){const id=curMap().id;if(id==='desierto')WD.spd*=.8;if(id==='frondoso')WD.cd=1.2}
+  WD.dmg=1;WD.spd=1;WD.mag=1;WD.cd=1;
+  if(!(statusKind&&statusT>0))return;
+  if(statusKind==='slow')WD.spd=curMap().id==='desierto'?.55:.62;
+  else if(statusKind==='wound')WD.dmg=woundStacks>=WOUND_MAX?.62:.78;
+  else if(statusKind==='shock')WD.mag=.38;
 }
 function applyWound(){
   if(state!=='playing'||!player)return;
-  const was=woundStacks;woundStacks=Math.min(WOUND_MAX,woundStacks+1);
-  woundT=3.5+woundStacks*.6;woundDecay=9;
-  // Capa 3: el roce corta fiebre/combo y apaga el imán unos segundos.
-  if(feverT>0)feverT=0;
-  combo=0;comboT=0;magHurtT=Math.max(magHurtT,6.5);
-  if(curMap().id==='selva')poisonT=Math.max(poisonT,3.8);
-  if(curMap().id==='desierto')woundT=Math.max(woundT,5.2);
+  // Romper flow siempre: evita roce = combo/fiebre intactos (adictivo).
+  if(feverT>0)feverT=0;combo=0;comboT=0;
+  const kind=contactKind(),wasKind=statusKind,wasStacks=woundStacks;
+  statusKind=kind;statusMax=STATUS_DUR[kind];statusT=statusMax;poisonAcc=0;
+  if(kind==='wound'){
+    woundStacks=Math.min(WOUND_MAX,woundStacks+1);woundDecay=10;
+    if(woundStacks>=WOUND_MAX){statusMax=4.2;statusT=4.2}
+  }else{woundStacks=0;woundDecay=0}
   syncWound();
-  if(was<WOUND_MAX&&woundStacks>=WOUND_MAX)toast(t('wound.break'),t('wound.breakD'));
-  else if(was===0)toast(t('wound.name'),t('wound.desc'));
-  for(let i=0;i<8;i++){const a=i/8*TAU;addP(player.x,player.y,Math.cos(a)*55,Math.sin(a)*55,.25,i%2?'#ff5b6a':'#8a1f34',0,1)}
+  if(kind==='wound'&&wasStacks<WOUND_MAX&&woundStacks>=WOUND_MAX)toast(t('wound.break'),t('wound.breakD'));
+  else if(kind!==wasKind)toast(t('status.'+kind),t('status.'+kind+'D'));
+  const c=STATUS_COL[kind]||'#ff5b6a';
+  for(let i=0;i<10;i++){const a=i/10*TAU;addP(player.x,player.y,Math.cos(a)*60,Math.sin(a)*60,.28,i%2?c:'#fff6cf',0,1)}
 }
 function woundTick(dt){
-  if(woundT>0)woundT=Math.max(0,woundT-dt);
-  if(magHurtT>0){magHurtT=Math.max(0,magHurtT-dt);if(magHurtT<=0)syncWound()}
-  if(poisonT>0&&player&&state==='playing'){
-    poisonT=Math.max(0,poisonT-dt);poisonAcc+=dt;
-    while(poisonAcc>=.55){poisonAcc-=.55;if(player.hp>1){player.hp=Math.max(1,player.hp-Math.max(1,Math.round(player.maxHp*.012)));hurtFlash=Math.max(hurtFlash,.1)}}
+  if(statusT>0){
+    const prev=statusT;statusT=Math.max(0,statusT-dt);
+    if(statusKind==='poison'&&player&&state==='playing'){
+      poisonAcc+=dt;
+      while(poisonAcc>=.55){poisonAcc-=.55;if(player.hp>1){player.hp=Math.max(1,player.hp-Math.max(1,Math.round(player.maxHp*.012)));hurtFlash=Math.max(hurtFlash,.1)}}
+    }
+    // Partículas de color en el campeón (estado legible).
+    if(player&&statusKind&&Math.random()<dt*9){
+      const c=STATUS_COL[statusKind];
+      addP(player.x+rand(-5,5),player.y+rand(-8,2),rand(-12,12),rand(-40,-8),.32,c,0,1);
+    }
+    if(prev>0&&statusT<=0){
+      // Limpieza: micro-premio visual al zafar (loop adictivo).
+      const c=STATUS_COL[statusKind]||'#ffe2a8';
+      for(let i=0;i<8;i++){const a=i/8*TAU;addP(player.x,player.y,Math.cos(a)*45,Math.sin(a)*45,.22,c,0,1)}
+      statusKind=null;poisonAcc=0;syncWound();
+    }else syncWound();
   }else poisonAcc=0;
-  if(woundStacks>0){woundDecay-=dt;if(woundDecay<=0){woundStacks--;woundDecay=woundStacks?5.5:0;syncWound()}}
-  else if(woundT<=0)syncWound();
+  if(woundStacks>0){woundDecay-=dt;if(woundDecay<=0){woundStacks--;woundDecay=woundStacks?5.5:0;if(statusKind==='wound')syncWound()}}
 }
 // Marea: sin más bichos, unos segundos tiran la horda hacia vos.
 let tideWait=20,tideSqueeze=0;
@@ -4108,25 +4129,19 @@ function drawSkillHud(){
 function drawHudExtras(){
   if(state!=='playing'&&state!=='paused'&&state!=='levelup')return;
   const bx=6,bw=COARSE||W<260?44:52;let by=ledgerY;
-  // Herida / stacks: ícono + pips + barra de duración (izquierda, bajo el arsenal).
-  if(state==='playing'&&(woundStacks>0||woundT>0)){
-    const ic=ICON.wound;if(ic)drawSpr(ic,bx,by);
-    text(String(woundStacks)+'/'+WOUND_MAX,bx+11,by-1,F.hud);
-    const k=woundT>0?Math.min(1,woundT/(3.5+WOUND_MAX*.6)):0;
-    frame(bx+10,by+8,bw,4);fillBar(bx+11,by+9,bw-2,2,k,'#ff8a96','#d8344e','#8a1f34','#2a0d16',0);
-    by+=18;
-  }
-  // Imán apagado tras roce: misma columna, ícono imán + barra.
-  if(state==='playing'&&magHurtT>0){
-    const ic=ICON.magnet;if(ic)drawSpr(ic,bx,by);
-    frame(bx+10,by+2,bw,5);fillBar(bx+11,by+3,bw-2,3,Math.min(1,magHurtT/6.5),'#c8d0e0','#6a748c','#3a4258','#12141c',0);
-    by+=14;
-  }
-  // Veneno (selva): ícono frasco + barra.
-  if(state==='playing'&&poisonT>0){
-    const ic=ICON.frasco;if(ic)drawSpr(ic,bx,by);
-    frame(bx+10,by+2,bw,5);fillBar(bx+11,by+3,bw-2,3,Math.min(1,poisonT/3.8),'#b6f5c4','#2f8a4a','#1c5a30','#0c1d14',0);
-    by+=14;
+  // Un solo estado de contacto: ícono + barra (nunca huérfana ni apilada con otra).
+  if(state==='playing'&&statusKind&&statusT>0){
+    const ic=statusKind==='slow'?ICON.boots:statusKind==='poison'?ICON.frasco:statusKind==='shock'?ICON.magnet:ICON.wound;
+    if(ic)drawSpr(ic,bx,by);
+    if(statusKind==='wound')text(String(woundStacks)+'/'+WOUND_MAX,bx+11,by-1,F.hud);
+    const col=STATUS_COL[statusKind],k=statusMax>0?Math.min(1,statusT/statusMax):0;
+    const top=statusKind==='slow'?'#b8dfff':statusKind==='poison'?'#b6f5c4':statusKind==='shock'?'#e0e6f0':'#ff8a96';
+    const mid=statusKind==='slow'?'#4a8fd4':statusKind==='poison'?'#2f8a4a':statusKind==='shock'?'#6a748c':'#d8344e';
+    const bot=statusKind==='slow'?'#2a5080':statusKind==='poison'?'#1c5a30':statusKind==='shock'?'#3a4258':'#8a1f34';
+    const back=statusKind==='slow'?'#0c1420':statusKind==='poison'?'#0c1d14':statusKind==='shock'?'#12141c':'#2a0d16';
+    frame(bx+10,statusKind==='wound'?by+8:by+2,bw,statusKind==='wound'?4:5);
+    fillBar(bx+11,statusKind==='wound'?by+9:by+3,bw-2,statusKind==='wound'?2:3,k,top,mid,bot,back,0);
+    by+=statusKind==='wound'?18:14;
   }
   // Racha ilesa: misma columna, ícono menta + barra.
   if(state==='playing'&&safeAcc>.08){
@@ -4190,7 +4205,7 @@ function extraTick(dt){
   zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);woundTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;woundT=0;woundStacks=0;woundDecay=0;magHurtT=0;poisonT=0;poisonAcc=0;syncWound()}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;statusKind=null;statusT=0;statusMax=0;poisonAcc=0;woundStacks=0;woundDecay=0;syncWound()}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4222,8 +4237,12 @@ Object.assign(TR,{
  'dq.name.kills':['Cacería','Hunt'],'dq.name.time':['Resistencia','Endurance'],'dq.name.win':['Victoria','Victory'],'dq.name.boss':['Trofeo','Trophy'],'dq.name.level':['Ascenso','Ascent'],
  'dq.doneT':['Misión diaria','Daily quest'],'dq.allBonus':['+30 monedas bonus','+30 bonus coins'],
  'dq.almostT':['Casi lo lográs','So close'],'dq.almostD':['Stipend extra: +{n} monedas','Extra stipend: +{n} coins'],
- 'wound.name':['Herida','Wound'],'wound.desc':['−daño y más lento unos segundos','−damage and slower for a few seconds'],
- 'wound.break':['Quebrado','Broken'],'wound.breakD':['3 heridas: mucho menos daño y más lento','3 wounds: much less damage and slower']});
+ 'wound.name':['Herida','Wound'],'wound.desc':['−daño saliente unos segundos','−outgoing damage for a few seconds'],
+ 'wound.break':['Quebrado','Broken'],'wound.breakD':['3 heridas: mucho menos daño','3 wounds: much less damage'],
+ 'status.slow':['Ralentizado','Slowed'],'status.slowD':['Más lento ~2s (sin daño extra)','Slower ~2s (no extra damage)'],
+ 'status.poison':['Envenenado','Poisoned'],'status.poisonD':['Veneno: daño en el tiempo','Poison: damage over time'],
+ 'status.wound':['Herida','Wound'],'status.woundD':['−daño saliente unos segundos','−outgoing damage for a few seconds'],
+ 'status.shock':['Aturdido','Shocked'],'status.shockD':['Imán flojo unos segundos','Weak magnet for a few seconds']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
 function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];if(!pushEnemyCritical(e))return;toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
@@ -4853,7 +4872,29 @@ function drawPlayer(ox,oy){
   player.spr=s;player.dx=x;player.dy=y;
   if(player.inv>0&&hurtFlash>0&&((player.inv*18)|0)&1)vc.globalAlpha=.45;
   const vs=mobVis(),pw=s.w*vs,ph=s.h*vs;
-  vc.drawImage(hurtFlash>.22?s.white:s.base,x+(s.w-pw)/2,y+(s.h-ph)/2,pw,ph);vc.globalAlpha=1;
+  const dx=x+(s.w-pw)/2,dy=y+(s.h-ph)/2;
+  // Coloración del campeón por estado: aura + pulso; el tinte real va con source-atop en buffer 1-frame.
+  if(statusKind&&statusT>0){
+    const col=STATUS_COL[statusKind];
+    vc.globalAlpha=.38+.24*Math.abs(Math.sin(clock*10));
+    vc.fillStyle=col;
+    vc.fillRect(Math.round(player.x-ox-pw*.45),Math.round(player.y-oy+ph*.3),Math.round(pw*.9),3);
+    vc.globalAlpha=1;
+  }
+  const stPulse=statusKind&&statusT>0&&Math.sin(clock*12)>.35;
+  if(statusKind&&statusT>0&&!drawPlayer._buf){const c=document.createElement('canvas');c.width=64;c.height=64;drawPlayer._buf=c;drawPlayer._bg=c.getContext('2d')}
+  if(statusKind&&statusT>0){
+    const b=drawPlayer._buf,g=drawPlayer._bg,bw=Math.ceil(pw)+2,bh=Math.ceil(ph)+2;
+    if(b.width<bw||b.height<bh){b.width=bw;b.height=bh}
+    g.clearRect(0,0,b.width,b.height);g.imageSmoothingEnabled=false;
+    g.drawImage(hurtFlash>.22||stPulse?s.white:s.base,0,0,pw,ph);
+    g.globalCompositeOperation='source-atop';
+    g.globalAlpha=.4+.2*Math.abs(Math.sin(clock*11));
+    g.fillStyle=STATUS_COL[statusKind];g.fillRect(0,0,pw,ph);
+    g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    vc.drawImage(b,0,0,pw,ph,dx,dy,pw,ph);
+  }else vc.drawImage(hurtFlash>.22?s.white:s.base,dx,dy,pw,ph);
+  vc.globalAlpha=1;
 }
 function frame(x,y,w,h){vc.fillStyle='#6b5232';vc.fillRect(x-2,y-2,w+4,h+4);vc.fillStyle=PAL.K;vc.fillRect(x-1,y-1,w+2,h+2);vc.fillStyle='#ffcf5a';vc.fillRect(x-2,y-2,1,1);vc.fillRect(x+w+1,y-2,1,1);vc.fillRect(x-2,y+h+1,1,1);vc.fillRect(x+w+1,y+h+1,1,1)}
 function fillBar(x,y,w,h,f,top,mid,bot,back,seg){vc.fillStyle=back;vc.fillRect(x,y,w,h);const fw=Math.round(w*clamp(f,0,1));if(fw>0){vc.fillStyle=mid;vc.fillRect(x,y,fw,h);vc.fillStyle=top;vc.fillRect(x,y,fw,1);if(h>2){vc.fillStyle=bot;vc.fillRect(x,y+h-1,fw,1)}}if(seg){vc.fillStyle='rgba(11,12,20,.6)';for(let s=x+seg;s<x+w;s+=seg)vc.fillRect(s,y,1,h)}}
