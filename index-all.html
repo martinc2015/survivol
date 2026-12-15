@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 17:54 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:06 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3666,10 +3666,54 @@ function endRecords(){
 let combo=0,comboT=0,comboBest=0;
 const comboMul=()=>1+Math.min(.35,combo*.005);
 function comboKill(){combo++;comboT=4;if(combo>comboBest)comboBest=combo;if(combo%25===0){toast(t('combo.name'),tf('combo.up',{n:combo,p:Math.round((comboMul()-1)*100)}));SFX.play('pick')}}
+// Mini-objetivos rotativos (~45 s): estímulo corto tipo Candy Crush, premio chico.
+let mq=null,mqCd=14,mqLast='';
+const MQ_KINDS=['kill','safe','gem','chest','prey'];
+function mqNeed(k){
+  if(k==='kill')return 10+Math.min(10,level>>1);
+  if(k==='safe')return 16;
+  if(k==='gem')return 6+Math.min(6,level>>2);
+  return 1;
+}
+function mqRoll(){
+  if(state!=='playing'||!player||winT>0||climaxLeft>0)return;
+  let pool=MQ_KINDS.filter(k=>k!==mqLast);
+  if(elapsed<75)pool=pool.filter(k=>k!=='prey');
+  if(elapsed<50)pool=pool.filter(k=>k!=='chest');
+  const k=pool[(Math.random()*pool.length)|0];
+  mqLast=k;mq={k,need:mqNeed(k),got:0,ttl:52};
+  toast(t('mq.title'),tf('mq.'+k,{n:mq.need}));SFX.play('pick');
+}
+function mqProg(kind,n){
+  if(!mq||mq.k!==kind)return;
+  mq.got=Math.min(mq.need,mq.got+(n||1));
+  if(mq.got>=mq.need)mqComplete();
+}
+function mqComplete(){
+  if(!mq)return;
+  mq=null;mqCd=36+rand(10,20);
+  const r=Math.random();
+  if(r<.34){addCoins(12+Math.min(10,level));toast(t('mq.win'),t('mq.rewCoin'));SFX.play('pick')}
+  else if(r<.55){freeRerolls++;toast(t('mq.win'),t('mq.rewRoll'));SFX.play('chest')}
+  else if(r<.78){dropGem(player.x+rand(-8,8),player.y+rand(-8,8),8+Math.min(12,level),1);toast(t('mq.win'),t('mq.rewGem'));SFX.play('gem')}
+  else{heal(Math.max(8,Math.round(player.maxHp*.08)));toast(t('mq.win'),t('mq.rewHeal'));SFX.play('heal')}
+  for(let i=0;i<14;i++){const a=i/14*TAU;addP(player.x,player.y,Math.cos(a)*90,Math.sin(a)*90,.32,i%2?'#ffe2a8':'#5ff0c8',0,1)}
+}
+function mqTick(dt){
+  if(state!=='playing'||!player)return;
+  if(mq){
+    mq.ttl-=dt;
+    if(mq.k==='safe'&&player.inv<=0){mq.got=Math.min(mq.need,mq.got+dt);if(mq.got>=mq.need){mqComplete();return}}
+    if(mq&&mq.ttl<=0){toast(t('mq.fail'),t('mq.failD'));mq=null;mqCd=20;SFX.play('skip')}
+    return;
+  }
+  mqCd-=dt;if(mqCd<=0)mqRoll();
+}
+function mqHitReset(){if(mq&&mq.k==='safe')mq.got=0}
 // Racha sin golpe: barra que sube si no te tocan; al llenarse paga monedas o una barajada gratis.
 const SAFE_STREAK_NEED=14;
 let safeAcc=0,safePay=0;
-function safeStreakReset(){safeAcc=0}
+function safeStreakReset(){safeAcc=0;mqHitReset()}
 function safeStreakTick(dt){
   if(state!=='playing'||!player||player.inv>0)return;
   safeAcc+=dt;
@@ -3716,7 +3760,7 @@ function preyTick(dt){
 }
 function preyReward(e){
   e.prey=0;preyId=0;preyT=0;preyCd=26;
-  addCoins(8+Math.min(10,level));
+  addCoins(8+Math.min(10,level));mqProg('prey');
   for(const o of enemies){
     if(o.dead||o===e||o.brk||o.boss||o.K.final)continue;
     const dx=o.x-player.x,dy=o.y-player.y,d=Math.hypot(dx,dy)||1;
@@ -3930,6 +3974,11 @@ function drawHudExtras(){
     const e=enemies.find(q=>q.id===preyId&&!q.dead);
     if(e&&e.vis&&e.fr){const pw=40,px=Math.round(e.dx+e.fr.w/2-pw/2),py=Math.max(2,e.dy-9);frame(px,py,pw,4);fillBar(px+1,py+1,pw-2,2,Math.max(0,preyT/9),'#ffcf5a','#e08a35','#8a4a1c','#2a1606',0)}
   }
+  if(mq&&state==='playing'){
+    const k=Math.min(1,mq.got/mq.need),w=COARSE||W<260?70:84,x=((W-w)>>1),y=H-(poiAm?34:22);
+    text(tf('mq.'+mq.k,{n:mq.need}),((W)>>1),y-9,F.hud,.5);
+    frame(x,y,w,5);fillBar(x+1,y+1,w-2,3,k,'#ffe2a8','#e08a35','#8a4a1c','#2a1606',0);
+  }
   if(poiAm){const k=Math.min(1,poiAm.t/22),w=64,x=((W-w)>>1),y=H-18;vc.fillStyle='#000';vc.fillRect(x-1,y-1,w+2,6);vc.fillStyle='#3a2a10';vc.fillRect(x,y,w,4);vc.fillStyle='#ffcf5a';vc.fillRect(x,y,Math.round(w*k),4);vc.fillStyle='#fff0b0';vc.fillRect(x,y,Math.round(w*k),1)}
   drawSkillHud();
 }
@@ -3954,13 +4003,16 @@ function extraTick(dt){
   if(metaIntroT>0){metaIntroT-=dt;if(metaIntroT<=0)toast(t('flow.metaT'),t('flow.metaD'))}
   while(killWin.length&&elapsed-killWin[0]>12)killWin.shift();
   collectRunes();
-  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);
+  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast=''}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
+ 'mq.title':['Objetivo','Objective'],'mq.win':['Objetivo cumplido','Objective done'],'mq.fail':['Objetivo perdido','Objective failed'],'mq.failD':['Otro encargo en breve','Another task soon'],
+ 'mq.kill':['Matá {n} enemigos','Kill {n} enemies'],'mq.safe':['Sobreviví {n} s sin golpe','Survive {n}s untouched'],'mq.gem':['Recogé {n} diamantes','Collect {n} gems'],'mq.chest':['Abrí un cofre','Open a chest'],'mq.prey':['Cazá la presa marcada','Hunt the marked prey'],
+ 'mq.rewCoin':['Monedas de premio','Bonus coins'],'mq.rewRoll':['Barajada gratis','Free reroll'],'mq.rewGem':['Diamante garantizado','Guaranteed gem'],'mq.rewHeal':['Un respiro de vida','A breath of healing'],
  'flow.tideT':['Marea','Tide'],'flow.tideD':['La horda se aprieta unos segundos sin traer más cuerpos','The horde tightens for a few seconds without more bodies'],
  'flow.droughtT':['La noche se niega','The night withholds'],'flow.droughtD':['Tanta sangre: casi no caen diamantes','So much blood: almost no diamonds drop'],
  'flow.metaT':['El bosque recuerda','The forest remembers'],'flow.metaD':['Tus mejoras lo endurecen','Your upgrades make it harsher'],
@@ -4031,7 +4083,7 @@ function damageEnemy(e,dmg,kx,ky){
 function kill(e){
   if(e.brk){breakBrk(e);return}
   if(e.prey||e.id===preyId)preyReward(e);
-  e.dead=true;kills++;noteKillDrought();if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
+  e.dead=true;kills++;noteKillDrought();mqProg('kill');if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(e.climax){
@@ -4388,10 +4440,10 @@ function applyChoice(o){
   else coins+=10;
 }
 function collect(p){
-  if(p.type==='gem'){SFX.play('gem',p.v);addP(p.x,p.y,0,-20,.25,p.v>=20?'#ffcf5a':p.v>=5?'#c9a0ff':'#9ffbe6',0,1);gainXp(p.v*XP_RATE*MM.xp*curDiff().xp*WX.xp*RX.xp*MOD.mul*comboMul())}
+  if(p.type==='gem'){SFX.play('gem',p.v);addP(p.x,p.y,0,-20,.25,p.v>=20?'#ffcf5a':p.v>=5?'#c9a0ff':'#9ffbe6',0,1);gainXp(p.v*XP_RATE*MM.xp*curDiff().xp*WX.xp*RX.xp*MOD.mul*comboMul());mqProg('gem')}
   else if(p.type==='coin'){addCoins(p.v||1);SFX.play('coin');for(let i=0;i<3;i++)addP(p.x,p.y,rand(-25,25),rand(-40,-10),.35,'#ffd77a',40,1)}
   else if(p.type==='pouch')openPouch(p);
-  else if(p.type==='chest'){pendChest++;if(p.relic)pendRelic++;SFX.play('chest');for(let i=0;i<16;i++)addP(p.x,p.y,rand(-50,50),rand(-80,-20),rand(.4,.7),i%2?'#ffcf5a':'#fff0b0',60,1)}
+  else if(p.type==='chest'){pendChest++;if(p.relic)pendRelic++;SFX.play('chest');mqProg('chest');for(let i=0;i<16;i++)addP(p.x,p.y,rand(-50,50),rand(-80,-20),rand(.4,.7),i%2?'#ffcf5a':'#fff0b0',60,1)}
   else{heal(25);SFX.play('heal')}
 }
 // Bolsita de cuero: monedas o un buff suave y temporal para esta partida.
