@@ -379,7 +379,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:06 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 21:07 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -541,6 +541,8 @@ const TR={
  'wave.m3t':['Tercera marea','Third tide'],'wave.m3d':['¡{n} jefes entran al campo!','{n} bosses enter the field!'],
  'wave.lastT':['Última marea','Last tide'],'wave.lastD':['~100 ecos en anillos · 3,5× poder','~100 echoes in rings · 3.5× power'],
  'wave.lastWin':['Marea limpia','Tide cleared'],'wave.lastWinD':['La noche termina · monedas extra','The night ends · bonus coins'],
+ 'wave.minT':['Marea menor','Lesser tide'],'wave.minD':['{n} {name} cierran un anillo','{n} {name} close a ring'],
+ 'wave.reliefT':['Respiro','Breathing room'],'wave.reliefD':['Menos refuerzos e imán fuerte unos segundos','Fewer spawns and strong magnet for a few seconds'],
  'toast.guardianDown':['Guardián derribado','Guardian down'],'toast.guardianChest':['Botín del guardián: monedas y almas','Guardian loot: coins and souls'],
  'toast.bossDown':['Jefe derrotado','Boss defeated'],'toast.coinRain':['{name} · lluvia de monedas','{name} · coin rain'],
  'toast.evolution':['¡Evolución!','Evolution!'],'toast.became':['{from} se convirtió en {to}','{from} became {to}'],
@@ -3227,13 +3229,36 @@ function pickRoster(){
 // Hordas que cierran el círculo: la clase de enemigo cambia en cada partida.
 function hordeKind(avoid){const MP=curMap(),c=[...MP.rings];for(const id of ROSTER){const x=EXBY[MP.id].find(q=>q[0]===id),K=KIND[id];if(x&&x[2]<=170&&K.grp&&K.grp[1]>=3)c.push(id,id)}const f=c.filter(id=>id!==avoid);return f[(Math.random()*f.length)|0]}
 function eliteHordeKind(){const MP=curMap(),c=[];for(const id of ROSTER){const K=KIND[id];if(K&&(K.elite||K.jefe||(K.grp&&K.grp[1]<=2)))c.push(id)}if((!MP.bk||MP.bk.stump!==0)&&KIND.stump)c.push('stump','stump');return c.length?c[(Math.random()*c.length)|0]:hordeKind()}
-const WAVE_MILE_MUL=1.75;
+const WAVE_MILE_MUL=1.75,WAVE_MINI_MUL=1.28;
 function buffWaveEnemy(e){if(!e)return e;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*WAVE_MILE_MUL));e.dmg*=WAVE_MILE_MUL;e.sp*=WAVE_MILE_MUL;e.waveMile=1;return e}
-function quietRing(kind,n,wave){if(!KIND[kind])return;n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU+rand(-.05,.05),e=makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);if(wave)buffWaveEnemy(e);pushEnemy(e)}}
+function buffMiniWave(e){if(!e)return e;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*WAVE_MINI_MUL));e.dmg*=WAVE_MINI_MUL;e.sp*=1.18;e.miniWave=1;return e}
+function quietRing(kind,n,wave){if(!KIND[kind])return;n=Math.min(n,enemyRoom());const R=Math.max(W,H)*.58;for(let i=0;i<n;i++){const a=i/n*TAU+rand(-.05,.05),e=makeEnemy(kind,player.x+Math.cos(a)*R,player.y+Math.sin(a)*R);if(wave===1)buffWaveEnemy(e);else if(wave===2)buffMiniWave(e);pushEnemy(e)}}
 function waveN(base){return Math.min(enemyRoom(),Math.round(base*(maxEn()/200)))}
+// Alivio post-marea: menos spawn + imán unos segundos (azúcar tras el pico).
+let hordeRelief=0,miniWaveCd=95,reliefQueue=0,reliefQueueSec=0;
+function startHordeRelief(sec){
+  if(sec<=0||state!=='playing')return;
+  hordeRelief=Math.max(hordeRelief,sec);
+  toast(t('wave.reliefT'),t('wave.reliefD'));SFX.play('pick');
+  for(let i=0;i<10;i++){const a=i/10*TAU;addP(player.x,player.y,Math.cos(a)*80,Math.sin(a)*80,.28,i%2?'#a8ffe8':'#fff6cf',0,1)}
+}
+function queueHordeRelief(sec,delay){reliefQueue=Math.max(delay||.05,reliefQueue);reliefQueueSec=Math.max(sec,reliefQueueSec)}
+function miniWaveTick(dt){
+  if(hordeRelief>0)hordeRelief=Math.max(0,hordeRelief-dt);
+  if(reliefQueue>0){reliefQueue-=dt;if(reliefQueue<=0){startHordeRelief(reliefQueueSec);reliefQueueSec=0}}
+  if(state!=='playing'||!player||winT>0||climaxLeft>0||(finalBoss&&!finalBoss.dead)||elapsed<55)return;
+  const bt=curMap().bossT,near=[180,360,540,bt].some(T=>Math.abs(elapsed-T)<20);
+  miniWaveCd-=dt;
+  if(near){if(miniWaveCd<14)miniWaveCd=14;return}
+  if(miniWaveCd>0||enemies.length>maxEn()*.85)return;
+  miniWaveCd=88+rand(18,40);
+  const kind=hordeKind(),n=waveN(22);
+  toast(t('wave.minT'),tf('wave.minD',{name:KIND[kind].name,n}));SFX.play('alarm');
+  quietRing(kind,n,2);queueHordeRelief(5,1.6);
+}
 // 3′: masa menor · 6′: élites · 9′: jefes en cantidad (de una). +75% poder/velocidad.
-function waveMile1(){const kind=hordeKind(),n=waveN(40);toast(t('wave.m1t'),tf('wave.m1d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1)}
-function waveMile2(){const kind=eliteHordeKind(),n=waveN(70);toast(t('wave.m2t'),tf('wave.m2d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1)}
+function waveMile1(){const kind=hordeKind(),n=waveN(40);toast(t('wave.m1t'),tf('wave.m1d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1);queueHordeRelief(9,2.2)}
+function waveMile2(){const kind=eliteHordeKind(),n=waveN(70);toast(t('wave.m2t'),tf('wave.m2d',{name:KIND[kind].name,n}));SFX.play('alarm');quietRing(kind,n,1);queueHordeRelief(9,2.2)}
 function waveMile3(){
   const bosses=4+Math.max(0,DIFFS.indexOf(curDiff()))*2,L=MINI_BY[curMap().id]||[];
   toast(t('wave.m3t'),tf('wave.m3d',{n:bosses}));SFX.play('alarm');shake=Math.max(shake,5);
@@ -3241,7 +3266,7 @@ function waveMile3(){
     if(L.length&&i%2===0){const q=L[i%L.length],[x,y]=ringPos(28),e=buffWaveEnemy(makeEnemy(q.id,x,y));e.pats=q.pats;pushEnemyCritical(e)}
     else{const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=(1200+i*120)*curDiff().hp*mapTier()*WAVE_MILE_MUL;e.dmg*=WAVE_MILE_MUL;e.sp*=WAVE_MILE_MUL;e.waveMile=1;const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][i%4];pushEnemyCritical(e)}
   }
-  quietRing(hordeKind(),waveN(50),1);
+  quietRing(hordeKind(),waveN(50),1);queueHordeRelief(10,2.4);
 }
 function spawnFinalClimax(){
   const id=FINALS[curMap().id].id,pow=3.5,R0=Math.max(W,H);
@@ -3293,6 +3318,7 @@ function hordeSpawnMul(bossPhase,target){
   m*=1+metaPressure()*.4;
   const gap=target-enemies.length;
   if(gap>20)m*=1+Math.min(1.8,gap/50);
+  if(hordeRelief>0)m*=.32;
   return m;
 }
 function coinWorth(base,K){return Math.max(1,Math.round(base*rewardPressure(K)))}
@@ -4019,10 +4045,10 @@ function extraTick(dt){
   if(metaIntroT>0){metaIntroT-=dt;if(metaIntroT<=0)toast(t('flow.metaT'),t('flow.metaD'))}
   while(killWin.length&&elapsed-killWin[0]>12)killWin.shift();
   collectRunes();
-  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);
+  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast=''}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4480,7 +4506,7 @@ function openPouch(p){
   else{buffs.spd=40;toast(t('toast.pouch'),t('toast.pouchSpd'))}
 }
 function updatePickups(dt){
-  const mag=24*stats.magnet;
+  const mag=24*stats.magnet*(hordeRelief>0?1.7:1);
   let any=false;
   for(const p of pickups){
     p.t+=dt;const dx=player.x-p.x,dy=player.y-p.y;
