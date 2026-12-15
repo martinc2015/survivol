@@ -543,6 +543,9 @@ const TR={
  'wave.lastWin':['Marea limpia','Tide cleared'],'wave.lastWinD':['La noche termina · monedas extra','The night ends · bonus coins'],
  'wave.minT':['Marea menor','Lesser tide'],'wave.minD':['{n} {name} cierran un anillo','{n} {name} close a ring'],
  'wave.reliefT':['Respiro','Breathing room'],'wave.reliefD':['Menos refuerzos e imán fuerte unos segundos','Fewer spawns and strong magnet for a few seconds'],
+ 'next.m1':['Marea · {s}s','Tide · {s}s'],'next.m2':['Élites · {s}s','Elites · {s}s'],'next.m3':['Jefes · {s}s','Bosses · {s}s'],
+ 'next.boss':['Jefe final · {s}s','Final boss · {s}s'],'next.wx':['Clima · {s}s','Weather · {s}s'],
+ 'next.min':['Oleada · {s}s','Wave · {s}s'],'next.merch':['Mercader · {s}s','Merchant · {s}s'],
  'toast.guardianDown':['Guardián derribado','Guardian down'],'toast.guardianChest':['Botín del guardián: monedas y almas','Guardian loot: coins and souls'],
  'toast.bossDown':['Jefe derrotado','Boss defeated'],'toast.coinRain':['{name} · lluvia de monedas','{name} · coin rain'],
  'toast.evolution':['¡Evolución!','Evolution!'],'toast.became':['{from} se convirtió en {to}','{from} became {to}'],
@@ -3268,6 +3271,25 @@ function waveMile3(){
   }
   quietRing(hordeKind(),waveN(50),1);queueHordeRelief(10,2.4);
 }
+// Próximo evento (clima / marea / mercader): anticipación tipo Candy Crush.
+function nextEventInfo(){
+  if(state!=='playing'||!player||winT>0||climaxLeft>0||(finalBoss&&!finalBoss.dead))return null;
+  const c=[],bt=curMap().bossT;
+  if(180>elapsed+.8)c.push({t:180,k:'m1'});
+  if(360>elapsed+.8)c.push({t:360,k:'m2'});
+  if(540>elapsed+.8)c.push({t:540,k:'m3'});
+  if(bt>elapsed+.8)c.push({t:bt,k:'boss'});
+  if(!wx&&wxNext>elapsed+.8&&elapsed<bt-45)c.push({t:wxNext,k:'wx'});
+  if(elapsed>=50){
+    const mt=elapsed+Math.max(0,miniWaveCd);
+    if(mt>elapsed+.8&&![180,360,540,bt].some(T=>Math.abs(mt-T)<20))c.push({t:mt,k:'min'});
+  }
+  if(events)for(const e of events){if(e.t>elapsed+.8&&e.f===spawnMerchant){c.push({t:e.t,k:'merch'});break}}
+  if(!c.length)return null;
+  c.sort((a,b)=>a.t-b.t);
+  const n=c[0],left=n.t-elapsed,fill=left>=42?0.08:1-left/42;
+  return{k:n.k,left,fill:Math.max(0,Math.min(1,fill))};
+}
 function spawnFinalClimax(){
   const id=FINALS[curMap().id].id,pow=3.5,R0=Math.max(W,H);
   // Anillos densos (cerca / medio / borde): ~100 ecos a 3,5× para aplastar al héroe.
@@ -4029,6 +4051,14 @@ function drawHudExtras(){
   if(state==='playing'&&preyT>0&&preyId){
     const e=enemies.find(q=>q.id===preyId&&!q.dead);
     if(e&&e.vis&&e.fr){const pw=40,px=Math.round(e.dx+e.fr.w/2-pw/2),py=Math.max(2,e.dy-9);frame(px,py,pw,4);fillBar(px+1,py+1,pw-2,2,Math.max(0,preyT/9),'#ffcf5a','#e08a35','#8a4a1c','#2a1606',0)}
+  }
+  if(state==='playing'){
+    const nx=nextEventInfo();
+    if(nx){
+      const w=COARSE||W<260?74:92,x=((W-w)>>1),y=W<260?38:26;
+      text(tf('next.'+nx.k,{s:Math.max(1,Math.ceil(nx.left))}),W>>1,y-8,F.hud,.5);
+      frame(x,y,w,4);fillBar(x+1,y+1,w-2,2,nx.fill,'#a8d4ff','#5a9ad4','#2a5080','#0c1420',0);
+    }
   }
   if(mq&&state==='playing'){
     const k=Math.min(1,mq.got/mq.need),w=COARSE||W<260?70:84,x=((W-w)>>1),y=H-(poiAm?34:22);
