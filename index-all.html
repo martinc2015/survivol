@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 14/12/2026 - 22:30 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 00:37 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3211,7 +3211,10 @@ function newFly(){return{x:player.x+rand(-W/2,W/2),y:player.y+rand(-H/2,H/2),t:r
 
 /* ---------- Enemigos ---------- */
 let ROSTER=new Set(),eshots=[];
-function pickKind(){const t=elapsed,kw1=curMap().kw,kw2=curDiff().kw,fv=WX.fav,fm=id=>(fv&&fv.indexOf(id)>=0)?3.4:1,mp=1+metaPressure(),w=[['moth',t<120?55:34],['root',30],['shroom',t>60?24:6],['wisp',t>180?20:3],['stump',t>240?(t>500?10:6):0]];for(const k of w)k[1]*=(kw1[k[0]]||1)*(kw2[k[0]]||1)*((curMap().bk&&curMap().bk[k[0]]!=null)?curMap().bk[k[0]]:.4)*fm(k[0]);const ex=EXBY[curMap().id],di=DIFFS.indexOf(curDiff());if(ex)for(const [id,wt,t0,dif] of ex)if(t>=t0&&dif<=di&&(!NEWID.has(id)||ROSTER.has(id)||fm(id)>1))w.push([id,wt*(1+Math.min(t,600)/600)*(kw2[id]||1)*(dif?(1+Math.min(t,600)/300)*(1+Math.max(0,buildPressure()-1)*2.2)*mp:1)*fm(id)]);let tot=0;for(const k of w)tot+=k[1];let r=Math.random()*tot;for(const k of w)if((r-=k[1])<=0)return k[0];return 'moth'}
+function pickKind(){const t=elapsed,kw1=curMap().kw,kw2=curDiff().kw,fv=WX.fav,fm=id=>(fv&&fv.indexOf(id)>=0)?3.4:1,mp=1+metaPressure(),ad=adaptThreat(),w=[['moth',t<120?55:34],['root',30],['shroom',t>60?24:6],['wisp',t>180?20:3],['stump',t>240?(t>500?10:6):0]];for(const k of w)k[1]*=(kw1[k[0]]||1)*(kw2[k[0]]||1)*((curMap().bk&&curMap().bk[k[0]]!=null)?curMap().bk[k[0]]:.4)*fm(k[0]);const ex=EXBY[curMap().id],di=DIFFS.indexOf(curDiff());if(ex)for(const [id,wt,t0,dif] of ex)if(t>=t0&&dif<=di&&(!NEWID.has(id)||ROSTER.has(id)||fm(id)>1))w.push([id,wt*(1+Math.min(t,600)/600)*(kw2[id]||1)*(dif?(1+Math.min(t,600)/300)*(1+Math.max(0,buildPressure()-1)*2.2)*mp:1)*fm(id)]);
+  // Comfort alto → más élites/traits (composición), no solo esponjas.
+  if(ad>.52){for(const k of w){const K=KIND[k[0]];if(!K)continue;if(K.elite||K.jefe)k[1]*=1+(ad-.5)*1.8;else if(K.tr)k[1]*=1+(ad-.5)*.9;else if(k[0]==='moth'&&ad>.65)k[1]*=.72}}
+  let tot=0;for(const k of w)tot+=k[1];let r=Math.random()*tot;for(const k of w)if((r-=k[1])<=0)return k[0];return 'moth'}
 // Cada partida sortea 12 de los 20 enemigos nuevos del mapa (siempre con 3 de los primeros minutos) para que ninguna se parezca a la anterior.
 function pickRoster(){
   const mid=curMap().id,pool=[...NEWID].filter(id=>KIND[id].map===mid);
@@ -3245,8 +3248,8 @@ function miniWaveTick(dt){
   miniWaveCd-=dt;
   if(near){if(miniWaveCd<14)miniWaveCd=14;return}
   if(miniWaveCd>0||enemies.length>maxEn()*.85)return;
-  miniWaveCd=88+rand(18,40);
-  const kind=hordeKind(),n=waveN(22);
+  miniWaveCd=(88+rand(18,40))*(comfort>.62?Math.max(.55,1.12-comfort*.55):1);
+  const kind=comfort>.7?eliteHordeKind():hordeKind(),n=waveN(22+Math.round(Math.max(0,adaptThreat()-.5)*12));
   toast(t('wave.minT'),tf('wave.minD',{name:KIND[kind].name,n}));SFX.play('alarm');
   quietRing(kind,n,2);queueHordeRelief(5,1.6);
 }
@@ -3282,7 +3285,7 @@ function nextEventInfo(){
   return{k:n.k,left,fill:Math.max(0,Math.min(1,fill))};
 }
 function spawnFinalClimax(){
-  const id=FINALS[curMap().id].id,pow=3.5,R0=Math.max(W,H);
+  const id=FINALS[curMap().id].id,pow=3.5*(.9+adaptThreat()*.22+metaPressure()*.12+comfortAvg*.1),R0=Math.max(W,H);
   // Anillos densos (cerca / medio / borde): ~100 ecos a 3,5× para aplastar al héroe.
   const layers=[[24,R0*.28],[36,R0*.48],[40,R0*.72]];
   toast(t('wave.lastT'),t('wave.lastD'));SFX.play('alarm');shake=Math.max(shake,8);player.inv=Math.max(player.inv,3);
@@ -3314,34 +3317,84 @@ function metaPressure(){return metaInvest()} // 0..1 según libro meta comprado
 function buildPressure(){return 1+Math.min(.9,powerScore()/60)}
 function speedPressure(){return 1+Math.min(.45,(buildPressure()-1)*.5)*(1+metaPressure()*.2)}
 function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*buildPressure();if(K.elite)m*=1+.35*K.elite;return m}
+// ---- Dificultad adaptativa: el bosque responde; siempre podés remontar; la horda no pierde pisada ----
+let comfort=.45,comfortAvg=.45,adaptToastCd=0,adaptRingCd=18;
+const DIFF_COMFORT={normal:[.28,.70],media:[.36,.82],dificil:[.45,.92]};
+function comfortRaw(){
+  if(!player||state!=='playing')return .45;
+  const hp=player.hp/Math.max(1,player.maxHp);
+  const safe=Math.min(1,(safeAcc||0)/SAFE_STREAK_NEED);
+  const crowd=Math.min(1,enemies.length/Math.max(12,maxEn()*.5));
+  const build=Math.min(1,(buildPressure()-1)/.9);
+  let c=.26*hp+.16*safe+.22*build+.18*(1-crowd)+.1*(feverT>0?1:0)+.08*(hp>.75?1:0);
+  if(statusKind&&statusT>0)c-=.12;
+  if(hp<.4)c-=.16;if(hp<.22)c-=.14;
+  return clamp(c,0,1);
+}
+function adaptBand(){return DIFF_COMFORT[selectedDiff]||DIFF_COMFORT.normal}
+function adaptThreat(){
+  const[lo,hi]=adaptBand();
+  // Piso = diff elegida; techo = banda; meta empuja un poco el centro sin romper el piso.
+  return clamp(lo+(hi-lo)*comfort*(.9+metaPressure()*.15),lo,hi);
+}
+function statusDurMul(){return clamp(.88+adaptThreat()*.32,.88,1.28)} // comfort alto = estados un poco más largos
+function chaseKeepMul(){
+  // Nunca perder pisada: cuanto más cómodo/PRO, más pisan los trash.
+  return 1+Math.min(.38,comfort*.18+metaPressure()*.12+Math.max(0,buildPressure()-1)*.14);
+}
+function adaptTick(dt){
+  if(state!=='playing'||!player||winT>0)return;
+  const raw=comfortRaw();
+  comfort+=(raw-comfort)*Math.min(1,dt*.4);
+  comfortAvg+=(comfort-comfortAvg)*Math.min(1,dt*.07);
+  adaptToastCd=Math.max(0,adaptToastCd-dt);
+  adaptRingCd=Math.max(0,adaptRingCd-dt);
+  // Remontada: si vas mal, respiro corto (XP/gemas siguen; la horda no se apaga del todo).
+  if(comfort<.3&&hordeRelief<=0&&adaptToastCd<=0&&elapsed>45){
+    queueHordeRelief(3.6,.5);adaptToastCd=26;
+  }
+  // Comfort alto: anillo extra (robar energía / rodear) entre mareas fijas.
+  if(comfort>.6&&adaptRingCd<=0&&elapsed>65&&climaxLeft<=0&&!(finalBoss&&!finalBoss.dead)){
+    adaptRingCd=Math.max(11,20-comfort*9);
+    const n=waveN(8+Math.round(adaptThreat()*16));
+    quietRing(comfort>.74?eliteHordeKind():hordeKind(),n,comfort>.82?2:0);
+    if(adaptToastCd<=0&&comfort>.76){toast(t('adapt.closeT'),t('adapt.closeD'));adaptToastCd=32;SFX.play('alarm')}
+  }
+}
+function resetAdapt(){comfort=.45;comfortAvg=.45;adaptToastCd=0;adaptRingCd=18}
 // Pantalla llena: el tope escala con la dificultad (200/300/400) y el spawn empuja a llenarlo.
 function hordeTarget(bossPhase){
-  const cap=maxEn(),mp=metaPressure();
-  if(bossPhase)return Math.min(cap,Math.round(cap*.45+elapsed*.28));
+  const cap=maxEn(),mp=metaPressure(),ad=adaptThreat();
+  if(bossPhase)return Math.min(cap,Math.round(cap*.45+elapsed*.28+ad*18));
   let t=18+elapsed*.85+Math.max(0,elapsed-220)*.28+Math.max(0,elapsed-550)*.16;
   if(elapsed>90)t+=Math.min(cap*.4,powerScore()*1.35+(buildPressure()-1)*55);
   t+=mp*48*(cap/200);
+  t+=Math.max(0,ad-.45)*42*(cap/200); // densifica si vas cómodo
+  // Remontada: si vas mal, baja un poco el objetivo (nunca bajo el piso de diff).
+  if(comfort<.32)t*=.88;
   t*=cap/200;
-  return Math.min(cap,t);
+  return Math.min(cap,Math.max(14,t));
 }
 function hordeSpawnMul(bossPhase,target){
   if(bossPhase)return .4;
   let m=elapsed>600?.9:1.1;
   if(elapsed>90)m*=1+Math.min(.85,powerScore()/70);
   m*=1+metaPressure()*.4;
+  m*=1+Math.max(0,adaptThreat()-.5)*.55;
   const gap=target-enemies.length;
   if(gap>20)m*=1+Math.min(1.8,gap/50);
-  if(hordeRelief>0)m*=.32;
+  if(hordeRelief>0)m*=.38; // alivio existe, pero la horda no se apaga del todo
+  if(comfort<.3)m*=.9;
   return m;
 }
 function coinWorth(base,K){return Math.max(1,Math.round(base*rewardPressure(K)))}
 function makeEnemy(kind,x,y){
-  const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),mp=metaPressure();
-  // Libro full endurece trash; el jefe final solo gana vida (no daño) por meta.
-  const press=K.final?(1+mp*.25):charThreat()*buildPressure()*(1+mp*.35);
-  const spd=K.final?1:speedPressure();
+  const q=nudgeFree(x,y,6);x=q[0];y=q[1];const K=KIND[kind],MP=curDiff(),tier=K.final?1:mapTier(),mp=metaPressure(),ad=adaptThreat(),bp=buildPressure();
+  // Final: meta + build + comfort medio de la run. Trash: presión + adapt (sin esponjear de más).
+  const press=K.final?(1+mp*.5+Math.min(.45,(bp-1)*.4)+comfortAvg*.32):charThreat()*bp*(1+mp*.35)*(1+(ad-.5)*.22);
+  const spd=(K.final?1:speedPressure()*chaseKeepMul())*(K.final?1:1+Math.max(0,ad-.48)*.12);
   const hm=(1+elapsed/600)*MP.hp*(curMap().hp||1)*tier*(K.final?1:MOD.hp)*press,vs=SETS[kind];
-  const dmgMul=K.final?1:Math.sqrt(charThreat()*buildPressure()*(1+mp*.35));
+  const dmgMul=K.final?(1+mp*.18+comfortAvg*.22):Math.sqrt(charThreat()*bp*(1+mp*.35)*(1+Math.max(0,ad-.5)*.15));
   return{id:nextId++,kind,K,x,y,r:K.r,hp:K.hp*hm,maxHp:K.hp*hm,sp:rand(K.sp[0],K.sp[1])*spd,dmg:K.dmg*(1+elapsed/1200)*MP.dmg*(curMap().dmg||1)*ENEMY_DAMAGE_MULTIPLIER*tier*dmgMul,t:rand(0,10),flash:0,kx:0,ky:0,orbCd:0,dead:false,boss:!!K.boss,frames:vs[(Math.random()*vs.length)|0],vis:false,fr:null,dx:0,dy:0,sy:0,tr:K.tr||'',trT:rand(1.2,4)}
 }
 function ringPos(extra){const a=rand(0,TAU),R=Math.hypot(W,H)/2+extra;return[player.x+Math.cos(a)*R,player.y+Math.sin(a)*R]}
@@ -3859,10 +3912,11 @@ function applyWound(){
   // Romper flow siempre: evita roce = combo/fiebre intactos (adictivo).
   if(feverT>0)feverT=0;combo=0;comboT=0;
   const kind=contactKind(),wasKind=statusKind,wasStacks=woundStacks;
-  statusKind=kind;statusMax=STATUS_DUR[kind];statusT=statusMax;poisonAcc=0;
+  // Duración adapta un poco al comfort, pero el roce SIEMPRE aplica estado (roba energía).
+  statusKind=kind;statusMax=STATUS_DUR[kind]*statusDurMul();statusT=statusMax;poisonAcc=0;
   if(kind==='wound'){
     woundStacks=Math.min(WOUND_MAX,woundStacks+1);woundDecay=10;
-    if(woundStacks>=WOUND_MAX){statusMax=4.2;statusT=4.2}
+    if(woundStacks>=WOUND_MAX){statusMax=4.2*statusDurMul();statusT=statusMax}
   }else{woundStacks=0;woundDecay=0}
   syncWound();
   if(kind==='wound'&&wasStacks<WOUND_MAX&&woundStacks>=WOUND_MAX)toast(t('wound.break'),t('wound.breakD'));
@@ -4202,10 +4256,10 @@ function extraTick(dt){
   if(metaIntroT>0){metaIntroT-=dt;if(metaIntroT<=0)toast(t('flow.metaT'),t('flow.metaD'))}
   while(killWin.length&&elapsed-killWin[0]>12)killWin.shift();
   collectRunes();
-  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);woundTick(dt);
+  zoneTick(dt);skillTick(dt);merchTick(dt);tideTick(dt);preyTick(dt);safeStreakTick(dt);mqTick(dt);miniWaveTick(dt);woundTick(dt);adaptTick(dt);
   if(((elapsed*.33)|0)!==(((elapsed-dt)*.33)|0))pickups=pickups.filter(p=>p.type==='chest'||p.type==='pouch'||p.pull||p.t<150||Math.hypot(p.x-player.x,p.y-player.y)<520);
 }
-function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;statusKind=null;statusT=0;statusMax=0;poisonAcc=0;woundStacks=0;woundDecay=0;syncWound()}
+function resetExtras2(){combo=0;comboT=0;comboBest=0;feverT=0;safeAcc=0;safePay=0;tideWait=20;tideSqueeze=0;preyId=0;preyT=0;preyCd=22;zones=[];zoneKey='';ZN={speed:1,cd:1};znIn=null;zoneSeen=new Set();armSkill(true);skillDash=null;skillHint=1.2;merch=null;guardCd=0;killWin=[];gemDroughtToast=0;metaIntroT=metaPressure()>.75?1.4:0;mq=null;mqCd=14;mqLast='';hordeRelief=0;miniWaveCd=95;reliefQueue=0;reliefQueueSec=0;statusKind=null;statusT=0;statusMax=0;poisonAcc=0;woundStacks=0;woundDecay=0;syncWound();resetAdapt()}
 Object.assign(TR,{
  'mini.toast':['Campeón: {name}','Champion: {name}'],
  'combo.name':['Racha','Streak'],'combo.up':['{n} muertes seguidas: +{p}% de experiencia','{n} kills in a row: +{p}% experience'],
@@ -4242,7 +4296,8 @@ Object.assign(TR,{
  'status.slow':['Ralentizado','Slowed'],'status.slowD':['Más lento ~2s (sin daño extra)','Slower ~2s (no extra damage)'],
  'status.poison':['Envenenado','Poisoned'],'status.poisonD':['Veneno: daño en el tiempo','Poison: damage over time'],
  'status.wound':['Herida','Wound'],'status.woundD':['−daño saliente unos segundos','−outgoing damage for a few seconds'],
- 'status.shock':['Aturdido','Shocked'],'status.shockD':['Imán flojo unos segundos','Weak magnet for a few seconds']});
+ 'status.shock':['Aturdido','Shocked'],'status.shockD':['Imán flojo unos segundos','Weak magnet for a few seconds'],
+ 'adapt.closeT':['La noche se cierra','The night closes in'],'adapt.closeD':['La horda aprendió tu ritmo','The horde learned your rhythm']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
 function spawnGuardian(hp){const [x,y]=ringPos(30),e=makeEnemy('guardian',x,y);e.hp=e.maxHp=hp*curDiff().hp*mapTier();const gs=SETS['guardian_'+selectedMap];if(gs)e.frames=gs[0];e.pat=['nova','fan','charge','summon'][(Math.random()*4)|0];if(!pushEnemyCritical(e))return;toast(t('toast.guardian')+' · '+t('gp.'+e.pat),t('toast.guardianGoal'));shake=Math.max(shake,3);SFX.play('boss')}
 function updateEnemies(dt){
@@ -4252,7 +4307,14 @@ function updateEnemies(dt){
     const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
     // Solo recolocar fuera de cámara: si se ven en pantalla no desaparecen "por magia".
     if(!e.boss&&d>far&&(Math.abs(dx)>W/2+margin||Math.abs(dy)>H/2+margin)){const [x,y]=ringPos(rand(10,30));e.x=x;e.y=y;continue}
-    let sp=e.sp,ux=dx/d,uy=dy/d;const m=e.K.mode;if(e.K.final&&e.hp<e.maxHp*.4)sp*=1.35;sp*=WX.eSpd*MOD.spd;const tr=e.tr;if(tr==='rush'&&d<64)sp*=1.8;else if(tr==='frenzy'&&e.hp<e.maxHp*.5)sp*=1.6;
+    let sp=e.sp,ux=dx/d,uy=dy/d;const m=e.K.mode;if(e.K.final&&e.hp<e.maxHp*.4)sp*=1.35;sp*=WX.eSpd*MOD.spd;
+    // Piso de persecución: el héroe PRO no deja a la horda sin pisada (siempre pueden robar energía).
+    if(player&&!e.K.final&&!(e.climax)){
+      const pSpd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd*Math.max(.55,WD.spd);
+      const floor=pSpd*(.38+.14*adaptThreat());
+      if(sp<floor)sp=sp*.4+floor*.6;
+    }
+    const tr=e.tr;if(tr==='rush'&&d<64)sp*=1.8;else if(tr==='frenzy'&&e.hp<e.maxHp*.5)sp*=1.6;
     if(m==='hop')sp*=Math.max(0,Math.sin(e.t*7))*1.9;
     else if(m==='dash')sp*=.55+1.5*Math.max(0,Math.sin(e.t*2.6+e.id));
     else if(m==='slither'){const w=Math.sin(e.t*5+e.id)*.8,px=-uy,py=ux;ux+=px*w;uy+=py*w}
@@ -4270,7 +4332,7 @@ function updateEnemies(dt){
       else if(tr==='shoot'){e.trT-=dt;if(e.trT<=0&&d<150&&d>24){e.trT=rand(2.4,3.6);e.flash=.08;eshots.push({x:e.x,y:e.y-2,vx:dx/d*70,vy:dy/d*70,life:3.2,dmg:e.dmg*.55,col:e.K.shot||'#ffd060'})}}
     }
     if(e.pat||e.pats)guardianAI(e,dt,d,dx,dy);
-    if(e.K.final&&!e.climax){e.sumT=(e.sumT===undefined?5:e.sumT)-dt;if(e.sumT<=0){const rage=e.hp<e.maxHp*.5;e.sumT=rage?7:11;for(let i=0;i<(rage?7:5)&&enemies.length<maxEn();i++){const a=rand(0,TAU);pushEnemy(makeEnemy(e.K.minion,e.x+Math.cos(a)*26,e.y+Math.sin(a)*26))}SFX.play('alarm')}}
+    if(e.K.final&&!e.climax){e.sumT=(e.sumT===undefined?5:e.sumT)-dt;if(e.sumT<=0){const rage=e.hp<e.maxHp*.5;e.sumT=rage?Math.max(5,7-adaptThreat()*1.5):Math.max(7,11-adaptThreat()*2);const n=(rage?7:5)+Math.round(adaptThreat()*3+metaPressure()*2);for(let i=0;i<n&&enemies.length<maxEn();i++){const a=rand(0,TAU);pushEnemy(makeEnemy(e.K.minion,e.x+Math.cos(a)*26,e.y+Math.sin(a)*26))}SFX.play('alarm')}}
     e.kx*=damp;e.ky*=damp;
   }
 }
@@ -4674,7 +4736,7 @@ function dropGem(x,y,v,force){
   pickups.push({type:'gem',x,y,v,t:rand(0,9),pull:false,sp:0});
 }
 function heal(n){n=Math.round(n*MM.healAmt*MOD.heal);const before=player.hp;player.hp=Math.min(player.maxHp,player.hp+n);const got=Math.round(player.hp-before);if(got>0)addNum(player.x,player.y-14,'+'+got,'heal')}
-function gainXp(v){if(feverT>0)v*=1.25;xp+=v;while(xp>=xpNeed){xp-=xpNeed;levelUp()}}
+function gainXp(v){if(feverT>0)v*=1.25;if(comfort<.34)v*=1.1;xp+=v;while(xp>=xpNeed){xp-=xpNeed;levelUp()}} // remontada: un poco más de XP si vas mal
 function levelUp(){
   level++;xpNeed=xpFor(level);pendLv++;SFX.play('levelup');
   lvlFlash=1;player.beam=.6;player.inv=Math.max(player.inv,.6);
