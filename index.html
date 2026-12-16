@@ -388,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 18:50 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 18:54 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3425,7 +3425,7 @@ function spawnCloneWave(){
     e.frames=spr.f.length>1?spr.f:[spr.f[0],spr.f[0]];e.cloneL=spr.l;
     e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*(1.5+charForm*.2+(ch.threat||1)*.12)*WAVE_MINI_MUL));
     e.dmg*=1.2+charForm*.08;e.sp*=(1.12+charForm*.05)*(ch.speedMul||1);e.r=Math.max(e.r,6);
-    e.K=Object.assign({},e.K,{name:tf('clone.of',{name:ch.name}),anim:8,mode:'walk',elite:1});
+    e.K=Object.assign({},e.K,{name:tf('clone.of',{name:ch.id===selectedChar?charDisplayName():ch.name}),anim:8,mode:'walk',elite:1});
     pushEnemyCritical(e);
   }
   queueHordeRelief(6,1.8);
@@ -3605,6 +3605,16 @@ function applyFormStats(){
   stats.crit+=charForm*.012;
 }
 function formKey(){return FORM_KEYS[Math.min(Math.max(0,charForm-1),FORM_KEYS.length-1)]||'form.awakened'}
+function formNameAt(tier,id){
+  id=id||selectedChar;
+  const ch=CHARS.find(c=>c.id===id);
+  if(!ch)return '';
+  const t0=Math.min(Math.max(0,tier|0),FORM_MAX);
+  if(t0<=0)return ch.name;
+  const key='formName.'+id+'.'+t0,s=t(key);
+  return (s&&s!==key)?s:ch.name;
+}
+function charDisplayName(){return formNameAt(charForm)}
 function choiceLevel(){return Math.max(1,level-(pendLv|0)+1)}
 function canOfferForm(chest){
   if(chest||!player||charForm>=formCap())return false;
@@ -3629,7 +3639,7 @@ function ascendChar(){
   // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
   const hpGain=Math.round(6+charForm*5);player.maxHp+=hpGain;
   SFX.play('form',charForm);buildFormSprites();recalc();rememberRun('form','t'+charForm);
-  toast(t('form.title'),t(formKey()));
+  toast(t('form.title'),charDisplayName()+' · '+t(formKey()));
   heal(Math.max(6,Math.round(player.maxHp*(.12+.04*(charForm-1)))));
   if(statusKind&&statusT>0)statusT=Math.min(statusT,.35);
   const col=formColor(),burst=20+charForm*10;
@@ -4592,6 +4602,56 @@ Object.assign(TR,{
  'form.ascended':['Ascensión: poder nuevo','Ascension: new power'],
  'form.radiant':['Radiancia: aura plena','Radiance: full aura'],
  'form.transcendent':['Trascendencia: superación','Transcendence: beyond'],
+ 'formName.farolera.1':['La Farolera Encendida','The Kindled Lantern Girl'],
+ 'formName.farolera.2':['La Farolera Despierta','The Awakened Lantern Girl'],
+ 'formName.farolera.3':['La Farolera Ascendida','The Ascended Lantern Girl'],
+ 'formName.farolera.4':['La Farolera Radiante','The Radiant Lantern Girl'],
+ 'formName.farolera.5':['La Farolera Trascendente','The Transcendent Lantern Girl'],
+ 'formName.rastreador.1':['Garrick, el Acechador','Garrick, the Stalker'],
+ 'formName.rastreador.2':['Garrick, el Cazador Nocturno','Garrick, the Night Hunter'],
+ 'formName.rastreador.3':['Garrick, el Acecho Viviente','Garrick, the Living Trail'],
+ 'formName.rastreador.4':['Garrick, el Rastreador Radiante','Garrick, the Radiant Tracker'],
+ 'formName.rastreador.5':['Garrick, el Rastro Eterno','Garrick, the Eternal Trail'],
+ 'formName.guardian.1':['Conde Valerian, el Sediento','Count Valerian, the Thirsty'],
+ 'formName.guardian.2':['Conde Valerian, el Despertado','Count Valerian, the Awakened'],
+ 'formName.guardian.3':['Conde Valerian, el Señor Nocturno','Count Valerian, the Night Lord'],
+ 'formName.guardian.4':['Conde Valerian, el Vampiro Radiante','Count Valerian, the Radiant Vampire'],
+ 'formName.guardian.5':['Conde Valerian, el Eterno','Count Valerian, the Eternal'],
+ 'formName.elfa.1':['Elowen, la Precisa','Elowen, the Precise'],
+ 'formName.elfa.2':['Elowen, la Halcón','Elowen, the Hawk'],
+ 'formName.elfa.3':['Elowen, la Flecha Viva','Elowen, the Living Arrow'],
+ 'formName.elfa.4':['Elowen, la Arquera Radiante','Elowen, the Radiant Archer'],
+ 'formName.elfa.5':['Elowen, la Arquera Eterna','Elowen, the Eternal Archer'],
+ 'formName.maga.1':['Morgana, la Llama','Morgana, the Flame'],
+ 'formName.maga.2':['Morgana, la Pirómana','Morgana, the Pyromancer'],
+ 'formName.maga.3':['Morgana, la Brasa Ascendente','Morgana, the Rising Ember'],
+ 'formName.maga.4':['Morgana, la Hechicera Radiante','Morgana, the Radiant Sorceress'],
+ 'formName.maga.5':['Morgana, la Infernal','Morgana, the Infernal'],
+ 'formName.caballero.1':['Sir Percival, el Jurado','Sir Percival, the Sworn'],
+ 'formName.caballero.2':['Sir Percival, el Bastión','Sir Percival, the Bastion'],
+ 'formName.caballero.3':['Sir Percival, el Escudo Vivo','Sir Percival, the Living Shield'],
+ 'formName.caballero.4':['Sir Percival, el Caballero Radiante','Sir Percival, the Radiant Knight'],
+ 'formName.caballero.5':['Sir Percival, el Eterno','Sir Percival, the Eternal'],
+ 'formName.druida.1':['Rowan, la Raíz','Rowan, the Root'],
+ 'formName.druida.2':['Rowan, la Zarza','Rowan, the Bramble'],
+ 'formName.druida.3':['Rowan, la Tierra Viva','Rowan, the Living Earth'],
+ 'formName.druida.4':['Rowan, la Druida Radiante','Rowan, the Radiant Druid'],
+ 'formName.druida.5':['Rowan, la Primigenia','Rowan, the Primordial'],
+ 'formName.clerica.1':['Hermana Serafina, la Bendita','Sister Serafina, the Blessed'],
+ 'formName.clerica.2':['Hermana Serafina, la Luz','Sister Serafina, the Light'],
+ 'formName.clerica.3':['Hermana Serafina, la Promesa','Sister Serafina, the Promise'],
+ 'formName.clerica.4':['Hermana Serafina, la Clériga Radiante','Sister Serafina, the Radiant Cleric'],
+ 'formName.clerica.5':['Hermana Serafina, la Serafín','Sister Serafina, the Seraph'],
+ 'formName.nigromante.1':['Malakar, el Óseo','Malakar, the Bonebound'],
+ 'formName.nigromante.2':['Malakar, el Susurro','Malakar, the Whisper'],
+ 'formName.nigromante.3':['Malakar, el Señor de Huesos','Malakar, the Bone Lord'],
+ 'formName.nigromante.4':['Malakar, el Nigromante Radiante','Malakar, the Radiant Necromancer'],
+ 'formName.nigromante.5':['Malakar, el Eterno','Malakar, the Eternal'],
+ 'formName.alquimista.1':['Paracelso, el Inestable','Paracelsus, the Unstable'],
+ 'formName.alquimista.2':['Paracelso, el Químico','Paracelsus, the Chemist'],
+ 'formName.alquimista.3':['Paracelso, el Elixir Vivo','Paracelsus, the Living Elixir'],
+ 'formName.alquimista.4':['Paracelso, el Alquimista Radiante','Paracelsus, the Radiant Alchemist'],
+ 'formName.alquimista.5':['Paracelso, el Magnum Opus','Paracelsus, the Magnum Opus'],
  'card.form':['Ascender forma','Ascend form'],
  'card.formTag':['FORMA','FORM'],
  'card.formDesc':['Crecimiento general del campeón: más poder, presencia y supervivencia','General champion growth: more power, presence and survivability'],
@@ -6312,7 +6372,7 @@ function cardInfo(o){
     return{icon:d.icon,name:d.name,tag:p?tf('level',{n:lv+1}):t('card.newPassive'),tc:p?'':'new',desc:d.desc,ev:ws.length?tf('card.makesEvolve',{list:ws.map(k=>WDEF[k].name).join(', ')}):'',lv,max:d.max}}
   if(o.type==='evo'){const d=WDEF[o.id];return{icon:d.icon,name:d.evo.name,tag:t('card.evolution'),tc:'evo',desc:d.evo.desc,ev:d.name+' + '+PDEF[d.evo.need].name,lv:0,max:0}}
   if(o.type==='combo'){const d=WDEF[o.id],C=COMBOS[o.id];return{icon:d.icon,name:d.name,tag:t('card.union'),tc:'combo',desc:d.tag,ev:WDEF[C.need[0]].evo.name+' + '+WDEF[C.need[1]].evo.name,lv:0,max:0}}
-  if(o.type==='form'){const next=Math.min(formCap(),charForm+1);return{icon:'moon',name:t('card.form'),tag:t('card.formTag'),tc:'form',desc:t('card.formStats'),ev:t(FORM_KEYS[next-1]||'form.lit')+' · '+next+'/'+formCap(),lv:charForm,max:formCap()}}
+  if(o.type==='form'){const next=Math.min(formCap(),charForm+1);return{icon:'moon',name:t('card.form'),tag:t('card.formTag'),tc:'form',desc:t('card.formStats'),ev:formNameAt(next)+' · '+t(FORM_KEYS[next-1]||'form.lit')+' · '+next+'/'+formCap(),lv:charForm,max:formCap()}}
   if(o.type==='heal')return{icon:'berry',name:t('card.berry'),tag:t('card.extra'),tc:'',desc:t('card.berryDesc'),ev:'',lv:0,max:0};
   return{icon:'coin',name:t('card.goldBag'),tag:t('card.extra'),tc:'',desc:t('card.goldBagDesc'),ev:'',lv:0,max:0};
 }
@@ -6430,7 +6490,7 @@ function renderEnd(won){
   $('endLeft').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+(won?t('end.victory'):t('end.defeat'))+'</div><div class="pg-title">'+m.name+' · '+d.name+'</div></div></div>'+
     '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(almostBonus?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.almostT')+'</h4><div style="font-size:14px">'+tf('dq.almostD',{n:almostBonus})+'</div></div>':'')+(lastDq.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.doneT')+'</h4><div style="font-size:14px"><b>'+lastDq.map(id=>t('dq.name.'+id)).join(', ')+'</b>'+(lastDqAll?' · '+t('dq.allBonus'):'')+'</div></div>':'')+(lastChar?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charUnlocked')+'</h4><div style="font-size:14px"><b>'+CHARS.find(c=>c.id===lastChar).name+'</b></div></div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
     '<p class="d-lore">'+(won?tf('end.loreWin',{name:FINALS[m.id].name}):t('end.loreLose'))+'</p>'+
-    '<div class="end-hero"><span class="d-big"></span><div><div class="pg-eyebrow">'+t('end.yourChar')+'</div><h2 class="d-name">'+ch.name+'</h2><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">'+tf('level',{n:level})+'</div></div></div>'+
+    '<div class="end-hero"><span class="d-big"></span><div><div class="pg-eyebrow">'+t('end.yourChar')+'</div><h2 class="d-name">'+charDisplayName()+'</h2><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">'+tf('level',{n:level})+'</div></div></div>'+
     '<div class="end-sum"><div>'+t('end.survived')+'<b>'+fmt(elapsed)+'</b></div><div>'+t('end.enemies')+'<b>'+kills+'</b></div><div>'+t('end.coins')+'<b>'+coins+'</b></div><div>'+t('end.bank')+'<b>'+meta.bank+'</b></div></div>';
   $('endLeft').querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
   $('endRight').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+t('end.summary')+'</div><div class="pg-title">'+t('end.stats')+'</div></div></div>'+
