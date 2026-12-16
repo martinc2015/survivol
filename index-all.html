@@ -388,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 18:49 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 18:50 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -2129,6 +2129,24 @@ const SFX=(()=>{
       tone(180,.7,{type:'sawtooth',v:.13,to:1500});noise(.7,{ft:'bandpass',f:600,to:5000,q:2,v:.09});
       [72,76,79,84].forEach(n=>tone(N(n),1.1,{type:'triangle',v:.11,at:.6}));arp([96,100,103,108],.06,.15,{v:.06,at:.6});
     },
+    // Ascenso de forma: stinger por tier (1 noob → 5 premium).
+    form(tier){
+      if(!ok('form',.4))return;const t=Math.max(1,Math.min(5,tier|0));
+      noise(.32+t*.05,{f:480+t*80,to:70,v:.1+t*.03});
+      tone(110+t*35,.55,{type:'sawtooth',v:.09+t*.02,to:700+t*200});
+      [60,64,67,72,76].slice(0,1+t).forEach((n,i)=>tone(N(n+t),.55+t*.06,{type:'triangle',v:.06+t*.01,at:.12+i*.05}));
+      if(t>=3)noise(.4,{ft:'bandpass',f:800,to:4000,q:2,v:.05,at:.15});
+      if(t>=4)tone(N(84),.7,{type:'sine',v:.05,at:.25});
+      if(t>=5){arp([84,88,91,96],.05,.22,{v:.05,at:.32});noise(.4,{ft:'highpass',f:5500,v:.04,at:.3})}
+    },
+    // Hum de aura mientras la forma está activa (throttle por ok).
+    formAura(){
+      if(!ok('formAura',Math.max(.85,2.1-(typeof charForm==='number'?charForm:0)*.28)))return;
+      const t=typeof charForm==='number'?charForm:1;
+      tone(52+t*7,.75,{type:'sine',v:.016+t*.005,to:68+t*9});
+      if(t>=3)tone(104+t*10,.45,{type:'triangle',v:.01,at:.08});
+      if(t>=5)noise(.35,{ft:'bandpass',f:900,to:1800,q:1.6,v:.018,at:.05});
+    },
     // Fusión de enemigos: golpe húmedo + disonancia que sube (se nota en el caos de la horda).
     fuse(){
       if(!ok('fuse',.28))return;
@@ -3591,7 +3609,7 @@ function ascendChar(){
   player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.85);
   // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
   const hpGain=Math.round(6+charForm*5);player.maxHp+=hpGain;
-  SFX.play('evolve');buildFormSprites();recalc();
+  SFX.play('form',charForm);buildFormSprites();recalc();
   toast(t('form.title'),t(formKey()));
   heal(Math.max(6,Math.round(player.maxHp*(.12+.04*(charForm-1)))));
   if(statusKind&&statusT>0)statusT=Math.min(statusT,.35);
@@ -5299,6 +5317,7 @@ function update(dt){
   if(player.moving){const l=Math.hypot(mx,my)||1;player.ax=mx/l;player.ay=my/l}
   updWeather(dt);const spd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd*WD.spd*formSpdMul();player.x+=(mx*spd+WX.windX)*dt;player.y+=my*spd*dt;collidePlayer();if(player.moving)player.walk+=dt;
   if(formFlash>0)formFlash=Math.max(0,formFlash-dt);if(formBurst>0)formBurst=Math.max(0,formBurst-dt);
+  if(charForm>0&&state==='playing')SFX.play('formAura');
   if((stats.regen>0||player.charRegen>0||WX.regen>0)&&player.hp<player.maxHp)player.hp=Math.min(player.maxHp,player.hp+(stats.regen+player.charRegen+WX.regen)*dt);
   if(buffs.dmg>0){buffs.dmg-=dt;if(buffs.dmg<=0){buffs.dmg=0;recalc()}}
   if(buffs.spd>0)buffs.spd=Math.max(0,buffs.spd-dt);
