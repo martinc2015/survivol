@@ -3731,7 +3731,7 @@ function ledgerHTML(){
   return rows.map(r=>'<div><b>'+r.name+'</b> — '+r.desc+'</div>').join('')+(metaLine?'<div style="margin-top:6px">'+metaLine+'</div>':'');
 }
 function fillPauseBuild(){const el=$('pauseBuild');if(el)el.innerHTML=ledgerHTML()}
-const freshRX=()=>({dmg:1,area:1,speed:1,magnet:1,cd:1,crit:0,critMul:0,noRegen:0,hurt:1,coin:1,xp:1,life:0,thorn:0,storm:0,aura:0,furia:0,stT:3,auT:0,kc:0});
+const freshRX=()=>({dmg:1,area:1,speed:1,magnet:1,cd:1,crit:0,critMul:0,noRegen:0,hurt:1,coin:1,xp:1,life:0,thorn:0,storm:0,aura:0,furia:0,omni:0,stT:3,auT:0,kc:0});
 let RX=freshRX();
 function resetExtras(){poiState=new Map();poiList=[];poiScan=0;poiDw=0;poiAm=null;pendRelic=0;lastRelic=false;relics=[];runesGot=0;runeTaken=new Set();RX=freshRX()}
 // ---- Reliquias: cada una trae un beneficio y un costo ----
@@ -3750,7 +3750,9 @@ const RELICS=[
  {id:'tormenta',ic:'rayo',n:['Corazón de tormenta','Storm heart'],d:['Cada 7 s cae un rayo sobre un enemigo cercano','A lightning bolt strikes a nearby enemy every 7 s'],c:['−8% de velocidad','−8% move speed'],fx(){RX.storm=1;RX.speed*=.92}},
  {id:'avaricia',ic:'coin',n:['Bolsa sin fondo','Bottomless purse'],d:['+70% de monedas','+70% coins'],c:['−10% de experiencia','−10% experience'],fx(){RX.coin*=1.7;RX.xp*=.9}},
  {id:'furia',ic:'skull',n:['Máscara de furia','Fury mask'],d:['+40% de daño con menos del 40% de vida','+40% damage below 40% HP'],c:['Recibís +10% de daño','You take +10% damage'],fx(){RX.furia=1;RX.hurt*=1.1}},
- {id:'ceniza',ic:'fuego',n:['Anillo de ceniza','Ash ring'],d:['Aura que quema a los enemigos pegados a vos','An aura burns enemies close to you'],c:['−10% de área','−10% area'],fx(){RX.aura=1;RX.area*=.9}}
+ {id:'ceniza',ic:'fuego',n:['Anillo de ceniza','Ash ring'],d:['Aura que quema a los enemigos pegados a vos','An aura burns enemies close to you'],c:['−10% de área','−10% area'],fx(){RX.aura=1;RX.area*=.9}},
+ // Omni caro opt-in: restaura cobertura 360° en armas facing a cambio de poder bruto.
+ {id:'argos',ic:'eye',n:['Ojo de Argos','Eye of Argos'],d:['Tus armas facing vuelven a cubrir 360°','Facing weapons cover 360° again'],c:['−22% de daño y recibís +12% de daño','−22% damage and you take +12% damage'],fx(){RX.omni=1;RX.dmg*=.78;RX.hurt*=1.12}}
 ];
 const rl=a=>LANG==='en'?a[1]:a[0];
 function relicOptions(){const pool=RELICS.filter(r=>!relics.includes(r.id)).map(r=>({type:'relic',id:r.id}));const out=[];while(out.length<3&&pool.length)out.push(pool.splice((Math.random()*pool.length)|0,1)[0]);return out}
