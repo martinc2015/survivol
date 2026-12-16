@@ -388,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 19:27 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 19:57 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3113,8 +3113,8 @@ const DIFFS=[
 const DIFF_RULES={
  // aimCone = mitad del cono (±rad). formLv = niveles donde aparece carta de forma.
  normal:{fuse:2,fuseRank:1,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,formLv:[20,50,80],skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0,climax:0,aimCone:Math.PI},
- media:{fuse:3,fuseRank:2,contact:1,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,formLv:[20,40,60,80],skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1,climax:0,aimCone:1.65},
- dificil:{fuse:4,fuseRank:3,contact:1.25,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,formLv:[20,40,60,80,100],skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25,climax:1,aimCone:1.05}
+ media:{fuse:3,fuseRank:2,contact:1.05,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,formLv:[20,40,60,80],skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1,climax:0,aimCone:1.75},
+ dificil:{fuse:4,fuseRank:3,contact:1.3,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,formLv:[20,40,60,80,100],skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25,climax:1,aimCone:1.15}
 };
 const DR=()=>DIFF_RULES[selectedDiff]||DIFF_RULES.normal;
 // Proyectiles enemigos: 0 sin meta (principiante intacto). Solo escala con libro comprado × shotMul de diff.
@@ -3153,17 +3153,17 @@ let state='cover',last=0,clock=0,elapsed=0,nextId=1;
 let musicPlaying=false;
 let selectedChar='farolera';
 const CHARS=[
- {id:'farolera',name:'La Farolera',sprite:NEWCH.farolera.f,spritel:NEWCH.farolera.l,hp:17,speedMul:1.0,fireRateMul:0.85,weapon:'spark',bonus:{sparkDmg:1.05},desc:'La protagonista original. Equilibrada y versátil.',lore:'Guardiana del último farol del bosque. Mientras su luz siga encendida, las sombras no se atreven a acercarse demasiado.',skill:'Farol certero: +5% de daño de las chispas.',threat:1},
- {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.06,fireRateMul:0.90,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
- {id:'guardian',name:'Conde Valerian, el Vampiro',sprite:NEWCH.guardian.f,spritel:NEWCH.guardian.l,hp:20,speedMul:1.08,fireRateMul:0.68,weapon:'pulse',bonus:{hp:5,regen:.25},desc:'Cazador veloz. Rápido pero dispara menos.',lore:'Un noble nocturno que pactó con la noche. Se mueve ligero y su pulso de luz hiere a los enemigos y se alimenta de ellos.',skill:'Sed de sangre: +5 HP máx y +2,5 de regeneración.',threat:1},
+ {id:'farolera',name:'La Farolera',sprite:NEWCH.farolera.f,spritel:NEWCH.farolera.l,hp:17,speedMul:1.0,fireRateMul:0.92,weapon:'spark',bonus:{sparkDmg:1.05},desc:'La protagonista original. Equilibrada y versátil.',lore:'Guardiana del último farol del bosque. Mientras su luz siga encendida, las sombras no se atreven a acercarse demasiado.',skill:'Farol certero: +5% de daño de las chispas.',threat:1},
+ {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.06,fireRateMul:0.95,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
+ {id:'guardian',name:'Conde Valerian, el Vampiro',sprite:NEWCH.guardian.f,spritel:NEWCH.guardian.l,hp:20,speedMul:1.08,fireRateMul:0.82,weapon:'pulse',bonus:{hp:5,regen:.25},desc:'Cazador veloz. Rápido pero dispara menos.',lore:'Un noble nocturno que pactó con la noche. Se mueve ligero y su pulso de luz hiere a los enemigos y se alimenta de ellos.',skill:'Sed de sangre: +5 HP máx y +2,5 de regeneración.',threat:1},
  {id:'elfa',name:'Elowen, la Arquera',price:100,sprite:NEWCH.elfa.f,spritel:NEWCH.elfa.l,hp:14,speedMul:1.12,fireRateMul:1.0,weapon:'arco',bonus:{},desc:'Arquera ágil. Dispara abanicos de flechas.',lore:'Criada entre los árboles más antiguos, Elowen no falla un tiro. Sus flechas cantan al cruzar el aire y rara vez se detienen en el primer enemigo.',skill:'Ojo de halcón: se mueve un 12% más rápido.',threat:1.05},
  {id:'maga',name:'Morgana, la Hechicera',price:150,sprite:NEWCH.maga.f,spritel:NEWCH.maga.l,hp:14,speedMul:.95,fireRateMul:.9,weapon:'fuego',bonus:{},desc:'Frágil pero explosiva. Bolas de fuego en área.',lore:'Morgana aprendió que la luz no siempre alcanza: a veces hay que prender fuego a la oscuridad. Sus conjuros arrasan zonas enteras.',skill:'Pirómana: sus explosiones queman en área.',threat:1.05},
- {id:'caballero',name:'Sir Percival, el Caballero',price:200,sprite:NEWCH.caballero.f,spritel:NEWCH.caballero.l,hp:34,speedMul:.88,fireRateMul:1.0,weapon:'espada',bonus:{},desc:'Resistente. Pelea cuerpo a cuerpo en área.',lore:'Un caballero que juró proteger el último camino del bosque. Su armadura es pesada, pero cada tajo de su espada limpia a quien se le acerque.',skill:'Armadura pesada: vida muy alta, pero más lento.',threat:1.25},
+ {id:'caballero',name:'Sir Percival, el Caballero',price:200,sprite:NEWCH.caballero.f,spritel:NEWCH.caballero.l,hp:34,speedMul:.88,fireRateMul:1.0,weapon:'espada',bonus:{},desc:'Resistente. Pelea cuerpo a cuerpo en área.',lore:'Un caballero que juró proteger el último camino del bosque. Su armadura es pesada, pero cada tajo de su espada limpia a quien se le acerque.',skill:'Armadura pesada: vida muy alta, pero más lento.',threat:1.14},
  {id:'druida',name:'Rowan, la Druida',price:250,sprite:NEWCH.druida.f,spritel:NEWCH.druida.l,hp:24,speedMul:1.0,fireRateMul:1.0,weapon:'zarza',bonus:{regen:.6},desc:'Controla el terreno con zarzas espinosas.',lore:'Rowan habla con las raíces y las raíces responden. Donde ella señala, la tierra se cubre de espinas hambrientas.',skill:'Savia viva: +6 de regeneración.',threat:1.1},
  {id:'clerica',name:'Hermana Serafina, la Clériga',price:300,sprite:NEWCH.clerica.f,spritel:NEWCH.clerica.l,hp:18,speedMul:.95,fireRateMul:1.0,weapon:'luz',bonus:{regen:.2},desc:'Haces de luz sagrada que atraviesan todo.',lore:'Hermana Serafina cree que la luz es una promesa. Sus rayos perforan las sombras en línea recta y sin piedad.',skill:'Bendición: +2 de regeneración.',threat:1.02},
  {id:'nigromante',name:'Malakar, el Nigromante',price:400,sprite:NEWCH.nigromante.f,spritel:NEWCH.nigromante.l,hp:16,speedMul:.95,fireRateMul:1.0,weapon:'craneo',bonus:{},desc:'Cráneos que persiguen a sus presas.',lore:'Malakar le devolvió el aliento a las calaveras del bosque. Ahora lo siguen, y cazan por él.',skill:'Pacto de huesos: sus cráneos persiguen enemigos.',threat:1.04},
  {id:'alquimista',name:'Paracelso, el Alquimista',price:500,sprite:NEWCH.alquimista.f,spritel:NEWCH.alquimista.l,hp:15,speedMul:1.0,fireRateMul:1.0,weapon:'frasco',bonus:{},desc:'Frascos explosivos y charcos tóxicos.',lore:'Paracelso mezcla lo que no debe mezclarse. A veces explota en su cara, pero casi siempre en la de los demás.',skill:'Mezcla inestable: sus frascos dejan veneno.',threat:1.04},
- {id:'sepulcraria',name:'Morwen, la Sepulcraria',price:650,sprite:NEWCH.sepulcraria.f,spritel:NEWCH.sepulcraria.l,hp:13,speedMul:1.02,fireRateMul:1.0,weapon:'rito',bonus:{},desc:'Premium · Revive muertos que pelean por ella.',lore:'Morwen no lanza cráneos: abre fosas. Donde cae un enemigo, ella siembra un resto; donde siembra, nace un aliado que muerde por ella.',skill:'Cortejo sepulcral: restos de kills se levantan como aliados (arma nativa Premium).',threat:1.12,premium:1}
+ {id:'sepulcraria',name:'Morwen, la Sepulcraria',price:650,sprite:NEWCH.sepulcraria.f,spritel:NEWCH.sepulcraria.l,hp:15,speedMul:1.02,fireRateMul:1.0,weapon:'rito',bonus:{},desc:'Premium · Revive muertos que pelean por ella.',lore:'Morwen no lanza cráneos: abre fosas. Donde cae un enemigo, ella siembra un resto; donde siembra, nace un aliado que muerde por ella.',skill:'Cortejo sepulcral: restos de kills se levantan como aliados (arma nativa Premium).',threat:1.06,premium:1}
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
@@ -3317,7 +3317,7 @@ function resetGame(){
 player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:0,dx:0,dy:0,ax:1,ay:0,spr:ch.sprite[0],charSpeedMul:ch.speedMul*MM.spd,charFireRateMul:ch.fireRateMul*MM.rate,charRegen:(ch.bonus.regen||0)+MM.regen,charSparkMul:ch.bonus.sparkDmg||1};
 gear={w:[],p:[]};recalc();
 addWeapon(ch.weapon||'spark');
-  enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];resetSepul();
+  enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];resetSepul();seedSepulStart();
   {const MP=curMap(),bt=MP.bossT;
   // Hitos de asedio: 3′ trash · 6′ élites · 9′ jefes · jefe final a bossT · última marea al matarlo.
   events=[
@@ -3519,31 +3519,34 @@ function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*bu
 function contactPower(){
   const meta=metaPressure();
   const build=Math.min(1,Math.max(0,(buildPressure()-1)/.9));
-  const run=Math.min(1,upgradePoints()/36);
+  const run=Math.min(1,upgradePoints()/32);
   const form=(typeof charForm==='number'?charForm:0)/FORM_MAX;
   const fp=(typeof FP!=='undefined'&&FP&&FP.pressure)?FP.pressure:0;
-  return clamp(meta*.36+build*.28+run*.18+form*.18+fp*.5,0,1);
+  // Tiempo de partida: a los ~3–6 min el roce ya duele aunque el libro esté vacío.
+  const clockP=Math.min(1,Math.max(0,(elapsed||0)-45)/240);
+  return clamp(meta*.3+build*.26+run*.16+form*.16+fp*.45+clockP*.18,0,1);
 }
 function contactDmgMul(){
   const p=contactPower(),c=DR().contact||0;
-  // Fácil +0..40% · Media +0..95% · Difícil +0..130% según poder.
-  return 1+p*(c<=0?.4:.7+c*.35);
+  // Fácil +0..48% · Media +0..105% · Difícil +0..145% — muerte a mediano plazo es real.
+  return 1+p*(c<=0?.48:.78+c*.4);
 }
 function contactHpFloor(){
   const p=contactPower(),c=DR().contact||0;
-  // Piso en % de vida máx: el tank PRO no ignore el roce.
-  return .015+p*.05*(c<=0?.55:1);
+  return .018+p*.055*(c<=0?.55:1);
 }
 // ---- Dificultad adaptativa: el bosque responde; siempre podés remontar; la horda no pierde pisada ----
-let comfort=.45,comfortAvg=.45,adaptToastCd=0,adaptRingCd=18;
-const DIFF_COMFORT={normal:[.28,.70],media:[.36,.82],dificil:[.45,.92]};
+let comfort=.42,comfortAvg=.42,adaptToastCd=0,adaptRingCd=16;
+const DIFF_COMFORT={normal:[.30,.74],media:[.40,.86],dificil:[.48,.95]};
 function comfortRaw(){
-  if(!player||state!=='playing')return .45;
+  if(!player||state!=='playing')return .42;
   const hp=player.hp/Math.max(1,player.maxHp);
   const safe=Math.min(1,(safeAcc||0)/SAFE_STREAK_NEED);
   const crowd=Math.min(1,enemies.length/Math.max(12,maxEn()*.5));
   const build=Math.min(1,(buildPressure()-1)/.9);
-  let c=.26*hp+.16*safe+.22*build+.18*(1-crowd)+.1*(feverT>0?1:0)+.08*(hp>.75?1:0);
+  // El reloj empuja comfort: aniquilar mucho sin riesgo también “calienta” la noche.
+  const clockP=Math.min(1,Math.max(0,(elapsed||0)-60)/300);
+  let c=.24*hp+.14*safe+.2*build+.16*(1-crowd)+.08*(feverT>0?1:0)+.06*(hp>.75?1:0)+.12*clockP;
   if(statusKind&&statusT>0)c-=.12;
   if(hp<.4)c-=.16;if(hp<.22)c-=.14;
   return clamp(c,0,1);
@@ -3571,8 +3574,8 @@ function adaptTick(dt){
     queueHordeRelief(3.6,.5);adaptToastCd=26;
   }
   // Comfort alto: anillo extra (robar energía / rodear) entre mareas fijas. Off en Fácil.
-  if(DR().adaptRings&&comfort>.6&&adaptRingCd<=0&&elapsed>65&&climaxLeft<=0&&!(finalBoss&&!finalBoss.dead)){
-    adaptRingCd=Math.max(11,20-comfort*9);
+  if(DR().adaptRings&&comfort>.55&&adaptRingCd<=0&&elapsed>50&&climaxLeft<=0&&!(finalBoss&&!finalBoss.dead)){
+    adaptRingCd=Math.max(9,17-comfort*9);
     const n=waveN(8+Math.round(adaptThreat()*16));
     quietRing(comfort>.74?eliteHordeKind():hordeKind(),n,comfort>.82?2:0);
     if(adaptToastCd<=0&&comfort>.76){toast(t('adapt.closeT'),t('adapt.closeD'));adaptToastCd=32;SFX.play('alarm')}
@@ -4977,6 +4980,14 @@ function drawAllies(ox,oy){
   }
 }
 function resetSepul(){allies=[];remains=[]}
+function seedSepulStart(){
+  if(selectedChar!=='sepulcraria'||!player)return;
+  // Arranque jugable: 2 restos listos para el primer rito (sin farm previo).
+  for(let i=0;i<2;i++){
+    const a=i?Math.PI*.35:-Math.PI*.35;
+    remains.push({x:player.x+Math.cos(a)*22,y:player.y+Math.sin(a)*18,t:0,life:12,tier:0,kind:'moth',frames:null,r:5,baseHp:14,baseDmg:3.5,col:['#7fe29a','#3aa860','#1a4030']});
+  }
+}
 
 /* ---------- Arsenal: armas con niveles, pasivos y evoluciones ---------- */
 // Como en los survivors: al subir de nivel elegís 1 de 3 mejoras. Las armas llegan a nivel 8,
@@ -4989,7 +5000,7 @@ const WDEF={
          ['+1 chispa por disparo',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],['+6 de daño',p=>p.dmg+=6]],
     evo:{need:'mecha',name:'Tormenta de chispas',desc:'Chispas más grandes y un poco más rápidas',fx:p=>{p.cd*=.72;p.dmg+=2;p.size=1.35}}},
   dagger:{name:'Dagas de luz',icon:'dagger',tag:'Lanza dagas veloces al enemigo más cercano',
-    base:{dmg:6,cd:1,amount:1,pierce:0,speed:300,life:.75},
+    base:{dmg:7,cd:.9,amount:1,pierce:0,speed:300,life:.75},
     ups:[['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['+1 daga',p=>p.amount++],['Atraviesan +1 enemigo',p=>p.pierce++],
          ['+1 daga',p=>p.amount++],['+1 daga y +4 de daño',p=>{p.amount++;p.dmg+=4}],['Atraviesan +1 enemigo',p=>p.pierce++]],
     evo:{need:'pluma',name:'Mil dagas',desc:'Un torrente continuo de dagas de luz',fx:p=>{p.cd=.35;p.dmg+=3}}},
@@ -5009,7 +5020,7 @@ const WDEF={
          ['+1 rayo',p=>p.amount++],['+7 de daño y área +15%',p=>{p.dmg+=7;p.size*=1.15}],['Recarga 12% más rápida',p=>p.cd*=.88]],
     evo:{need:'espejo',name:'Tempestad',desc:'Un segundo rayo más débil cae en el mismo lugar',fx:p=>{p.twice=.55;p.dmg+=3}}},
   pulse:{name:'Pulso de farol',icon:'pulse',tag:'Onda cercana: empuja bien, daña poco (no es burbuja de DPS)',
-    base:{dmg:6,cd:2.85,radius:42},
+    base:{dmg:7,cd:2.45,radius:44},
     ups:[['Radio +12%',p=>p.radius*=1.12],['+4 de daño',p=>p.dmg+=4],['Recarga 12% más rápida',p=>p.cd*=.88],['Radio +12%',p=>p.radius*=1.12],
          ['+4 de daño',p=>p.dmg+=4],['Recarga 12% más rápida',p=>p.cd*=.88],['Radio +12% y +4 de daño',p=>{p.radius*=1.12;p.dmg+=4}]],
     evo:{need:'savia',name:'Corazón del bosque',desc:'Pulsos un poco más amplios; curan solo enemigos al frente',fx:p=>{p.heal=1;p.healCone=1;p.radius*=1.1;p.cd*=.88}}},
@@ -5023,11 +5034,11 @@ const WDEF={
     ups:[['+1 flecha',p=>p.amount++],['+3 de daño',p=>p.dmg+=3],['Atraviesan +1 enemigo',p=>p.pierce++],['+1 flecha',p=>p.amount++],['Recarga 12% más rápida',p=>p.cd*=.88],['+3 de daño',p=>p.dmg+=3],['+1 flecha',p=>p.amount++]],
     evo:{need:'pluma',name:'Lluvia de flechas',desc:'Más flechas en un abanico un poco más amplio',fx:p=>{p.amount+=1;p.cd*=.75;p.dmg+=2;p.spread*=1.2}}},
   fuego:{ex:1,name:'Bola de fuego',icon:'fuego',tag:'Una bola lenta que explota al impactar',
-    base:{dmg:12,cd:2.5,amount:1,speed:120,life:2.0,radius:24},
+    base:{dmg:12,cd:2.25,amount:1,speed:130,life:2.0,radius:24},
     ups:[['Explosión +12%',p=>p.radius*=1.12],['+6 de daño',p=>p.dmg+=6],['+1 bola de fuego',p=>p.amount++],['Recarga 12% más rápida',p=>p.cd*=.88],['Explosión +12%',p=>p.radius*=1.12],['+6 de daño',p=>p.dmg+=6],['+1 bola de fuego',p=>p.amount++]],
     evo:{need:'aceite',name:'Meteoro',desc:'Bolas más grandes con buenas explosiones',fx:p=>{p.amount++;p.radius*=1.3;p.dmg*=1.3}}},
   espada:{ex:1,name:'Tajo de espada',icon:'espada',tag:'Un espadazo en arco, cuerpo a cuerpo, delante tuyo',
-    base:{dmg:18,cd:1.25,radius:30,arc:2.0},
+    base:{dmg:18,cd:1.2,radius:32,arc:2.15},
     ups:[['Alcance +12%',p=>p.radius*=1.12],['+8 de daño',p=>p.dmg+=8],['Recarga 12% más rápida',p=>p.cd*=.88],['Arco más amplio',p=>p.arc+=.5],['Alcance +12%',p=>p.radius*=1.12],['+8 de daño',p=>p.dmg+=8],['Recarga 12% más rápida',p=>p.cd*=.88]],
     evo:{need:'corazon',name:'Torbellino de acero',desc:'Un giro completo alrededor tuyo',fx:p=>{p.arc=TAU;p.radius*=1.15;p.dmg*=1.25;p.cd*=.85}}},
   zarza:{ex:1,name:'Zarzas espinosas',icon:'zarza',tag:'Brotan espinas bajo los enemigos y los dañan con el tiempo',
@@ -6409,10 +6420,10 @@ Object.assign(DATA_EN.achnames,{
 const NCH=(k,id,name,hp,spd,rate,weapon,bonus,desc,lore,skill,unlockMap,threat)=>{const f=NMART.chars[k].map(nmSpr);CHARS.push({id,name,sprite:f,spritel:f.map(flipSprite),hp,speedMul:spd,fireRateMul:rate,weapon,bonus,desc,lore,skill,unlockMap,threat:threat||1})};
 NCH('circe','circe','Circe, la Bruja del Aquelarre',13,1.05,1.0,'fuego',{xp:1.12,crit:.05},'Hechicera encantadora. Bolas de fuego y más experiencia.','Circe lleva siglos presidiendo el aquelarre del bosque encantado. Dicen que nadie resiste su hechizo, y menos todavía su sonrisa.','Encanto oscuro: +12% de experiencia y +5% de crítico.','encantado',1);
 NCH('cazador','cazador','Dante, el Cazador de Zombis',20,1.02,1.0,'arco',{crit:.08,dmg:1.05},'Puntería certera. Flechas en abanico y crítico alto.','Dante perdió su barrio cuando cayó la ciudad. Desde entonces recorre los tejados con su ballesta, y no ha fallado ni un disparo.','Ojo de cazador: +8% de crítico y +5% de daño.','ciudad',1.15);
-NCH('preso','preso','Rufino, el Preso',24,1.0,1.0,'pulse',{dmg:1.12},'Bola y cadena: golpea en área a su alrededor.','Rufino cumplía veinte años cuando se armó el motín. Cuando los guardias cayeron, se quedó con la cadena y con las ganas de salir.','Fuerza bruta: +12% de daño.','carcel',1.15);
+NCH('preso','preso','Rufino, el Preso',24,1.0,1.0,'pulse',{dmg:1.12},'Bola y cadena: golpea en área a su alrededor.','Rufino cumplía veinte años cuando se armó el motín. Cuando los guardias cayeron, se quedó con la cadena y con las ganas de salir.','Fuerza bruta: +12% de daño.','carcel',1.12);
 NCH('valentina','valentina','Valentina, la Reina de la Ruta',17,1.12,1.0,'luz',{coin:1.2},'Brillo que atraviesa todo. Rápida y con más monedas.','Valentina cruzó esta ruta mil veces entre tacones, purpurina y noches sin luna. Nadie le gana en carácter ni en estilo, y los peajes siempre le pagan propina.','Propina de la noche: +20% de monedas.','carretera',1.06);
 NCH('capitan','capitan','Capitán Ismael, el Pescador',26,.95,1.0,'frasco',{hp:4,regen:.2},'Lobo de mar. Ron explosivo y buena resistencia.','El capitán Ismael perdió su barco, pero nunca su ron ni su terquedad. Conoce cada ola del puerto y cada sombra que se mueve bajo ellas.','Lobo de mar: +4 de vida y regeneración.','puerto',1.15);
-NCH('minero','minero','Bruno, el Minero',30,.9,1.0,'pico',{armor:.9,luck:1.15},'Casco y pico: golpea en área, recibe menos daño.','Bruno bajó a la mina un martes y volvió a subir cuando todos los demás ya no estaban. Su casco abolló más de un cráneo.','Casco duro: recibe 10% menos de daño y encuentra más monedas.','mina',1.2);
+NCH('minero','minero','Bruno, el Minero',30,.9,1.0,'pico',{armor:.9,luck:1.15},'Casco y pico: golpea en área, recibe menos daño.','Bruno bajó a la mina un martes y volvió a subir cuando todos los demás ya no estaban. Su casco abolló más de un cráneo.','Casco duro: recibe 10% menos de daño y encuentra más monedas.','mina',1.12);
 
 // ---- Dificultad propia de Pesadillas (paso suave dentro del grupo) y zonas ----
 NMAPS_IDS.forEach((id,i)=>{MAPS.find(m=>m.id===id).tierIdx=3.5+.45*i});
