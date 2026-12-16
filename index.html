@@ -388,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 18:54 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 19:07 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -481,6 +481,10 @@ const TR={
  'items.appearsYes':['Sí: puede salirte al subir de nivel.','Yes: it can be offered when you level up.'],'items.appearsNo':['No, hasta que lo desbloquees.','No, until you unlock it.'],
  'items.commonHint':['Objeto común: disponible desde el principio.','Common item: available from the start.'],
  'items.exclusiveHint':['Arma exclusiva: se desbloquea para todos al comprar a {char} en Personajes.','Exclusive weapon: unlocked for everyone when you buy {char} in Characters.'],
+ 'items.charOnlyHint':['Arma Premium: solo disponible al jugar con {char}.','Premium weapon: only available when playing as {char}.'],
+ 'sepul.skillT':['¡Levantamiento!','Uprising!'],
+ 'sepul.skillD':['{n} muertos se alzan contigo','{n} dead rise with you'],
+ 'sepul.skillEmpty':['Sin restos cercanos — el cortejo espera','No remains nearby — the cortege waits'],
  'items.achHint':['Logro «{name}»: {desc}','Achievement «{name}»: {desc}'],
  'items.foundBadge':['Encontrado','Found'],
  // Logros
@@ -591,7 +595,8 @@ const TR={
   'meff.mespada':['Espada: +{n}% daño, +{a}% alcance','Sword: +{n}% dmg, +{a}% reach'],
   'meff.mzarza':['Zarza: +{n}% daño, +{a}% duración','Brambles: +{n}% dmg, +{a}% duration'],
   'meff.morb':['Polillas: +{n}% daño, +{a}% radio','Moths: +{n}% dmg, +{a}% radius'],
-  'meff.marco':['Arco: +{n}% daño, −{c}% CD','Bow: +{n}% dmg, −{c}% CD'],
+  'meff.mrito':['Rito: +{n}% daño/HP aliados, −{c}% CD','Rite: +{n}% ally dmg/HP, −{c}% CD'],
+ 'meff.marco':['Arco: +{n}% daño, −{c}% CD','Bow: +{n}% dmg, −{c}% CD'],
   'meff.segundo_aliento':['+{n} resurrección extra','+{n} extra revive'],
   'meff.corona_noche':['+{n}% daño · −{a}% recibido','+{n}% dmg · −{a}% taken'],
   'meff.reloj_bosque':['−{n}% CD de habilidad','−{n}% skill CD'],
@@ -665,7 +670,8 @@ const DATA_EN={
   druida:{name:'Rowan, the Druid',desc:'Controls the terrain with thorny brambles.',lore:'Rowan speaks with the roots, and the roots answer. Where she points, the ground is covered in hungry thorns.',skill:'Living sap: +6 regeneration.'},
   clerica:{name:'Sister Serafina, the Cleric',desc:'Holy beams of light that pierce everything.',lore:'Sister Serafina believes light is a promise. Her rays pierce the shadows in a straight, merciless line.',skill:'Blessing: +2 regeneration.'},
   nigromante:{name:'Malakar, the Necromancer',desc:'Skulls that chase their prey.',lore:'Malakar gave the forest skulls their breath back. Now they follow him, and hunt for him.',skill:'Bone pact: his skulls chase enemies.'},
-  alquimista:{name:'Paracelsus, the Alchemist',desc:'Explosive flasks and toxic puddles.',lore:'Paracelsus mixes what should never be mixed. Sometimes it blows up in his face, but almost always in everyone else\'s.',skill:'Unstable mix: his flasks leave poison.'}
+  alquimista:{name:'Paracelsus, the Alchemist',desc:'Explosive flasks and toxic puddles.',lore:'Paracelsus mixes what should never be mixed. Sometimes it blows up in his face, but almost always in everyone else\'s.',skill:'Unstable mix: his flasks leave poison.'},
+  sepulcraria:{name:'Morwen, the Sepulcher',desc:'Premium · Raises the dead to fight for her.',lore:'Morwen does not throw skulls: she opens graves. Where a foe falls she plants a remain; where she plants, an ally rises and bites for her.',skill:'Sepulchral cortege: kill remains rise as allies (Premium native weapon).'}
  },
  mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy',arc:'Arsenal',fin:'Relics'},
  mdef:{
@@ -700,6 +706,7 @@ const DATA_EN={
   mzarza:{name:'Eternal Thorns',desc:'+8% bramble damage and longer thorns per level'},
   morb:{name:'Living Orbit',desc:'+8% moth damage and +6% radius per level'},
   marco:{name:'Millennial String',desc:'+8% bow damage, more arrows and −3% CD per level'},
+  mrito:{name:'Liturgy of Graves',desc:'+8% ally damage, +HP and −3% rite CD per level'},
   segundo_aliento:{name:'Second Wind',desc:'+1 extra revive per run (stacks with Spark of Life)'},
   corona_noche:{name:'Crown of Night',desc:'+8% damage and −4% damage taken per level'},
   reloj_bosque:{name:'Forest Clock',desc:'−8% skill cooldown per level'},
@@ -1124,6 +1131,9 @@ const CHAR_DRAW={
  nigromante:[g=>{gHood(g,'N');gFace(g,4,'N');for(let y=4;y<=8;y++)gR(g,4,8,y,'3');gS(g,5,5,'N');gS(g,7,5,'N');gS(g,6,8,'f');gR(g,2,10,9,'1');gS(g,2,9,'2');gS(g,10,9,'3');gRobe(g,{hem:'4'});gS(g,6,10,'3');gS(g,3,15,'.');gS(g,7,15,'.');gS(g,10,15,'.');gS(g,5,15,'3');
    gV(g,11,5,15,'w');gR(g,10,12,2,'S');gS(g,10,3,'B');gS(g,11,3,'S');gS(g,12,3,'B');gR(g,10,12,4,'s');gS(g,11,4,'S');gS(g,10,13,'F');gFeet(g)},
   {1:'#2e2440',2:'#4a3a6a',3:'#1a1428',4:'#5a8a6a',5:'#8ac8a0',6:'#2a4a3a',7:'#24182e',8:'#0b0c14',h:'#1a1428',H:'#3a2a52',F:'#c8c0d0',f:'#8a7a98',s:'#a69f8c'}],
+ sepulcraria:[g=>{gHood(g,'N');gFace(g,4,'N');for(let y=4;y<=8;y++)gR(g,4,8,y,'3');gS(g,5,5,'G');gS(g,7,5,'G');gS(g,6,8,'f');gR(g,2,10,9,'1');gS(g,2,9,'2');gS(g,10,9,'3');gRobe(g,{hem:'4'});gS(g,6,10,'G');gS(g,5,0,'Y');gS(g,7,0,'Y');gS(g,6,0,'W');
+   gV(g,11,4,15,'w');gR(g,10,12,2,'S');gS(g,11,2,'G');gS(g,10,3,'S');gS(g,12,3,'S');gR(g,10,12,4,'s');gS(g,11,4,'G');gS(g,10,13,'F');gFeet(g)},
+  {1:'#1a2a22',2:'#2a4a3a',3:'#0e1814',4:'#3aa860',5:'#7fe29a',6:'#1a4030',7:'#14241c',8:'#0b0c14',h:'#1a2a22',H:'#2a4a3a',F:'#c8e0d0',f:'#7a9888',s:'#a69f8c',G:'#7fe29a',Y:'#c8ffe0',W:'#e8fff4'}],
  alquimista:[g=>{gS(g,5,0,'h');gS(g,8,0,'H');gR(g,4,8,1,'h');gS(g,3,1,'h');gS(g,9,1,'H');gR(g,3,9,2,'h');gS(g,4,2,'H');gS(g,8,2,'H');gR(g,3,9,3,'h');gR(g,4,8,3,'Q');gS(g,5,3,'q');gS(g,7,3,'q');gFace(g,4);gV(g,3,4,6,'h');gV(g,9,4,6,'h');gShoulders(g);gRobe(g,{});gS(g,6,10,'F');
    gR(g,5,7,11,'4');gR(g,5,7,12,'4');gR(g,5,7,14,'4');gS(g,6,11,'5');gS(g,4,12,'T');gS(g,8,12,'T');gR(g,11,12,11,'i');gR(g,11,12,12,'N');gR(g,11,12,13,'N');gS(g,11,10,'i');gS(g,10,13,'F');gS(g,12,14,'i');gFeet(g)},
   {1:'#d0782a',2:'#e8a050',3:'#a8501c',4:'#735840',5:'#a07e58',6:'#4e3b2c',7:'#4e3b2c',8:'#2a1c14',h:'#735840',H:'#a07e58',q:'#8fd8f0',Q:'#555d74',i:'#c4fff2'}]
@@ -1168,7 +1178,7 @@ const GEM={s:sp(GEM_S),v:sp(GEM_S,{J:'#b07aff',i:'#f1ddff',j:'#5b3a99'}),l:sp(GE
 const ICON={heart:sp(HEART),skull:sp(SKULL),moon:sp(MOON),coin:sp(COIN),berry:sp(BERRY),spark:sp(I_SPARK),pulse:sp(I_PULSE),moth:FLY[0],
   dagger:sp(I_DAGGER),hoz:sp(I_HOZ),prisma:sp(I_PRISM),rayo:sp(I_BOLT),oil:sp(I_OIL),wick:sp(I_WICK),lens:sp(I_LENS),feather:sp(I_FEATHER),
   mirror:sp(I_MIRROR),tip:sp(I_TIP),eye:sp(I_EYE),heartwood:sp(HEART,{Z:'#a07e58',h:'#e0c27a',z:'#735840'}),sap:sp(I_SAP),boots:sp(I_BOOTS),
-  magnet:sp(I_MAGNET),safe:sp(I_SAFE),wound:sp(I_WOUND),chest:sp(CHEST),pouch:sp(POUCH),arco:sp(I_ARCO),fuego:sp(I_FUEGO),espada:sp(I_ESPADA),zarza:sp(I_ZARZA),luz:sp(I_LUZ),craneo:sp(I_CRANEO),frasco:sp(I_FRASCO)};
+  magnet:sp(I_MAGNET),safe:sp(I_SAFE),wound:sp(I_WOUND),chest:sp(CHEST),pouch:sp(POUCH),arco:sp(I_ARCO),fuego:sp(I_FUEGO),espada:sp(I_ESPADA),zarza:sp(I_ZARZA),luz:sp(I_LUZ),craneo:sp(I_CRANEO),frasco:sp(I_FRASCO),rito:sp(I_CRANEO,{W:'#c8ffe0',w:'#7fe29a',K:'#0e1814',e:'#3aa860'})};
 // Íconos ampliados para las tarjetas HTML de mejora.
 const ICON_URL={};
 function iconURL(k){if(ICON_URL[k])return ICON_URL[k];const H=typeof ICON_HI!=='undefined'&&ICON_HI[k],s=H||ICON[k],n=H?18:9,z=H?4:8,c=mk(n*z,n*z),g=c.getContext('2d');g.imageSmoothingEnabled=false;const x=((n-s.w)>>1)*z,y=((n-s.h)>>1)*z;const t=mk(n,n),tg=t.getContext('2d');tg.drawImage(s.base,(n-s.w)>>1,(n-s.h)>>1);if(s.em)tg.drawImage(s.em,(n-s.w)>>1,(n-s.h)>>1);
@@ -3152,7 +3162,8 @@ const CHARS=[
  {id:'druida',name:'Rowan, la Druida',price:250,sprite:NEWCH.druida.f,spritel:NEWCH.druida.l,hp:24,speedMul:1.0,fireRateMul:1.0,weapon:'zarza',bonus:{regen:.6},desc:'Controla el terreno con zarzas espinosas.',lore:'Rowan habla con las raíces y las raíces responden. Donde ella señala, la tierra se cubre de espinas hambrientas.',skill:'Savia viva: +6 de regeneración.',threat:1.1},
  {id:'clerica',name:'Hermana Serafina, la Clériga',price:300,sprite:NEWCH.clerica.f,spritel:NEWCH.clerica.l,hp:18,speedMul:.95,fireRateMul:1.0,weapon:'luz',bonus:{regen:.2},desc:'Haces de luz sagrada que atraviesan todo.',lore:'Hermana Serafina cree que la luz es una promesa. Sus rayos perforan las sombras en línea recta y sin piedad.',skill:'Bendición: +2 de regeneración.',threat:1.02},
  {id:'nigromante',name:'Malakar, el Nigromante',price:400,sprite:NEWCH.nigromante.f,spritel:NEWCH.nigromante.l,hp:16,speedMul:.95,fireRateMul:1.0,weapon:'craneo',bonus:{},desc:'Cráneos que persiguen a sus presas.',lore:'Malakar le devolvió el aliento a las calaveras del bosque. Ahora lo siguen, y cazan por él.',skill:'Pacto de huesos: sus cráneos persiguen enemigos.',threat:1.04},
- {id:'alquimista',name:'Paracelso, el Alquimista',price:500,sprite:NEWCH.alquimista.f,spritel:NEWCH.alquimista.l,hp:15,speedMul:1.0,fireRateMul:1.0,weapon:'frasco',bonus:{},desc:'Frascos explosivos y charcos tóxicos.',lore:'Paracelso mezcla lo que no debe mezclarse. A veces explota en su cara, pero casi siempre en la de los demás.',skill:'Mezcla inestable: sus frascos dejan veneno.',threat:1.04}
+ {id:'alquimista',name:'Paracelso, el Alquimista',price:500,sprite:NEWCH.alquimista.f,spritel:NEWCH.alquimista.l,hp:15,speedMul:1.0,fireRateMul:1.0,weapon:'frasco',bonus:{},desc:'Frascos explosivos y charcos tóxicos.',lore:'Paracelso mezcla lo que no debe mezclarse. A veces explota en su cara, pero casi siempre en la de los demás.',skill:'Mezcla inestable: sus frascos dejan veneno.',threat:1.04},
+ {id:'sepulcraria',name:'Morwen, la Sepulcraria',price:650,sprite:NEWCH.sepulcraria.f,spritel:NEWCH.sepulcraria.l,hp:13,speedMul:1.02,fireRateMul:1.0,weapon:'rito',bonus:{},desc:'Premium · Revive muertos que pelean por ella.',lore:'Morwen no lanza cráneos: abre fosas. Donde cae un enemigo, ella siembra un resto; donde siembra, nace un aliado que muerde por ella.',skill:'Cortejo sepulcral: restos de kills se levantan como aliados (arma nativa Premium).',threat:1.12,premium:1}
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
@@ -3204,6 +3215,7 @@ const MDEF={
   mzarza:{cat:'arc',name:'Espinas eternas',icon:'zarza',max:5,base:190,weapon:'zarza',desc:'+8% daño y zarzas más duraderas por nivel'},
   morb:{cat:'arc',name:'Órbita viva',icon:'moth',max:5,base:190,weapon:'orb',desc:'+8% daño y +6% radio de las polillas por nivel'},
   marco:{cat:'arc',name:'Cuerda de milenio',icon:'arco',max:5,base:190,weapon:'arco',desc:'+8% daño, más flechas y −3% CD del arco por nivel'},
+  mrito:{cat:'arc',name:'Liturgia de fosas',icon:'rito',max:5,base:220,weapon:'rito',desc:'+8% daño de aliados, +HP y −3% CD del rito por nivel'},
   // Reliquias: sinks carísimos (endgame). No afectan el progreso del principiante.
   segundo_aliento:{cat:'fin',name:'Segundo aliento',icon:'spark',max:1,base:1200,desc:'+1 resurrección extra por partida (se suma a Chispa de vida)'},
   corona_noche:{cat:'fin',name:'Corona de la noche',icon:'moon',max:2,base:1500,desc:'+8% de daño y −4% de daño recibido por nivel'},
@@ -3305,7 +3317,7 @@ function resetGame(){
 player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:0,dx:0,dy:0,ax:1,ay:0,spr:ch.sprite[0],charSpeedMul:ch.speedMul*MM.spd,charFireRateMul:ch.fireRateMul*MM.rate,charRegen:(ch.bonus.regen||0)+MM.regen,charSparkMul:ch.bonus.sparkDmg||1};
 gear={w:[],p:[]};recalc();
 addWeapon(ch.weapon||'spark');
-  enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];
+  enemies=[];bullets=[];rings=[];bolts=[];strikes=[];patches=[];lobs=[];pickups=[];particles=[];numbers=[];resetSepul();
   {const MP=curMap(),bt=MP.bossT;
   // Hitos de asedio: 3′ trash · 6′ élites · 9′ jefes · jefe final a bossT · última marea al matarlo.
   events=[
@@ -3381,7 +3393,7 @@ function cloneFire(e,d,dx,dy){
   else if(w==='fuego'){eshots.push({x:e.x,y:e.y-2,vx:ux*58,vy:uy*58,life:2.6,dmg:dm*1.15,col:'#ff6a3a',r:7,boom:30})}
   else if(w==='frasco'){eshots.push({x:e.x,y:e.y-2,vx:ux*70,vy:uy*70,life:2.1,dmg:dm,col:'#5fe08a',r:6,boom:34})}
   else if(w==='luz'){for(let i=0;i<4;i++)eshots.push({x:e.x+Math.cos(a)*i*10,y:e.y-2+Math.sin(a)*i*10,vx:ux*160,vy:uy*160,life:1.1,dmg:dm*.7,col:'#ffe2a8',r:5})}
-  else if(w==='craneo'){eshots.push({x:e.x,y:e.y-2,vx:ux*70,vy:uy*70,life:3.4,dmg:dm*.9,col:'#c49aff',r:6,chase:1})}
+  else if(w==='craneo'||w==='rito'||w==='legion_umbral'){eshots.push({x:e.x,y:e.y-2,vx:ux*70,vy:uy*70,life:3.4,dmg:dm*.9,col:w==='rito'||w==='legion_umbral'?'#7fe29a':'#c49aff',r:6,chase:1})}
   else if(w==='pulse'||w==='espada'){if(d<58&&player.inv<=0)hurtPlayer(dm*1.05);for(let i=0;i<10;i++){const ang=i/10*TAU;addP(e.x,e.y,Math.cos(ang)*70,Math.sin(ang)*70,.28,w==='espada'?'#c8d0e0':'#c49aff',0,1)}}
   else if(w==='zarza'){const px=player.x+rand(-16,16),py=player.y+rand(-12,12);for(let i=0;i<8;i++)addP(px,py,rand(-25,25),rand(-35,-5),.4,'#3a8a4a',40,1);if(Math.hypot(player.x-px,player.y-py)<26&&player.inv<=0)hurtPlayer(dm*.7)}
   else{eshots.push({x:e.x,y:e.y-2,vx:ux*100,vy:uy*100,life:2.1,dmg:dm,col:'#ffd060',r:5})} // spark / default
@@ -3392,7 +3404,7 @@ function cloneSkillBurst(e,d,dx,dy){
   else if(w==='arco'||id==='elfa'||id==='cazador'){for(let i=0;i<10;i++){const ang=a+(i-4.5)*.1;eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*155,vy:Math.sin(ang)*155,life:1.3,dmg:dm*.55,col:'#7fe29a',r:5})}}
   else if(w==='fuego'||id==='maga'){const tx=player.x+rand(-24,24),ty=player.y+rand(-18,18);for(let i=0;i<12;i++)addP(tx,ty,rand(-40,40),rand(-50,10),.35,'#ff6a3a',0,1);if(Math.hypot(player.x-tx,player.y-ty)<36&&player.inv<=0)hurtPlayer(dm)}
   else if(w==='frasco'||id==='alquimista'||id==='capitan'){const tx=player.x+rand(-20,20),ty=player.y+rand(-16,16);for(let i=0;i<14;i++)addP(tx,ty,rand(-45,45),rand(-45,45),.3,'#5fe08a',0,1);if(Math.hypot(player.x-tx,player.y-ty)<40&&player.inv<=0)hurtPlayer(dm)}
-  else if(w==='craneo'||id==='nigromante'){for(let i=0;i<3;i++){const ang=a+(i-1)*.35;eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*65,vy:Math.sin(ang)*65,life:3.2,dmg:dm*.7,col:'#c49aff',r:6,chase:1})}}
+  else if(w==='craneo'||id==='nigromante'||w==='rito'||id==='sepulcraria'||w==='legion_umbral'){for(let i=0;i<3;i++){const ang=a+(i-1)*.35;eshots.push({x:e.x,y:e.y-2,vx:Math.cos(ang)*65,vy:Math.sin(ang)*65,life:3.2,dmg:dm*.7,col:(id==='sepulcraria'||w==='rito'||w==='legion_umbral')?'#7fe29a':'#c49aff',r:6,chase:1})}}
   else if(w==='pulse'||w==='espada'||id==='caballero'||id==='guardian'||id==='preso'||id==='minero'){if(d<75&&player.inv<=0)hurtPlayer(dm*1.1);for(let i=0;i<14;i++){const ang=i/14*TAU;addP(e.x,e.y,Math.cos(ang)*90,Math.sin(ang)*90,.32,'#c49aff',0,1)}}
   else if(id==='druida'||w==='zarza'){for(let k=0;k<3;k++){const px=player.x+rand(-28,28),py=player.y+rand(-22,22);for(let i=0;i<6;i++)addP(px,py,rand(-20,20),rand(-30,-5),.35,'#3a8a4a',40,1);if(Math.hypot(player.x-px,player.y-py)<24&&player.inv<=0)hurtPlayer(dm*.55)}}
   else{if(d<70&&player.inv<=0)hurtPlayer(dm*.9);for(let i=0;i<12;i++){const ang=i/12*TAU;addP(e.x,e.y,Math.cos(ang)*80,Math.sin(ang)*80,.3,'#ffe2a8',0,1)}}
@@ -3579,6 +3591,7 @@ const FORM_COLS={
  druida:['#2f8a4a','#5fd07a','#b6f5c4','#e0ffe8','#ffffff'],
  clerica:['#c8a060','#ffe2a8','#fff6cf','#ffffff','#ffffff'],
  nigromante:['#7a50b0','#c49aff','#e0c8ff','#f4e8ff','#ffffff'],
+ sepulcraria:['#2a4a3a','#3aa860','#7fe29a','#c8ffe0','#ffffff'],
  alquimista:['#3aa860','#7fe29a','#b6f5c4','#e8ffe0','#ffffff'],
  circe:['#8a40c0','#c49aff','#e0c8ff','#f4e8ff','#ffffff'],
  cazador:['#6a80b0','#9ab0d8','#d0dcff','#e8f0ff','#ffffff'],
@@ -4341,6 +4354,7 @@ const SKILLS={
  nigromante:{ic:'craneo',cd:24,n:['Marca de muerte','Death mark'],d:['Hiere a todos los enemigos en pantalla','Hurts every enemy on screen'],fn(){
    for(const e of enemies.slice()){if(e.dead||e.brk)continue;if(Math.hypot(e.x-player.x,e.y-player.y)<Math.max(W,H)*.6)damageEnemy(e,e.boss?e.maxHp*.04:e.maxHp*.22,0,0)}ringHit(90,0,'violet',0)}},
  alquimista:{ic:'frasco',cd:14,n:['Lluvia de frascos','Flask rain'],d:['Explosiones sobre los enemigos cercanos','Explosions on nearby enemies'],fn(){const ts=nearestTargets(4,220);if(!ts.length)explode(player.x,player.y,40,45,'violet');for(const e of ts)explode(e.x,e.y,38,45,'violet')}},
+ sepulcraria:{ic:'rito',cd:21,n:['Levantamiento','Uprising'],d:['Revive restos cercanos y enfurece a tu cortejo','Revives nearby remains and frenzies your cortege'],fn(){sepulSkill()}},
  // Personajes de Pesadilla: cada uno con su propia habilidad (antes caían en la de la farolera).
  circe:{ic:'moon',cd:16,n:['Hechizo del aquelarre','Coven hex'],d:['Onda que hiere y aleja, invulnerable breve y más daño','A wave that hurts and pushes, brief invulnerability and more damage'],fn(){ringHit(80,35,'violet',220);player.inv=Math.max(player.inv,.7);buffs.dmg=Math.max(buffs.dmg,8);recalc()}},
  cazador:{ic:'arco',cd:12,n:['Ráfaga certera','Deadly volley'],d:['Abanico de virotes perforantes hacia el enemigo más cercano','A fan of piercing bolts toward the nearest enemy'],fn(){
@@ -4652,6 +4666,11 @@ Object.assign(TR,{
  'formName.alquimista.3':['Paracelso, el Elixir Vivo','Paracelsus, the Living Elixir'],
  'formName.alquimista.4':['Paracelso, el Alquimista Radiante','Paracelsus, the Radiant Alchemist'],
  'formName.alquimista.5':['Paracelso, el Magnum Opus','Paracelsus, the Magnum Opus'],
+ 'formName.sepulcraria.1':['Morwen, la que Despierta','Morwen, the Raiser'],
+ 'formName.sepulcraria.2':['Morwen, la de la Fosa','Morwen, of the Grave'],
+ 'formName.sepulcraria.3':['Morwen, la Cortejera','Morwen, the Cortege'],
+ 'formName.sepulcraria.4':['Morwen, la Sepulcraria Radiante','Morwen, the Radiant Sepulcher'],
+ 'formName.sepulcraria.5':['Morwen, la Reina del Umbral','Morwen, Queen of the Threshold'],
  'card.form':['Ascender forma','Ascend form'],
  'card.formTag':['FORMA','FORM'],
  'card.formDesc':['Crecimiento general del campeón: más poder, presencia y supervivencia','General champion growth: more power, presence and survivability'],
@@ -4802,7 +4821,7 @@ function damageEnemy(e,dmg,kx,ky){
 function kill(e){
   if(e.brk){breakBrk(e);return}
   if(e.prey||e.id===preyId)preyReward(e);
-  e.dead=true;kills++;noteKillDrought();mqProg('kill');if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
+  e.dead=true;kills++;noteKillDrought();mqProg('kill');if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();dropRemain(e);if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(e.climax){
@@ -4819,6 +4838,94 @@ function kill(e){
   else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+4,e.y,K.xp,1);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});if(Math.random()<.22)dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
   else{dropGem(e.x,e.y,(e.kid?K.xp*.4:K.xp)*rewardPressure(K)*(e.fuseXp||1));addCoins(e.kid?KILL_COIN*.4:KILL_COIN*(e.fuseTier?1+.2*e.fuseTier:1));if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<Math.min(.55,K.coin[0]*1.15*MM.luck))pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.004*MM.berry)dropBerry(e.x,e.y)}
 }
+
+
+/* ---------- Premium · Sepulcraria: restos + aliados ---------- */
+let allies=[],remains=[];
+function ritoParams(){const w=getW('rito')||getW('legion_umbral');return w?w.p:null}
+function canSepul(){return selectedChar==='sepulcraria'||!!ritoParams()}
+function remainTier(e){if(e.boss||(e.K&&e.K.final))return 2;if(e.K&&(e.K.elite||e.K.jefe||e.fuseTier))return 1;return 0}
+function dropRemain(e){
+  if(!canSepul()||!e||e.brk||e.clone||e.kid)return;
+  const p=ritoParams(),chance=(e.boss||(e.K&&e.K.final))?.55:(e.K&&(e.K.elite||e.K.jefe||e.fuseTier))?.4:.24;
+  if(Math.random()>chance)return;
+  const life=(p&&p.remainLife)||7.5;
+  remains.push({x:e.x,y:e.y,t:0,life,tier:remainTier(e),kind:e.kind,frames:e.frames,r:Math.max(4,(e.r||5)*.85),baseHp:e.maxHp||20,baseDmg:e.dmg||4,col:(e.K&&e.K.col)||['#7fe29a','#3aa860','#1a4030']});
+  if(remains.length>48)remains.shift();
+}
+function nearestRemain(range){
+  let best=null,bd=range*range;
+  for(const r of remains){if(r.dead)continue;const dx=r.x-player.x,dy=r.y-player.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=r}}
+  return best;
+}
+function spawnAllyFrom(r,p,force){
+  if(!r||!player)return null;
+  const cap=Math.max(1,(p&&p.cap)||2);
+  while(allies.filter(a=>!a.dead).length>=cap){const old=allies.find(a=>!a.dead);if(!old)break;old.dead=true;old.hp=0}
+  const tier=r.tier|0,hpMul=(p&&p.allyHp)||.24,dmgMul=(p&&p.allyDmg)||.42,life=(p&&p.allyLife)||14;
+  const a={x:r.x,y:r.y,r:r.r,hp:Math.max(6,Math.round(r.baseHp*hpMul*(1+tier*.25)*(1+charForm*.06))),maxHp:0,dmg:Math.max(2,r.baseDmg*dmgMul*(1+tier*.2)*((p&&p.dmg)||7)/7*(stats?stats.dmg:1)*(1+charForm*.08)),life,maxLife:life,t:0,cd:0,frenzy:0,tier,frames:r.frames,kind:r.kind,col:r.col,dead:false,flash:0,face:1,chain:(p&&p.chain)||0};
+  a.maxHp=a.hp;allies.push(a);r.dead=true;
+  for(let i=0;i<10;i++)addP(a.x+rand(-4,4),a.y+rand(-4,4),rand(-20,20),rand(-40,-8),rand(.3,.55),i%2?'#7fe29a':'#c8ffe0',-20,1);
+  return a;
+}
+function ritoFire(w,p,withSkulls){
+  const range=(p.range||150)*stats.area,n=Math.max(1,p.resurrect||1)+(p.amount>1?p.amount-1:0);
+  let raised=0;
+  for(let i=0;i<n;i++){const r=nearestRemain(range);if(!r)break;if(spawnAllyFrom(r,p))raised++}
+  if(withSkulls||p.skull){
+    const sn=p.amount+stats.amount,ts=withBrk(w,nearestTargets(sn,Math.max(W,H)*.6),sn,3);
+    if(ts.length){for(let i=0;i<sn;i++){const t=ts[i%ts.length],a=Math.atan2(t.y-player.y,t.x-player.x)+rand(-.7,.7);shoot('skull',player.x,player.y,a,p.speed*stats.pspd,p.life,p.dmg,p.pierce,{r:3.5})}}
+  }
+  if(!raised&&!(withSkulls||p.skull))return false;
+  SFX.play(raised?'evolve':'spark');
+  if(raised){rings.push({t:0,dur:.28,R:40+raised*8,dmg:0,kb:40,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true})}
+  return true;
+}
+function sepulSkill(){
+  const p=ritoParams()||{cap:3,allyLife:14,allyHp:.24,allyDmg:.42,remainLife:7.5,range:160,resurrect:3,chain:0,dmg:7};
+  let n=0;const sorted=remains.filter(r=>!r.dead).map(r=>({r,d:(r.x-player.x)**2+(r.y-player.y)**2})).sort((a,b)=>a.d-b.d);
+  for(const o of sorted){if(n>=3)break;if(o.d>180*180)continue;if(spawnAllyFrom(o.r,Object.assign({},p,{cap:(p.cap||2)+2})))n++}
+  for(const a of allies){if(a.dead)continue;a.frenzy=Math.max(a.frenzy,4);a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.2))}
+  ringHit(90,18,'mint',160);player.inv=Math.max(player.inv,.45);
+  toast(t('sepul.skillT'),n?tf('sepul.skillD',{n}):t('sepul.skillEmpty'));
+}
+function updateRemains(dt){
+  for(const r of remains){r.t+=dt;r.life-=dt;if(r.life<=0)r.dead=true}
+  if(remains.some(r=>r.dead))remains=compact(remains,r=>!r.dead);
+}
+function updateAllies(dt){
+  if(!allies.length)return;
+  for(const a of allies){
+    if(a.dead)continue;
+    a.t+=dt;a.life-=dt;a.flash=Math.max(0,a.flash-dt);a.frenzy=Math.max(0,a.frenzy-dt);a.cd-=dt;
+    if(a.life<=0||a.hp<=0){a.dead=true;if(a.chain){remains.push({x:a.x,y:a.y,t:0,life:4,tier:0,kind:a.kind,frames:a.frames,r:a.r*.9,baseHp:a.maxHp*.6,baseDmg:a.dmg*.7,col:a.col});if(remains.length>48)remains.shift()}
+      for(let i=0;i<6;i++)addP(a.x,a.y,rand(-30,30),rand(-40,-5),.35,'#7fe29a',40,1);continue}
+    let tg=null,bd=1e12;for(const e of enemies){if(e.dead||e.brk)continue;const dx=e.x-a.x,dy=e.y-a.y,d=dx*dx+dy*dy;if(d<bd){bd=d;tg=e}}
+    const spd=(38+a.tier*6)*(a.frenzy>0?1.45:1)*(1+charForm*.04);
+    if(tg){const dx=tg.x-a.x,dy=tg.y-a.y,d=Math.hypot(dx,dy)||1;a.face=dx<0?-1:1;a.x+=dx/d*spd*dt;a.y+=dy/d*spd*dt;
+      if(d<a.r+tg.r+2&&a.cd<=0){const mul=a.frenzy>0?1.55:1;damageEnemy(tg,a.dmg*mul,dx/d*25,dy/d*25);a.cd=.45-(a.frenzy>0?.12:0);a.flash=.1;a.hp-=Math.max(1,Math.round(tg.dmg*.12));}
+    }else if(player){const dx=player.x-a.x,dy=player.y-a.y,d=Math.hypot(dx,dy)||1;if(d>28){a.x+=dx/d*spd*.7*dt;a.y+=dy/d*spd*.7*dt}}
+    // Enemigos rozan al aliado
+    query(a.x,a.y,a.r+2,e=>{if(e.brk||e.dead)return;const dx=e.x-a.x,dy=e.y-a.y,rr=e.r+a.r;if(dx*dx+dy*dy<rr*rr){a.hp-=Math.max(1,e.dmg*.35*dt*8);a.flash=.08}});
+  }
+  if(allies.some(a=>a.dead))allies=compact(allies,a=>!a.dead);
+}
+function drawRemains(ox,oy){
+  for(const r of remains){if(r.dead)continue;const x=Math.round(r.x-ox),y=Math.round(r.y-oy+Math.sin(r.t*5));if(x<-10||y<-10||x>W+10||y>H+10)continue;
+    const pulse=.5+.5*Math.sin(r.t*6);vc.globalAlpha=.45+.35*pulse;vc.fillStyle=r.tier>=2?'#ffe27a':r.tier?'#c49aff':'#7fe29a';vc.fillRect(x-2,y-1,5,3);vc.fillRect(x-1,y-2,3,5);vc.globalAlpha=1;
+    if(ICON.rito){vc.globalAlpha=.7;vc.drawImage(ICON.rito.base,x-3,y-4);vc.globalAlpha=1}}
+}
+function drawAllies(ox,oy){
+  const vs=mobVis();
+  for(const a of allies){if(a.dead)continue;const bob=Math.sin(a.t*7)*1.2;let fr=a.frames?a.frames[((a.t*6)|0)&1]:null;
+    if(fr){const fw=fr.w*vs*.92,fh=fr.h*vs*.92,dx=Math.round(a.x-ox-fw/2),dy=Math.round(a.y-oy-fh/2+bob);
+      vc.globalAlpha=.75;vc.drawImage(a.flash>0?(fr.white||fr.base):fr.base,dx,dy,fw,fh);vc.globalAlpha=1;
+      vc.globalAlpha=.35;vc.fillStyle='#7fe29a';vc.fillRect(dx-1,dy-3,fw+2,2);vc.globalAlpha=1;
+      if(a.frenzy>0){vc.globalAlpha=.4;vc.fillStyle='#c8ffe0';for(let i=0;i<6;i++){const ang=a.t*4+i;vc.fillRect(Math.round(a.x-ox+Math.cos(ang)*10),Math.round(a.y-oy+Math.sin(ang)*7),2,2)}vc.globalAlpha=1}
+    }else{const x=Math.round(a.x-ox),y=Math.round(a.y-oy+bob);vc.fillStyle=a.flash>0?'#ffffff':'#7fe29a';vc.fillRect(x-3,y-4,7,7);vc.fillStyle='#0e1814';vc.fillRect(x-1,y-2,2,2);vc.fillRect(x+1,y-2,2,2)}
+  }
+}
+function resetSepul(){allies=[];remains=[]}
 
 /* ---------- Arsenal: armas con niveles, pasivos y evoluciones ---------- */
 // Como en los survivors: al subir de nivel elegís 1 de 3 mejoras. Las armas llegan a nivel 8,
@@ -4888,6 +4995,10 @@ const WDEF={
     base:{dmg:9,cd:2.6,amount:1,radius:18,puddle:2.2,pdmg:3},
     ups:[['Explosión +12%',p=>p.radius*=1.12],['+5 de daño',p=>p.dmg+=5],['+1 frasco',p=>p.amount++],['El charco dura 0,8 s más',p=>p.puddle+=.8],['+3 de daño del charco',p=>p.pdmg+=3],['+1 frasco',p=>p.amount++],['Explosión +12%',p=>p.radius*=1.12]],
     evo:{need:'aceite',name:'Elixir letal',desc:'Frascos más grandes con charcos fuertes',fx:p=>{p.amount++;p.radius*=1.2;p.pdmg*=1.5;p.puddle*=1.3}}},
+  rito:{ex:1,charOnly:1,name:'Rito de huesos',icon:'rito',tag:'Premium · Revive restos de enemigos como aliados que pelean por vos',
+    base:{dmg:7,cd:2.4,amount:1,cap:2,allyLife:14,allyHp:.24,allyDmg:.42,remainLife:7.5,range:150,resurrect:1,chain:0},
+    ups:[['+1 aliado máximo',p=>p.cap++],['Aliados +18% HP',p=>p.allyHp*=1.18],['Restos duran 2 s más',p=>p.remainLife+=2],['+1 aliado máximo',p=>p.cap++],['CD del rito −12%',p=>p.cd*=.88],['Aliados +20% daño',p=>p.allyDmg*=1.2],['+1 aliado máximo',p=>p.cap++]],
+    evo:{need:'savia',name:'Cortejo sepulcral',desc:'Más cupo, aliados más duros y dejan un resto débil al morir',fx:p=>{p.cap+=1;p.allyHp*=1.2;p.allyDmg*=1.15;p.allyLife+=4;p.chain=1;p.cd*=.88}}},
   // Capa 2 · uniones (no salen sueltas; reemplazan 2 evos).
   juicio_meteorico:{combo:1,name:'Juicio meteórico',icon:'luz',tag:'Haz sagrado que detona al final del alcance',
     base:{dmg:18,cd:1.75,amount:1,length:140,width:7,pierceMax:5,boom:34},ups:[],
@@ -4900,14 +5011,18 @@ const WDEF={
     evo:{need:null,name:'Tormenta de agujas',desc:'Abanico denso que atraviesa',fx:p=>{p.amount+=1;p.cd*=.92}}},
   aura_viviente:{combo:1,name:'Aura viviente',icon:'moth',tag:'Polillas + pulso; cura solo al frente (no es seguro 360°)',
     base:{dmg:9,cd:2.35,amount:3,radius:30,spin:3.0,big:1,heal:1,healCone:1,pulseR:48},ups:[],
-    evo:{need:null,name:'Aura viviente',desc:'Polillas + pulso curativo frontal',fx:p=>{p.dmg*=1.08;p.radius*=1.06}}}
+    evo:{need:null,name:'Aura viviente',desc:'Polillas + pulso curativo frontal',fx:p=>{p.dmg*=1.08;p.radius*=1.06}}},
+  legion_umbral:{combo:1,name:'Legión del umbral',icon:'rito',tag:'Premium · Cráneos cazadores + rito: aliados y calaveras a la vez',
+    base:{dmg:8,cd:1.7,amount:3,speed:100,life:2.4,pierce:1,cap:4,allyLife:16,allyHp:.28,allyDmg:.48,remainLife:8.5,range:170,resurrect:1,chain:1,skull:1},ups:[],
+    evo:{need:null,name:'Legión del umbral',desc:'Cráneos + cortejo sepulcral',fx:p=>{p.dmg*=1.06;p.cap+=1}}}
 };
 // Recetas de unión: ambas armas deben estar evolucionadas.
 const COMBOS={
   juicio_meteorico:{need:['luz','fuego']},
   cielo_roto:{need:['spark','rayo']},
   tormenta_agujas:{need:['dagger','arco']},
-  aura_viviente:{need:['pulse','orb']}
+  aura_viviente:{need:['pulse','orb']},
+  legion_umbral:{need:['rito','craneo']}
 };
 const PDEF={
   aceite:{name:'Aceite de farol',icon:'oil',max:5,desc:'+10% de daño en todas tus armas'},
@@ -4942,6 +5057,7 @@ function applyWeaponMastery(wid,p){
   else if(wid==='zarza'){p.dmg*=1+.08*lv;p.dur=(p.dur||1)*(1+.08*lv);if(lv>=3)p.amount=(p.amount||1)+1}
   else if(wid==='orb'){p.dmg*=1+.08*lv;p.radius*=1+.06*lv;if(lv>=3)p.amount=(p.amount||1)+1}
   else if(wid==='arco'){p.dmg*=1+.08*lv;p.cd*=Math.pow(.97,lv);if(lv>=3)p.amount=(p.amount||1)+1}
+  else if(wid==='rito'||wid==='legion_umbral'){p.dmg*=1+.08*lv;p.allyHp=(p.allyHp||.24)*(1+.08*lv);p.allyDmg=(p.allyDmg||.42)*(1+.08*lv);p.cd*=Math.pow(.97,lv);if(lv>=3)p.cap=(p.cap||2)+1}
 }
 function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1&&i<d.ups.length;i++)d.ups[i][1](p);if(w.evo&&d.evo&&d.evo.fx)d.evo.fx(p);applyWeaponMastery(w.id,p);return p}
 function masteryUnlocked(d){if(!d.weapon)return true;if(meta.found[d.weapon])return true;return CHARS.some(c=>c.weapon===d.weapon&&meta.chars[c.id])}
@@ -4954,7 +5070,7 @@ function recalc0(){
 
 function nearestTargets(n,range){const out=[],r2=range*range;for(const e of enemies){if(e.dead)continue;const dx=e.x-player.x,dy=e.y-player.y,d=dx*dx+dy*dy;if(d>r2)continue;if(out.length<n){out.push([d,e]);out.sort((a,b)=>a[0]-b[0])}else if(d<out[n-1][0]){out[n-1]=[d,e];out.sort((a,b)=>a[0]-b[0])}}return out.map(o=>o[1])}
 // Roles: facing = cono de mira · aura = órbita/pulso · chaos = random / homing suelto.
-const WROLE={spark:'facing',dagger:'facing',arco:'facing',fuego:'facing',espada:'facing',pico:'facing',luz:'facing',hoz:'facing',tormenta_agujas:'facing',juicio_meteorico:'facing',cielo_roto:'facing',prisma:'chaos',rayo:'chaos',zarza:'chaos',frasco:'chaos',craneo:'chaos',pulse:'aura',orb:'aura',aura_viviente:'aura'};
+const WROLE={spark:'facing',dagger:'facing',arco:'facing',fuego:'facing',espada:'facing',pico:'facing',luz:'facing',hoz:'facing',tormenta_agujas:'facing',juicio_meteorico:'facing',cielo_roto:'facing',prisma:'chaos',rayo:'chaos',zarza:'chaos',frasco:'chaos',craneo:'chaos',rito:'chaos',legion_umbral:'chaos',pulse:'aura',orb:'aura',aura_viviente:'aura'};
 function aimDir(){if(player&&player.moving&&(Math.abs(player.ax)+Math.abs(player.ay))>.08)return Math.atan2(player.ay,player.ax);return (player&&player.face<0)?Math.PI:0}
 // Mitad del cono en radianes (±half). Math.PI = cobertura total. Reliquia omni anula el cono.
 function aimHalf(){if(RX&&RX.omni)return Math.PI;const c=DR().aimCone;return c==null?Math.PI:c}
@@ -5084,6 +5200,8 @@ const FIRE={
     for(let i=0;i<n;i++){const e=vis.length?vis[(Math.random()*vis.length)|0]:bb[0];lobs.push({x0:player.x,y0:player.y,x1:e.x+rand(-5,5),y1:e.y+rand(-5,5),t:0,dur:.55,dmg:p.dmg,rad:p.radius*stats.area,pud:p.puddle,pdmg:p.pdmg})}
     SFX.play('dagger');return true;
   },
+  rito(w,p){return ritoFire(w,p,false)},
+  legion_umbral(w,p){return ritoFire(w,p,true)},
   pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area,dmg:p.dmg,kb:70*(DR().pulseKb||1),hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0,healCone:p.healCone?1:0});SFX.play('pulse');return true},
   juicio_meteorico(w,p){
     const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrkInCone(1,p.length);if(bb.length)ts.push(bb[0])}
@@ -5240,6 +5358,7 @@ function levelUp(){
 // Armas ajenas (exclusivas o nativas de otro personaje): peso muy bajo al ofrecerlas.
 function offerWeaponWt(id){
   const mine=CHARS.find(c=>c.id===selectedChar);
+  if(isCharOnly(id)){const c=charOf(id);return (c&&c.id===selectedChar)?2:0}
   if(mine&&mine.weapon===id)return 2;
   if(isExcl(id)||CHARS.some(c=>c.weapon===id&&c.id!==selectedChar))return .3;
   return 2;
@@ -5259,7 +5378,7 @@ function buildChoices(chest){
   const evo=[],pool=[],combos=comboOffers(),offerForm=canOfferForm(chest);
   for(const w of gear.w){if(w.evo||(WDEF[w.id]&&WDEF[w.id].combo))continue;if(w.lv>=WMAX){const need=WDEF[w.id].evo&&WDEF[w.id].evo.need;if(need&&pLv(need)>0)evo.push({type:'evo',id:w.id})}else pool.push({type:'w',id:w.id,wt:3})}
   for(const p of gear.p)if(p.lv<PDEF[p.id].max)pool.push({type:'p',id:p.id,wt:2.2});
-  if(gear.w.length<MAXW)for(const id in WDEF)if(!WDEF[id].combo&&!getW(id)&&isUnlocked(id))pool.push({type:'w',id,wt:offerWeaponWt(id)});
+  if(gear.w.length<MAXW)for(const id in WDEF){const wt=offerWeaponWt(id);if(!WDEF[id].combo&&!getW(id)&&isUnlocked(id)&&wt>0)pool.push({type:'w',id,wt})}
   if(gear.p.length<MAXP)for(const id in PDEF)if(!getP(id)&&isUnlocked(id))pool.push({type:'p',id,wt:1.6});
   // Evos: peso sesgado por dificultad (Fácil más evoluciones).
   const eb=DR().evoBias||1;
@@ -5421,7 +5540,7 @@ function update(dt){
   if(!climaxPhase){spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}}
   else spawnAcc=0;
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
-  updateEnemies(dt);updateEShots(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();fuseTick(dt);guardTick(dt);
+  updateEnemies(dt);updateEShots(dt);updateRemains(dt);updateAllies(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();fuseTick(dt);guardTick(dt);
   if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg,{contact:1});if(state!=='playing')return}}
   weapons(dt);
   enemies=compact(enemies,e=>!e.dead);brks=compact(brks,b=>!b.dead);
@@ -5656,6 +5775,8 @@ function render(){
   for(const rg of rings)if(rg.cur)addLight(rg.x-ox,rg.y-oy,rg.cur+18,.5*(1-Math.min(1,rg.t/(rg.dur+.15))));
   const orbs=orbPositions();for(const o of orbs)addLight(o[0]-ox,o[1]-oy,22,.55);
   let wl=0;for(const e of gList)if(e.K&&e.K.glow&&wl++<40)addLight(e.x-ox,e.y-oy,18,.4);
+  for(const a of allies){if(!a.dead)addLight(a.x-ox,a.y-oy,16+a.tier*4,.4+(a.frenzy>0?.25:0))}
+  for(const r of remains){if(!r.dead)addLight(r.x-ox,r.y-oy,12,.3)}
   for(const e of gList)if(e.K&&(e.fuseFlash>0||(e.fuseAcc||0)>.2))addLight(e.x-ox,e.y-oy,28+(e.fuseFlash>0?22:e.fuseAcc*16),.55+(e.fuseFlash>0?.35:0));
   const dark=(state==='menu'?.52:.4+.18*Math.min(1,elapsed/curMap().bossT))+curMap().dark+curDiff().dark+WX.dark+(50-CFG.bright)/50*.12;
   drawLights(gLights,dark);drawWeather();
@@ -5683,6 +5804,7 @@ function render(){
     drawSpr(s,x-(s.w>>1),y-(s.h>>1),vs);
     if(((p.t*1.3)%2)<.1){vc.fillStyle='#ffffff';vc.fillRect(x,y-(s.h>>1)-1,1,1)}
   }
+  drawRemains(ox,oy);drawAllies(ox,oy);
   drawPOIs(ox,oy);drawMerchant(ox,oy);
   // Chispas, pulsos y polillas
   for(const bl of bullets){
@@ -6250,6 +6372,12 @@ ICON.pico=sp([".WWWW..","W...oW.","....o.W","...o...","..o....",".o.....","o....
 WDEF.pico=Object.assign({},WDEF.espada,{name:'Golpe de pico',icon:'pico',tag:'Un golpe de pico en arco, cuerpo a cuerpo, delante tuyo',base:{dmg:20,cd:1.3,radius:28,arc:1.9},
  evo:{need:'corazon',name:'Sismo de mina',desc:'Un golpe en círculo que parte la roca',fx:p=>{p.arc=TAU;p.radius*=1.15;p.dmg*=1.25;p.cd*=.85}}});
 DATA_EN.wdef.pico={name:'Pickaxe Strike',tag:'A melee pickaxe arc in front of you',ups:DATA_EN.wdef.espada.ups.slice(),evoName:'Mine Quake',evoDesc:'A full swing that cracks rock'};
+Object.assign(DATA_EN.wdef,{
+ rito:{name:'Bone Rite',tag:'Premium · Revives enemy remains as allies that fight for you',ups:['+1 max ally','Allies +18% HP','Remains last 2 s longer','+1 max ally','Rite CD −12%','Allies +20% damage','+1 max ally'],evoName:'Sepulchral Cortege',evoDesc:'Higher cap, tougher allies, weak remain on death'},
+ legion_umbral:{name:'Threshold Legion',tag:'Premium · Hunting skulls + rite: allies and skulls together',ups:[],evoName:'Threshold Legion',evoDesc:'Skulls + sepulchral cortege'}
+});
+Object.assign(DATA_EN.mdef,{mrito:{name:'Liturgy of Graves',desc:'+8% ally damage, +HP and −3% rite CD per level'}});
+if(!DATA_EN.chars.sepulcraria)DATA_EN.chars.sepulcraria={name:'Morwen, the Sepulcher',desc:'Premium · Raises the dead to fight for her.',lore:'Morwen does not throw skulls: she opens graves. Where a foe falls she plants a remain; where she plants, an ally rises and bites for her.',skill:'Sepulchral cortege: kill remains rise as allies (Premium native weapon).'};
 FIRE.pico=function(w,p){
  const R=p.radius*stats.area,full=p.arc>=TAU-.01,tg=full?nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0]:nearestInCone(1,R+30)[0]||nearestBrkInCone(1,R+8)[0];
  const a0=tg?Math.atan2(tg.y-player.y,tg.x-player.x):aimDir(),half=p.arc/2;
@@ -6259,6 +6387,8 @@ FIRE.pico=function(w,p){
 
 // ---- Íconos de alta densidad (16x16) para tarjetas y menús ----
 const NMICON={"spark": {"p": {"a": "#c8781c", "A": "#f0a830", "Y": "#ffe27a", "W": "#fffbe0"}, "r": ["................", ".......aa.......", ".......AA.......", ".......AA.......", "......aAYA......", "......AYYA......", ".aAAAAYWWYAAAAa.", ".aAAAYWWWWYAAAa.", "......AYWYA.....", "......AAYAA.....", ".......AA.......", ".......AA.......", "......aAAa......", ".......aa.......", "................", "................"]}, "pulse": {"p": {"a": "#2a9a8a", "A": "#58e0c8", "Y": "#c8fff0", "W": "#ffffff"}, "r": ["................", ".....aAAAAa.....", "...aAA....AAa...", "..aA..aAAa..Aa..", ".aA..aA..Aa..Aa.", ".A..aA.YY.Aa..A.", ".A..A.YWWY.A..A.", ".A..A.YWWY.A..A.", ".A..aA.YY.Aa..A.", ".aA..aA..Aa..Aa.", "..aA..aAAa..Aa..", "...aAA....AAa...", ".....aAAAAa.....", "................", "................", "................"]}, "dagger": {"p": {"I": "#e8f0ff", "P": "#9aa8c8", "p": "#5a6688", "o": "#8a5a32", "r": "#c03a3a", "g": "#e0b040"}, "r": [".............IIP", "............IIPp", "...........IIPp.", "..........IIPp..", ".........IIPp...", "........IIPp....", ".......IIPp.....", "..g...IIPp......", "...gg.IPp.......", "....ggPp........", "....oggg........", "...oo.gg........", "..oo............", ".rr.............", "rr..............", "................"]}, "hoz": {"p": {"L": "#8aa0c8", "Q": "#e8f0ff", "q": "#b8c8e8", "d": "#4a5a80", "o": "#8a5a32"}, "r": ["................", "....dLLLLLL.....", "...dLQQQQQqL....", "..dLQqqqLLLLd...", ".dLQqLd.....dd..", ".dLQLd..........", ".dLqd...........", ".dLd............", ".dLqd...........", ".dLQLd..........", ".dLQqLd.....oo..", "..dLQqqqLLLLo...", "...dLQQQQQqL....", "....dLLLLLL.....", "................", "................"]}, "prisma": {"p": {"I": "#f4e8ff", "U": "#b890f0", "P": "#7a52c0", "p": "#4a2e88", "W": "#ffffff"}, "r": ["................", ".......II.......", "......IWUP......", ".....IWUUUP.....", "....IWUUUUUP....", "...IWUUUUUUUP...", "..IWUUUUUUUUUP..", ".IUUUUUUUUUUUPp.", ".IUUUUUUUUUUPpp.", "..PUUUUUUUUPpp..", "...PUUUUUUPpp...", "....PUUUUPpp....", ".....PUUPpp.....", "......PPpp......", ".......pp.......", "................"]}, "rayo": {"p": {"I": "#fffbe0", "P": "#c8a0ff", "p": "#7a52c0", "Y": "#ffe27a"}, "r": ["................", "......PPPP......", ".....PIIIP......", "....PIIIP.......", "...PIIIP........", "..PIIIPPPPP.....", "..PIIIIIIIIP....", "...PPPPPIIIP....", ".......PIIP.....", "......PIIP......", ".....PIIP.......", "....PIIP........", "....PIP.........", "...PIP..........", "...PP...........", "................"]}, "arco": {"p": {"o": "#8a5a32", "O": "#b8824a", "d": "#5a3820", "W": "#e8f0ff", "I": "#c8d4f0", "r": "#c03a3a", "g": "#9aa8c8"}, "r": ["................", "....odd.........", "...oOd..........", "..oOd...........", ".oOd.......g....", ".oOd.....ggg....", ".oOd....gIgg....", "oOd..WWWWWWIr...", "oOd..WWWWWWIr...", ".oOd.....gIgg...", ".oOd......ggg...", ".oOd.......g....", "..oOd...........", "...oOd..........", "....odd.........", "................"]}, "fuego": {"p": {"a": "#c8401c", "A": "#f06a28", "E": "#ff9a3a", "Y": "#ffe27a", "W": "#fffbe0"}, "r": ["................", ".......a........", "......aA........", ".....aAAa..a....", ".....aAEAaaA....", "....aAEEEAAAa...", "...aAEEYEEAAa...", "...aAEEYYEEAa...", "..aAEEYWYYEEAa..", "..aAEYYWWYYEAa..", "..aAEEYYWYEEAa..", "..aAAEEYYEEAAa..", "...aAAEEEEEAa...", "....aAAAAAAa....", ".....aaaaaa.....", "................"]}, "espada": {"p": {"W": "#f4f8ff", "w": "#c0cce0", "s": "#8896b0", "g": "#e0b040", "G": "#a07818", "o": "#8a5a32", "r": "#c03a3a"}, "r": ["...............W", "..............Ww", ".............Wws", "............Wws.", "...........Wws..", "..........Wws...", ".........Wws....", "....g...Wws.....", ".....g.Wws......", "......gWs.......", ".......gg.......", "......ogGg......", ".....oo..g......", "....oo..........", "...rr...........", "................"]}, "zarza": {"p": {"G": "#2f8a3a", "g": "#5ac060", "h": "#8ae878", "t": "#c04a6a", "T": "#e07a9a", "d": "#1c5a28"}, "r": ["................", "..t.......t.....", ".tTt..G..tTt....", "..t..GgG..t.....", "....GgGdG....t..", ".G.GgGd.dG..tTt.", ".gGgGd...dG..t..", "..gGd.....gG....", ".dGGd..G..gGd...", "..dGGGGgGGgGd...", "...dGGgGdGGd....", "..G.dGGd.dGG....", ".gGG..d...dGg...", "..dGG.....dGd...", "...dd.....dd....", "................"]}, "luz": {"p": {"Y": "#ffe27a", "y": "#f0b848", "W": "#ffffff", "a": "#c8881c"}, "r": ["................", ".......yy.......", ".......YY.......", ".......YY.......", ".......YY.......", ".......YY.......", ".yyyyyyYWYyyyyy.", ".YYYYYYWWWYYYYY.", ".yyyyyyYWYyyyyy.", ".......YY.......", ".......YY.......", ".......YY.......", ".......YY.......", ".......aa.......", "................", "................"]}, "craneo": {"p": {"W": "#f0ead8", "w": "#c8c0a8", "s": "#908870", "K": "#1c1618", "e": "#ff5a3a"}, "r": ["................", ".....WWWWWW.....", "...WWWWWWWWWW...", "..WWWWWWWWWWWw..", "..WWWWWWWWWWWw..", ".WWKKKWWWWKKKWw.", ".WWKeKWWWWKeKWw.", ".WWKKKWWWWKKKWw.", ".wWWWWWKKWWWWww.", "..wWWWWKKWWWww..", "...wWWWWWWWWw...", "....wWWWWWWw....", "....WWsWWsWWw...", "....WWsWWsWw....", ".....sssssss....", "................"]}, "frasco": {"p": {"o": "#8a5a32", "O": "#b8824a", "W": "#e8f0ff", "w": "#a8b8d8", "N": "#58d86a", "n": "#2a9a3a", "m": "#b8f0b8"}, "r": ["................", "......oOOo......", "......oOOo......", ".......WW.......", ".......Ww.......", "......WWww......", ".....WWNNWw.....", "....WWNNNNWw....", "...WWNNmNNNWw...", "...WNNmNNnNNw...", "...WNNNNNnNNw...", "...WNNNnNNnNw...", "...wNNNNNNNNw...", "....wNNNNNNw....", ".....wwwwww.....", "................"]}, "pico": {"p": {"Q": "#ccccd4", "J": "#7c6c64", "j": "#a8a8b4", "C": "#7c5434", "M": "#a87848", "D": "#3c2c1c"}, "r": ["................", "....jQQQQQQj....", "..jQQJJJJJJQQj..", ".jQJJ..CM..JJQj.", ".QJ....CM....JQ.", ".Q.....CM.....Q.", ".J....CM......J.", "......CM........", ".....CMD........", ".....CMD........", "....CMD.........", "...CMD..........", "...CMD..........", "..CMD...........", "..CD............", "................"]}, "oil": {"p": {"a": "#c8781c", "A": "#f0a830", "Y": "#ffe27a", "W": "#fffbe0", "g": "#8a6a40", "G": "#c8a060"}, "r": ["................", "......gg........", ".....gGGg.......", "....gGGGGg......", "....gAAAAg......", "...gAAYYAAg.....", "..gAAYYWYAAg....", "..gAAYWWYYAg....", "..gAYYWWYYAg....", "..gAAYYYYAAg....", "..gaAAYYAAag....", "...gaAAAAag.....", "....gaaaag......", ".....gggg.......", "................", "................"]}, "wick": {"p": {"A": "#f0a830", "Y": "#ffe27a", "W": "#efe6cf", "w": "#b8aa88", "s": "#8a7c5a", "K": "#2a2020", "a": "#c8781c"}, "r": ["................", ".......a........", "......aAa.......", "......AYA.......", ".....aAYYA......", ".....AYWYA......", ".....aAYAa......", "......aKa.......", "......WWW.......", ".....WWWWw......", ".....WWWWw......", ".....WWWww......", ".....WWWww......", ".....WWwww......", "....sssssss.....", "................"]}, "lens": {"p": {"O": "#8a5a32", "o": "#5a3820", "Y": "#ffe27a", "A": "#f0a830", "a": "#c8781c", "W": "#ffffff", "h": "#d8c090"}, "r": ["................", "....OOOOOO......", "...OAAAAAAO.....", "..OAYYWAAAAO....", "..OAYWAAAAaO....", ".OAAAAAAAAaaO...", ".OAAAAAAAaaaO...", ".OAAAAAAaaaaO...", ".OAAAAAaaaaaO...", "..OAAaaaaaaO....", "..OOaaaaaaOo....", "...OOOOOOOhho...", "..........hho...", "...........hho..", "............oo..", "................"]}, "feather": {"p": {"W": "#f4f0e8", "w": "#c8c0b0", "s": "#908878", "h": "#a07e58"}, "r": ["..............WW", ".............WWw", "............WWWw", "...........WWWws", "..........WWWWws", ".........WWWWws.", "........WWWWws..", ".......WWWWws...", "......WWWWws....", ".....WWWWws.....", "....WWWws.......", "...WWwws........", "..hWws..........", ".hh.............", "hh..............", "................"]}, "mirror": {"p": {"m": "#c8a050", "M": "#f0d078", "q": "#a8d8f0", "Q": "#e8f8ff", "I": "#ffffff", "d": "#8a6a28", "r": "#8a5a32"}, "r": ["................", "....mmmmmm......", "...mMMMMMMm.....", "..mMqQQIqqMm....", "..mMQIIqqqMm....", ".mMqQIqqqqqMm...", ".mMqIqqqqqqMm...", ".mMqqqqqqqqMm...", ".mMqqqqqqqdMm...", "..mMqqqqqdMm....", "..mmMqqqdMmm....", "...dmmmmmmd.....", ".....rrr........", ".....rrr........", "....rrrrr.......", "................"]}, "tip": {"p": {"u": "#e8c860", "v": "#c8a030", "V": "#8a6a18", "W": "#fff0a0", "r": "#8a5a32", "g": "#9a7a28"}, "r": ["................", ".......uu.......", "......uWvu......", ".....uWvvvV.....", "....uWvvvvvV....", "...uWvvvvvvVV...", "..uWvvvvvvvvVV..", "..uvvvvvvvvvVV..", "..vvvvvvvvvVVV..", "..VvvvvvvvvVV...", "...VVvvvvVVV....", ".....VVVVV......", "......rr........", "......rr........", ".....rrrr.......", "................"]}, "eye": {"p": {"K": "#1c1618", "W": "#f0ead8", "w": "#c0b8a0", "e": "#58a8ff", "E": "#2a68c8", "B": "#1c1840", "h": "#ffffff"}, "r": ["................", "................", "....KKKKKKKK....", "..KKWWWWWWWWKK..", ".KWWWwEEEEwWWWK.", "KWWwEEEeeEEwWWWK", "KWWEEeehEeeEEWWK", "KWWEEeBBBeeEEWWK", "KWWEEeBBBeeEEWWK", "KWWwEEeeeEEwWWwK", ".KwWWwEEEEwWWwK.", "..KKwwWWWWwwKK..", "....KKKKKKKK....", "................", "................", "................"]}, "heartwood": {"p": {"Z": "#a07e58", "h": "#e0c27a", "z": "#735840", "R": "#c03a5a", "r": "#f06a8a", "d": "#6a1c30"}, "r": ["................", "................", "..zZZZ....ZZZz..", ".zZhhZZ..ZZZZRz.", ".ZhhZZZZZZZRRRZ.", ".ZhZZZZZZZZRRRz.", ".ZZZZZrRRRZRRRz.", ".zZZZrRRRRRRRRz.", "..zZZRRRRRRRRz..", "..zzZRRRRRRRdz..", "...zzRRRRRRdz...", "....zzRRRRdz....", ".....zzRRdz.....", "......zzdz......", ".......zz.......", "................"]}, "sap": {"p": {"g": "#2a8a4a", "G": "#58d878", "N": "#b8f0a8", "n": "#e8ffd8", "d": "#1c5a30"}, "r": ["................", ".......gg.......", "......gGGg......", ".....gGNNGg.....", ".....gGNnGg.....", "....gGNnnNGg....", "....gGNnNNGg....", "...gGGNNNNGGg...", "...gGGNNNGGGg...", "...gGGGGGGGGg...", "...dgGGGGGGgd...", "....dgGGGGgd....", ".....ddgggd.....", "......dddd......", "................", "................"]}, "boots": {"p": {"R": "#a84a2a", "r": "#d8784a", "d": "#6a2a14", "g": "#e0b040", "W": "#efe6cf"}, "r": ["................", "....dRRRRd......", "....dRrrRd......", "....dRrrRd......", "....dRrrRd......", "....dRrrRd......", "....dRrrRd......", "....dRRRRdd.....", "....dRRRRRRd....", "....dRrrRRRRd...", "...dRrrrRRRRRd..", "..dRRrrRRRRRRRd.", "..dRRRRRRRRRRRd.", "..dddddddddddd..", "..WWWWWWWWWWWW..", "................"]}, "magnet": {"p": {"R": "#c03a3a", "r": "#f06a5a", "S": "#aab4cc", "s": "#e8f0ff", "d": "#6a748c", "D": "#4a5268"}, "r": ["................", "...RRRR..RRRR...", "...RrrR..RrrR...", "...RrrR..RrrR...", "...RrrR..RrrR...", "...RRRR..RRRR...", "...SssS..SssS...", "...SssS..SssS...", "...SssS..SssS...", "...SssSSSSssS...", "...SssssssssS...", "....SSssssSS....", "....dSSSSSSd....", ".....ddDDdd.....", "................", "................"]}, "moth": {"p": {"W": "#f4f0e8", "w": "#c8c0d8", "L": "#a8a0d0", "Y": "#ffe27a", "K": "#3a3050", "c": "#7a70a8"}, "r": ["................", "................", "..cLL......LLc..", ".cLWWL....LWWLc.", "cLWWWWL..LWWWWLc", "LWWWYWLKKLWYWWWL", "LWWYYWLKKLWYYWWL", "LWWWWWwKKwWWWWWL", ".LWWWwwKKwwWWWL.", ".cLWWwwKKwwWWLc.", "..cLLwwKKwwLLc..", "....cLwKKwLc....", ".....cwKKwc.....", "......cKKc......", "................", "................"]}, "heart": {"p": {"R": "#e0405a", "r": "#ff8aa0", "d": "#8a1c30", "W": "#ffd0d8"}, "r": ["................", "................", "..dRRRd..dRRRd..", ".dRWrrRddRrrRRd.", ".dRWrRRRRRRrRRd.", ".dRrRRRRRRRRRRd.", ".dRRRRRRRRRRRRd.", "..dRRRRRRRRRRd..", "...dRRRRRRRRd...", "....dRRRRRRd....", ".....dRRRRd.....", "......dRRd......", ".......dd.......", "................", "................", "................"]}, "coin": {"p": {"y": "#c8901c", "Y": "#f0c040", "W": "#fff0a0", "d": "#8a5a10"}, "r": ["................", "................", ".....dyyyyd.....", "....dYYYYYYd....", "...dYWWYYYYYd...", "..dYWYyyyyYYyd..", "..dYWyYYYYyYyd..", "..dYYyYddYyYyd..", "..dYYyYddYyYyd..", "..dYYyYYYYyYyd..", "..dYYYyyyyYYyd..", "...dYYYYYYYyd...", "....dyYYYYyd....", ".....dddddd.....", "................", "................"]}, "skull": {"p": {"W": "#f0ead8", "w": "#c8c0a8", "s": "#908870", "K": "#1c1618", "e": "#ff5a3a"}, "r": ["................", ".....WWWWWW.....", "...WWWWWWWWWW...", "..WWWWWWWWWWWw..", "..WWWWWWWWWWWw..", ".WWKKKWWWWKKKWw.", ".WWKeKWWWWKeKWw.", ".WWKKKWWWWKKKWw.", ".wWWWWWKKWWWWww.", "..wWWWWKKWWWww..", "...wWWWWWWWWw...", "....wWWWWWWw....", "....WWsWWsWWw...", "....WWsWWsWw....", ".....sssssss....", "................"]}, "berry": {"p": {"R": "#d02a4a", "r": "#ff6a88", "d": "#8a1228", "G": "#3a9a3a", "g": "#68d868", "W": "#ffd8e0"}, "r": ["................", "......g..gG.....", ".....gGGGg......", "......gGg.......", "....dRRdRRd.....", "...dRWrRRRRd....", "..dRWRRRRRRRd...", "..dRrRRRRRRRd...", "..dRRRRRRRRRd...", "..dRRRRRRRRRd...", "...dRRRRRRRd....", "....ddRRRdd.....", ".....dddd.......", "................", "................", "................"]}, "moon": {"p": {"Y": "#ffe27a", "y": "#f0b848", "W": "#fffbe0", "d": "#c8881c"}, "r": ["................", "......yyYY......", "....yYYYWWY.....", "...yYYWW........", "..yYYWW.........", "..yYYW..........", ".yYYWY..........", ".yYYYY..........", ".yYYYYY.........", ".yYYYYYY....yY..", "..yYYYYYYYYYYy..", "..dyYYYYYYYYyd..", "...ddyYYYYydd...", ".....dddddd.....", "................", "................"]}, "chest": {"p": {"o": "#8a5a32", "O": "#b8824a", "d": "#4a2c18", "g": "#e0b040", "G": "#a07818", "Y": "#ffe27a"}, "r": ["................", "................", "...dddddddddd...", "..dOOOOOOOOOOd..", ".dOooooooooooOd.", ".dOooooooooooOd.", ".dddddgGgdddddd.", ".dOOOOgYgOOOOOd.", ".dOooogGgoooooOd", ".dOooooGooooooOd", ".dOoooooooooooOd", ".dOoooooooooooOd", ".dddddddddddddd.", "................", "................", "................"]}, "pouch": {"p": {"b": "#a07a48", "B": "#d0a868", "d": "#5a3c20", "g": "#e0b040", "Y": "#ffe27a", "r": "#c03a3a"}, "r": ["................", "................", "......dddd......", ".....dBBBBd.....", "......dBBd......", ".....drrrrd.....", "....dbBBBBbd....", "...dbBBBYYBbd...", "..dbBBBYggYBbd..", "..dbBBBYggYBbd..", "..dbBBBBYYBBbd..", "..dbBBBBBBBBbd..", "...dbbBBBBbbd...", "....ddddddddd...", "................", "................"]}};
+NMICON.rito={p:{W:'#c8ffe0',w:'#7fe29a',s:'#2a4a3a',K:'#0e1814',e:'#3aa860'},r:NMICON.craneo.r.slice()};
+ICON.rito=sp(I_CRANEO,{W:'#c8ffe0',w:'#7fe29a',K:'#0e1814',e:'#3aa860'});
 const ICON_HI={};for(const k in NMICON)ICON_HI[k]=sprite(NMICON[k].r,Object.assign({K:PAL.K},NMICON[k].p));
 
 localizeData();buildAchs();
@@ -6267,11 +6397,12 @@ function itemInfo(id){const w=WDEF[id];if(w)return{id,kind:t('items.kind.weapon'
 const ALL_ITEMS=()=>[...Object.keys(WDEF).filter(id=>!WDEF[id].combo),...Object.keys(PDEF)];
 const charOf=id=>CHARS.find(c=>c.weapon===id&&(c.price||c.unlockMap));
 const isExcl=id=>!!(WDEF[id]&&WDEF[id].ex);
-function isUnlocked(id){if(isExcl(id)){const c=charOf(id);return !!(c&&meta.chars[c.id])}const u=ITEM_UNLOCK[id];return !u||!!meta.ach[u.ach]}
+const isCharOnly=id=>!!(WDEF[id]&&WDEF[id].charOnly);
+function isUnlocked(id){if(isExcl(id)||isCharOnly(id)){const c=charOf(id);return !!(c&&meta.chars[c.id])}const u=ITEM_UNLOCK[id];return !u||!!meta.ach[u.ach]}
 const itemMap=id=>{const u=ITEM_UNLOCK[id];const a=u&&ACHS.find(x=>x.id===u.ach);return a&&a.map}
 const unlockedIds=()=>ALL_ITEMS().filter(isUnlocked);
 const mapName=id=>(MAPS.find(m=>m.id===id)||{}).name||id;
-function unlockHint(id){if(isExcl(id)){const c=charOf(id);return tf('items.exclusiveHint',{char:c.name})}const u=ITEM_UNLOCK[id];if(!u)return t('items.commonHint');const a=ACHS.find(x=>x.id===u.ach);return tf('items.achHint',{name:a.name,desc:a.desc})}
+function unlockHint(id){if(isCharOnly(id)){const c=charOf(id);return tf('items.charOnlyHint',{char:c?c.name:'?'})}if(isExcl(id)){const c=charOf(id);return tf('items.exclusiveHint',{char:c.name})}const u=ITEM_UNLOCK[id];if(!u)return t('items.commonHint');const a=ACHS.find(x=>x.id===u.ach);return tf('items.achHint',{name:a.name,desc:a.desc})}
 let selectedItem='spark';
 function renderItemsTab(){
   const c=$('mapCards');c.innerHTML='';
@@ -6398,7 +6529,6 @@ function showChoice(){
     b.addEventListener('click',()=>pick(i));b.addEventListener('mouseenter',()=>selCard(i,false));LV.cards.appendChild(b)});
   LV.reroll.innerHTML=freeRerolls>0?tf('lvl.rerollFree',{n:freeRerolls}):tf('lvl.rerollCost',{n:rerollCost})+'<img class="coin-i" alt="'+t('shop.coinsWord')+'" src="'+iconURL('coin')+'">';
   // Barajar no sirve si el cofre ofrece evoluciones (siempre saldrían las mismas). Forma: se mantiene en reroll.
-  const hasForm=c.opts.some(o=>o.type==='form');
   LV.reroll.disabled=(coins<rerollCost&&freeRerolls<=0)||(c.chest&&evo)||hasForm;LV.reroll.style.display=c.shop?'none':'';LV.skip.textContent=c.shop?t('shop.leave'):t('lvl.skip');
   LV.ov.classList.remove('hidden');
   // Breve bloqueo para que un toque o tecla que venía de la partida no elija sin querer.
@@ -6648,6 +6778,7 @@ const MEFF={
   mzarza:l=>tf('meff.mzarza',{n:8*l,a:Math.round(8*l)}),
   morb:l=>tf('meff.morb',{n:8*l,a:Math.round(6*l)}),
   marco:l=>tf('meff.marco',{n:8*l,c:Math.round((1-Math.pow(.97,l))*100)}),
+  mrito:l=>tf('meff.mrito',{n:8*l,c:Math.round((1-Math.pow(.97,l))*100)}),
   segundo_aliento:l=>tf('meff.segundo_aliento',{n:l}),
   corona_noche:l=>tf('meff.corona_noche',{n:8*l,a:4*l}),
   reloj_bosque:l=>tf('meff.reloj_bosque',{n:8*l}),
