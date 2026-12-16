@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 17:31 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 17:32 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -716,10 +716,10 @@ const DATA_EN={
   spark:{name:'Lantern Sparks',tag:'Fire on their own at the nearest enemy',ups:['+1 spark per shot','Reload 15% faster','+1 spark per shot','+6 damage','+1 spark per shot','Pierce +1 enemy','+6 damage'],evoName:'Spark Storm',evoDesc:'Bigger sparks that fire a bit faster'},
   dagger:{name:'Light Daggers',tag:'Hurls fast daggers at the nearest enemy',ups:['+1 dagger','+1 dagger and +4 damage','+1 dagger','Pierce +1 enemy','+1 dagger','+1 dagger and +4 damage','Pierce +1 enemy'],evoName:'A Thousand Daggers',evoDesc:'A continuous torrent of light daggers'},
   hoz:{name:'Moon Sickle',tag:'Flies at the enemy and returns, cutting along its path',ups:['+6 damage','Area +12% and speed +10%','+1 sickle','+6 damage','Area +12% and speed +15%','+1 sickle','+6 damage'],evoName:'Eclipse',evoDesc:'Bigger sickles that recharge a bit faster'},
-  prisma:{name:'Wandering Prism',tag:'Bounces off the screen edges, piercing enemies',ups:['+4 damage and speed +15%','Lasts 0.3 s longer','+1 prism','+4 damage and speed +15%','Lasts 0.3 s longer','+1 prism','Lasts 0.4 s longer'],evoName:'Star Prism',evoDesc:'Soft explosions on every bounce'},
+  prisma:{name:'Wandering Prism',tag:'Fires in a fan toward your facing, then bounces off the edges',ups:['+4 damage and speed +15%','Lasts 0.3 s longer','+1 prism','+4 damage and speed +15%','Lasts 0.3 s longer','+1 prism','Lasts 0.4 s longer'],evoName:'Star Prism',evoDesc:'Soft explosions on every bounce'},
   rayo:{name:'Storm Bolt',tag:'Lightning strikes random enemies on screen',ups:['+1 bolt','+7 damage and area +15%','+1 bolt','+7 damage and area +15%','+1 bolt','+7 damage and area +15%','Reload 12% faster'],evoName:'Tempest',evoDesc:'A weaker second bolt strikes in the same spot'},
-  pulse:{name:'Lantern Pulse',tag:'A wave of light that damages and pushes around you',ups:['Radius +15%','+5 damage','Reload 15% faster','Radius +15%','+5 damage','Reload 15% faster','Radius +15% and +5 damage'],evoName:'Heart of the Forest',evoDesc:'Wider, faster pulses that heal you for each enemy hit'},
-  orb:{name:'Light Moths',tag:'Moths that orbit around you',ups:['+1 moth','Radius and speed +12%','+3 damage','+1 moth','Radius and speed +12%','+3 damage','+1 moth'],evoName:'Light Swarm',evoDesc:'More moths that hit a bit harder'},
+  pulse:{name:'Lantern Pulse',tag:'Close wave: strong knockback, light damage (not a DPS bubble)',ups:['Radius +12%','+4 damage','Reload 12% faster','Radius +12%','+4 damage','Reload 12% faster','Radius +12% and +4 damage'],evoName:'Heart of the Forest',evoDesc:'Slightly wider pulses; heal only from enemies in front'},
+  orb:{name:'Light Moths',tag:'Short-orbit moths (capped count and radius)',ups:['+1 moth','Radius and speed +10%','+3 damage','+1 moth','Radius and speed +10%','+3 damage','+1 moth'],evoName:'Light Swarm',evoDesc:'More moths (capped) that hit a bit harder'},
   arco:{name:'Elven Bow',tag:'Fires a fan of arrows at the nearest enemy',ups:['+1 arrow','+3 damage','Pierce +1 enemy','+1 arrow','Reload 12% faster','+3 damage','+1 arrow'],evoName:'Arrow Rain',evoDesc:'More arrows in a slightly wider fan'},
   fuego:{name:'Fireball',tag:'A slow ball that explodes on impact',ups:['Explosion +12%','+6 damage','+1 fireball','Reload 12% faster','Explosion +12%','+6 damage','+1 fireball'],evoName:'Meteor',evoDesc:'Bigger balls with strong explosions'},
   espada:{name:'Sword Slash',tag:'A melee sword arc in front of you',ups:['Range +12%','+8 damage','Reload 12% faster','Wider arc','Range +12%','+8 damage','Reload 12% faster'],evoName:'Steel Whirlwind',evoDesc:'A full spin around you'},
@@ -4676,7 +4676,7 @@ const WDEF={
     ups:[['+6 de daño',p=>p.dmg+=6],['Área +12% y velocidad +10%',p=>{p.size*=1.12;p.speed*=1.1}],['+1 hoz',p=>p.amount++],['+6 de daño',p=>p.dmg+=6],
          ['Área +12% y velocidad +15%',p=>{p.size*=1.12;p.speed*=1.15}],['+1 hoz',p=>p.amount++],['+6 de daño',p=>p.dmg+=6]],
     evo:{need:'lente',name:'Eclipse',desc:'Hoces más grandes y un poco más rápidas',fx:p=>{p.size*=1.3;p.dmg*=1.2;p.cd*=.85}}},
-  prisma:{name:'Prisma errante',icon:'prisma',tag:'Rebota en los bordes de la pantalla atravesando enemigos',
+  prisma:{name:'Prisma errante',icon:'prisma',tag:'Sale en abanico hacia donde mirás; luego rebota en los bordes',
     base:{dmg:7,cd:3.4,amount:1,speed:145,life:1.8,size:1},
     ups:[['+4 de daño y velocidad +15%',p=>{p.dmg+=4;p.speed*=1.15}],['Dura 0,3 s más',p=>p.life+=.3],['+1 prisma',p=>p.amount++],['+4 de daño y velocidad +15%',p=>{p.dmg+=4;p.speed*=1.15}],
          ['Dura 0,3 s más',p=>p.life+=.3],['+1 prisma',p=>p.amount++],['Dura 0,4 s más',p=>p.life+=.4]],
@@ -4686,16 +4686,16 @@ const WDEF={
     ups:[['+1 rayo',p=>p.amount++],['+7 de daño y área +15%',p=>{p.dmg+=7;p.size*=1.15}],['+1 rayo',p=>p.amount++],['+7 de daño y área +15%',p=>{p.dmg+=7;p.size*=1.15}],
          ['+1 rayo',p=>p.amount++],['+7 de daño y área +15%',p=>{p.dmg+=7;p.size*=1.15}],['Recarga 12% más rápida',p=>p.cd*=.88]],
     evo:{need:'espejo',name:'Tempestad',desc:'Un segundo rayo más débil cae en el mismo lugar',fx:p=>{p.twice=.55;p.dmg+=3}}},
-  pulse:{name:'Pulso de farol',icon:'pulse',tag:'Una onda de luz que daña y empuja a tu alrededor',
-    base:{dmg:8,cd:2.7,radius:48},
-    ups:[['Radio +15%',p=>p.radius*=1.15],['+5 de daño',p=>p.dmg+=5],['Recarga 15% más rápida',p=>p.cd*=.85],['Radio +15%',p=>p.radius*=1.15],
-         ['+5 de daño',p=>p.dmg+=5],['Recarga 15% más rápida',p=>p.cd*=.85],['Radio +15% y +5 de daño',p=>{p.radius*=1.15;p.dmg+=5}]],
-    evo:{need:'savia',name:'Corazón del bosque',desc:'Pulsos más amplios y seguidos que te curan por cada enemigo alcanzado',fx:p=>{p.heal=1;p.radius*=1.15;p.cd*=.85}}},
-  orb:{name:'Polillas de luz',icon:'moth',tag:'Polillas que orbitan a tu alrededor',
-    base:{dmg:7,amount:2,radius:28,spin:2.8},
-    ups:[['+1 polilla',p=>p.amount++],['Radio y velocidad +12%',p=>{p.radius*=1.12;p.spin*=1.12}],['+3 de daño',p=>p.dmg+=3],['+1 polilla',p=>p.amount++],
-         ['Radio y velocidad +12%',p=>{p.radius*=1.12;p.spin*=1.12}],['+3 de daño',p=>p.dmg+=3],['+1 polilla',p=>p.amount++]],
-    evo:{need:'corazon',name:'Enjambre de luz',desc:'Más polillas y un poco más fuertes',fx:p=>{p.amount+=1;p.dmg*=1.3;p.radius*=1.1;p.big=1}}}
+  pulse:{name:'Pulso de farol',icon:'pulse',tag:'Onda cercana: empuja bien, daña poco (no es burbuja de DPS)',
+    base:{dmg:6,cd:2.85,radius:42},
+    ups:[['Radio +12%',p=>p.radius*=1.12],['+4 de daño',p=>p.dmg+=4],['Recarga 12% más rápida',p=>p.cd*=.88],['Radio +12%',p=>p.radius*=1.12],
+         ['+4 de daño',p=>p.dmg+=4],['Recarga 12% más rápida',p=>p.cd*=.88],['Radio +12% y +4 de daño',p=>{p.radius*=1.12;p.dmg+=4}]],
+    evo:{need:'savia',name:'Corazón del bosque',desc:'Pulsos un poco más amplios; curan solo enemigos al frente',fx:p=>{p.heal=1;p.healCone=1;p.radius*=1.1;p.cd*=.88}}},
+  orb:{name:'Polillas de luz',icon:'moth',tag:'Polillas en órbita corta (tope de cantidad y radio)',
+    base:{dmg:6,amount:2,radius:22,spin:2.8},
+    ups:[['+1 polilla',p=>p.amount++],['Radio y velocidad +10%',p=>{p.radius*=1.1;p.spin*=1.1}],['+3 de daño',p=>p.dmg+=3],['+1 polilla',p=>p.amount++],
+         ['Radio y velocidad +10%',p=>{p.radius*=1.1;p.spin*=1.1}],['+3 de daño',p=>p.dmg+=3],['+1 polilla',p=>p.amount++]],
+    evo:{need:'corazon',name:'Enjambre de luz',desc:'Más polillas (con tope) y un poco más fuertes',fx:p=>{p.amount+=1;p.dmg*=1.2;p.radius*=1.08;p.big=1}}}
   ,arco:{ex:1,name:'Arco élfico',icon:'arco',tag:'Dispara un abanico de flechas hacia el enemigo más cercano',
     base:{dmg:6,cd:1.25,amount:3,pierce:1,speed:300,life:.9,spread:.14},
     ups:[['+1 flecha',p=>p.amount++],['+3 de daño',p=>p.dmg+=3],['Atraviesan +1 enemigo',p=>p.pierce++],['+1 flecha',p=>p.amount++],['Recarga 12% más rápida',p=>p.cd*=.88],['+3 de daño',p=>p.dmg+=3],['+1 flecha',p=>p.amount++]],
@@ -4734,9 +4734,9 @@ const WDEF={
   tormenta_agujas:{combo:1,name:'Tormenta de agujas',icon:'arco',tag:'Abanico perforante continuo de dagas-flecha',
     base:{dmg:9,cd:.55,amount:5,pierce:2,speed:310,life:.85,spread:.11},ups:[],
     evo:{need:null,name:'Tormenta de agujas',desc:'Abanico denso que atraviesa',fx:p=>{p.amount+=1;p.cd*=.92}}},
-  aura_viviente:{combo:1,name:'Aura viviente',icon:'moth',tag:'Anillo de polillas y pulsos que curan al golpear',
-    base:{dmg:10,cd:2.2,amount:4,radius:36,spin:3.1,big:1,heal:1,pulseR:58},ups:[],
-    evo:{need:null,name:'Aura viviente',desc:'Polillas + pulso curativo',fx:p=>{p.dmg*=1.1;p.radius*=1.08}}}
+  aura_viviente:{combo:1,name:'Aura viviente',icon:'moth',tag:'Polillas + pulso; cura solo al frente (no es seguro 360°)',
+    base:{dmg:9,cd:2.35,amount:3,radius:30,spin:3.0,big:1,heal:1,healCone:1,pulseR:48},ups:[],
+    evo:{need:null,name:'Aura viviente',desc:'Polillas + pulso curativo frontal',fx:p=>{p.dmg*=1.08;p.radius*=1.06}}}
 };
 // Recetas de unión: ambas armas deben estar evolucionadas.
 const COMBOS={
@@ -4821,7 +4821,7 @@ function nearestBrk(n,range){const out=[],r2=range*range;for(const b of brks){if
 // Cada cierto número de disparos, uno se desvía a un rompible cercano (aunque haya enemigos).
 function withBrk(w,ts,n,every){const nb=nearestBrkInCone(Math.max(1,n),110);if(!nb.length)return ts;w.bn=(w.bn||0)+1;if(ts.length<n)ts.push(...nb.slice(0,n-ts.length));else if(w.bn%every===0)ts[ts.length-1]=nb[0];return ts}
 function orbWeapon(){return getW('orb')||getW('aura_viviente')}
-function orbPositions(){const w=orbWeapon();if(!w)return[];const p=w.p,n=p.amount+stats.amount,R=p.radius*stats.area,out=[];for(let i=0;i<n;i++){const a=w.a+i/n*TAU;out.push([player.x+Math.cos(a)*R,player.y+Math.sin(a)*R*.8])}return out}
+function orbPositions(){const w=orbWeapon();if(!w)return[];const p=w.p,cap=p.big?5:4,n=Math.min(p.amount+stats.amount,cap),R=Math.min(p.radius*stats.area,p.big?40:32),out=[];for(let i=0;i<n;i++){const a=w.a+i/n*TAU;out.push([player.x+Math.cos(a)*R,player.y+Math.sin(a)*R*.8])}return out}
 // Proyectil genérico. pierce>=99 = atraviesa todo y puede volver a golpear al mismo enemigo tras "rehit" segundos.
 const MAX_BUL=280;
 function shoot(kind,x,y,a,sp,life,dmg,pierce,o){const b={kind,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,max:life,age:0,dmg,pierce,hits:pierce>=99?new Map():[],trail:[],dead:false,r:3,size:1,rehit:.4};if(o)Object.assign(b,o);bullets.push(b);if(bullets.length>MAX_BUL)bullets.splice(0,bullets.length-MAX_BUL);return b}
@@ -4859,8 +4859,8 @@ const FIRE={
     SFX.play('hoz');return true;
   },
   prisma(w,p){
-    const n=p.amount+stats.amount,sz=p.size*stats.area;
-    for(let i=0;i<n;i++)shoot('prisma',player.x,player.y,rand(0,TAU),p.speed*stats.pspd,p.life,p.dmg,99,{size:sz,r:4*sz,rehit:.55,explode:p.explode});
+    const n=p.amount+stats.amount,sz=p.size*stats.area,a0=aimDir(),spread=Math.min(aimHalf(),1.05);
+    for(let i=0;i<n;i++){const a=n===1?a0+rand(-.1,.1):a0+(i-(n-1)/2)*(spread*2/Math.max(1,n-1))+rand(-.06,.06);shoot('prisma',player.x,player.y,a,p.speed*stats.pspd,p.life,p.dmg,99,{size:sz,r:4*sz,rehit:.55,explode:p.explode})}
     SFX.play('bounce');return true;
   },
   rayo(w,p){
@@ -4920,7 +4920,7 @@ const FIRE={
     for(let i=0;i<n;i++){const e=vis.length?vis[(Math.random()*vis.length)|0]:bb[0];lobs.push({x0:player.x,y0:player.y,x1:e.x+rand(-5,5),y1:e.y+rand(-5,5),t:0,dur:.55,dmg:p.dmg,rad:p.radius*stats.area,pud:p.puddle,pdmg:p.pdmg})}
     SFX.play('dagger');return true;
   },
-  pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area,dmg:p.dmg,kb:70*(DR().pulseKb||1),hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0});SFX.play('pulse');return true},
+  pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area,dmg:p.dmg,kb:70*(DR().pulseKb||1),hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0,healCone:p.healCone?1:0});SFX.play('pulse');return true},
   juicio_meteorico(w,p){
     const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrkInCone(1,p.length);if(bb.length)ts.push(bb[0])}
     const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3),aFace=aimDir();
@@ -4954,7 +4954,7 @@ const FIRE={
     SFX.play('dagger');return true;
   },
   aura_viviente(w,p){
-    rings.push({t:0,dur:.42,R:(p.pulseR||p.radius)*stats.area,dmg:p.dmg,kb:75*(DR().pulseKb||1),hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?5:0,healed:0});
+    rings.push({t:0,dur:.42,R:(p.pulseR||p.radius)*stats.area,dmg:p.dmg,kb:75*(DR().pulseKb||1),hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0,healCone:p.healCone?1:0});
     SFX.play('pulse');return true;
   }
 };
@@ -5005,7 +5005,7 @@ function weapons(dt){
     if(!rg.guard&&k<1)query(rg.x,rg.y,cur,e=>{
       if(rg.hits.has(e.id))return;const dx=e.x-rg.x,dy=e.y-rg.y,d2=dx*dx+dy*dy,rr=cur+e.r;if(d2>rr*rr)return;
       rg.hits.add(e.id);const d=Math.sqrt(d2)||1;
-      if(rg.dmg>0){damageEnemy(e,rg.dmg*stats.dmg,dx/d*rg.kb,dy/d*rg.kb);if(rg.heal&&!e.brk&&rg.healed<rg.heal){rg.healed++;heal(1)}}
+      if(rg.dmg>0){damageEnemy(e,rg.dmg*stats.dmg,dx/d*rg.kb,dy/d*rg.kb);if(rg.heal&&!e.brk&&rg.healed<rg.heal){if(rg.healCone&&Math.abs(angDelta(Math.atan2(dy,dx),aimDir()))>1.15)return;rg.healed++;heal(1)}}
       else{const kb=e.boss?.05:1;e.kx+=dx/d*rg.kb*kb;e.ky+=dy/d*rg.kb*kb}
     });
     if(rg.t>=rg.dur+.15)rg.dead=true;
