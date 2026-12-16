@@ -388,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 19:07 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 19:27 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3249,7 +3249,7 @@ const MAP_COIN_STEP=1.44; // cada mapa paga x1,44 más que el anterior (los enem
 const mapCoinMul=()=>Math.pow(MAP_COIN_STEP,tierIdx());
 const RUN_STIPEND=30; // monedas base por llegar hasta el jefe; se paga proporcional al tiempo sobrevivido
 const KILL_COIN=.55; // drip garantizado por kill (pasa por COIN_RATE)
-function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n}
+function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()*(FP.coin||1)*(FP.luck||1)+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
 let lastChar='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0,climaxLeft=0;
 function grantAch(a){meta.ach[a.id]=1;if(a.coins)meta.bank+=a.coins}
@@ -3490,7 +3490,7 @@ function tierIdx(){const m=MAPS.find(x=>x.id===selectedMap);return m&&m.tierIdx!
 function mapTier(){return Math.pow(MAP_STEP,tierIdx())}
 const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia','ceniza']);
 // Score del build: evoluciones y espejo pesan más → enemigos más duros/rápidos y pagan más.
-function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0)+(WDEF[w.id]&&WDEF[w.id].combo?6:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;return s}
+function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0)+(WDEF[w.id]&&WDEF[w.id].combo?6:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;s+=(charForm|0)*2;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
 function metaInvest(){let got=0,cap=0;for(const id in MDEF){cap+=MDEF[id].max;got+=mlv(id)}return cap?got/cap:0}
 function metaPressure(){return metaInvest()} // 0..1 según libro meta comprado
@@ -3504,7 +3504,8 @@ function contactPower(){
   const build=Math.min(1,Math.max(0,(buildPressure()-1)/.9));
   const run=Math.min(1,upgradePoints()/36);
   const form=(typeof charForm==='number'?charForm:0)/FORM_MAX;
-  return clamp(meta*.4+build*.3+run*.2+form*.1,0,1);
+  const fp=(typeof FP!=='undefined'&&FP&&FP.pressure)?FP.pressure:0;
+  return clamp(meta*.36+build*.28+run*.18+form*.18+fp*.5,0,1);
 }
 function contactDmgMul(){
   const p=contactPower(),c=DR().contact||0;
@@ -3583,7 +3584,7 @@ const FORM_COLS={
  capitan:['#2a7a8a','#5fd0e0','#b0f0ff','#e0faff','#ffffff'],
  minero:['#a07040','#e0b070','#ffe2a8','#fff6cf','#ffffff']
 };
-let charForm=0,formFlash=0,formBurst=0,formSprF=null,formSprL=null,formSeenLv=new Set();
+let charForm=0,formFlash=0,formBurst=0,formSprF=null,formSprL=null,formSeenLv=new Set(),FP={};
 function formMilestones(){return DR().formLv||[20,50,80]}
 function formCap(){return Math.min(FORM_MAX,formMilestones().length)}
 function formNeedAt(i){const a=DR().formNeed||[9,17,28];return a[Math.min(i,a.length-1)]}
@@ -3593,13 +3594,40 @@ function formDmgMul(){return 1+charForm*.1}
 function formSpdMul(){return 1+charForm*.06}
 function formAreaMul(){return 1+charForm*.05}
 function formMagMul(){return 1+charForm*.06}
+function rebuildFormPassive(){
+  FP={};
+  const t=charForm|0;if(!t)return;
+  const id=selectedChar;
+  if(id==='farolera'){FP.sparkMul=1+.04*t;FP.sparkPierce=(t/2)|0;FP.lightR=5*t}
+  else if(id==='rastreador'){FP.skillCd=Math.max(.82,1-.025*t);FP.dashInv=.04*t;FP.daggerMul=1+.035*t}
+  else if(id==='guardian'){FP.lifesteal=.01+.007*t;FP.pulseR=1+.035*t}
+  else if(id==='elfa'){FP.firstCrit=.07+.035*t;FP.arrowPierce=((t+1)/2)|0;FP.spd=1+.012*t}
+  else if(id==='maga'){FP.burnMul=1+.07*t;FP.fireRad=1+.045*t}
+  else if(id==='caballero'){FP.armor=.025+.018*t;FP.meleeR=1+.035*t}
+  else if(id==='druida'){FP.zarzaDur=1+.07*t;FP.regen=.12*t}
+  else if(id==='clerica'){FP.beamW=1+.04*t;FP.regen=.08*t;FP.healSkill=.015*t}
+  else if(id==='nigromante'){FP.skullPierce=(t/2)|0;FP.skullLife=1+.05*t;FP.soul=.008*t}
+  else if(id==='sepulcraria'){FP.allyMul=1+.05*t;FP.remain=1+.07*t;FP.allyCap=t>=4?1:0}
+  else if(id==='alquimista'){FP.pudMul=1+.08*t;FP.flaskChance=.05*t;FP.flaskRad=1+.03*t}
+  else if(id==='circe'){FP.hex=.04+.025*t;FP.xp=1+.025*t;FP.crit=.008*t}
+  else if(id==='cazador'){FP.mark=.05+.025*t;FP.arrowMul=1+.035*t}
+  else if(id==='preso'){FP.pulseR=1+.05*t;FP.kb=1+.07*t}
+  else if(id==='valentina'){FP.coin=1+.04*t;FP.spd=1+.02*t;FP.beamW=1+.025*t}
+  else if(id==='capitan'){FP.boomHeal=.008+.006*t;FP.flaskRad=1+.04*t}
+  else if(id==='minero'){FP.meleeR=1+.04*t;FP.armor=.02+.014*t;FP.luck=1+.03*t}
+  FP.pressure=.035*t;
+}
 function applyFormStats(){
+  rebuildFormPassive();
   if(!charForm||!stats)return;
   stats.area*=formAreaMul();
   stats.magnet*=formMagMul();
   stats.pspd*=1+charForm*.03;
-  stats.crit+=charForm*.012;
+  stats.crit+=charForm*.012+(FP.crit||0);
+  if(FP.spd)stats.speed*=FP.spd;
+  if(FP.regen)stats.regen+=FP.regen;
 }
+
 function formKey(){return FORM_KEYS[Math.min(Math.max(0,charForm-1),FORM_KEYS.length-1)]||'form.awakened'}
 function formNameAt(tier,id){
   id=id||selectedChar;
@@ -3635,7 +3663,7 @@ function ascendChar(){
   // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
   const hpGain=Math.round(6+charForm*5);player.maxHp+=hpGain;
   SFX.play('form',charForm);buildFormSprites();recalc();rememberRun('form','t'+charForm);
-  toast(t('form.title'),charDisplayName()+' · '+t(formKey()));
+  toast(t('form.title'),charDisplayName()+' · '+t('formPass.'+selectedChar));
   heal(Math.max(6,Math.round(player.maxHp*(.12+.04*(charForm-1)))));
   if(statusKind&&statusT>0)statusT=Math.min(statusT,.35);
   const col=formColor(),burst=20+charForm*10;
@@ -3646,7 +3674,7 @@ function ascendChar(){
   if(charForm>=3)rings.push({t:0,dur:.4,R:55+charForm*10,dmg:0,kb:0,hits:new Set(),color:'violet',cur:0,x:player.x,y:player.y,follow:false});
 }
 function tryCharForm(){/* las formas se eligen en hitos de nivel (carta); ya no auto-ascienden */}
-function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null;formSeenLv=new Set()}
+function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null;formSeenLv=new Set();FP={}}
 // Pantalla llena: el tope escala con la dificultad (200/300/400) y el spawn empuja a llenarlo.
 function hordeTarget(bossPhase){
   const cap=maxEn(),mp=metaPressure(),ad=adaptThreat();
@@ -4326,14 +4354,14 @@ const SKILLS={
  farolera:{ic:'spark',cd:14,n:['Destello','Flash'],d:['Onda de luz que daña y empuja','A light wave that damages and pushes'],fn(){ringHit(80,40,'mint',220)}},
  rastreador:{ic:'dagger',cd:9,n:['Esquive veloz','Quick dodge'],d:['Un salto rápido e invulnerable','A fast, invulnerable dash'],fn(){
    let dx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),dy=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);if(joy){dx=joy.x;dy=joy.y}
-   if(!dx&&!dy)dx=player.face||1;const l=Math.hypot(dx,dy)||1;skillDash={t:.2,x:dx/l,y:dy/l};player.inv=Math.max(player.inv,.4)}},
+   if(!dx&&!dy)dx=player.face||1;const l=Math.hypot(dx,dy)||1;skillDash={t:.2,x:dx/l,y:dy/l};player.inv=Math.max(player.inv,.4+(FP.dashInv||0))}},
  guardian:{ic:'pulse',cd:15,n:['Sed de sangre','Blood thirst'],d:['Drena a los cercanos, cura más y los aleja','Drains nearby foes, heals more and pushes them back'],fn(){
    let n=0;query(player.x,player.y,70,e=>{if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<70+e.r){damageEnemy(e,28*stats.dmg,0,0);n++}});heal(Math.min(18,4+n*2));ringHit(75,12,'violet',200)}},
  elfa:{ic:'arco',cd:13,n:['Lluvia de flechas','Arrow storm'],d:['Dispara flechas en todas direcciones','Fires arrows in every direction'],fn(){for(let i=0;i<14;i++)shoot('dagger',player.x,player.y,i/14*TAU,170,1.1,24,2,{size:1});SFX.play('boom')}},
  maga:{ic:'fuego',cd:15,n:['Lluvia de meteoros','Meteor shower'],d:['Cinco rayos caen sobre los enemigos cercanos','Five bolts strike nearby enemies'],fn(){const ts=nearestTargets(5,220);if(!ts.length)for(let i=0;i<4;i++)strike(player.x+rand(-60,60),player.y+rand(-50,50),24,45);for(const e of ts)strike(e.x,e.y,24,45)}},
  caballero:{ic:'espada',cd:18,n:['Guardia férrea','Iron guard'],d:['Escudo extra, invulnerable 2 s y empuja','Extra shield, invulnerable for 2 s and pushes'],fn(){shieldLeft++;player.inv=Math.max(player.inv,2);ringHit(60,20,'violet',260)}},
  druida:{ic:'zarza',cd:20,n:['Savia vital','Vital sap'],d:['Recuperás 30% de tu vida y alejás lo cercano','Recover 30% HP and push nearby foes'],fn(){heal(Math.round(player.maxHp*.3));ringHit(80,20,'mint',200)}},
- clerica:{ic:'luz',cd:20,n:['Bendición','Blessing'],d:['Curás 25%, más daño 12 s y una onda que hiere y aleja','Heal 25%, more damage for 12 s, and a wave that hurts and pushes'],fn(){heal(Math.round(player.maxHp*.25));buffs.dmg=Math.max(buffs.dmg,12);recalc();ringHit(80,25,'mint',200)}},
+ clerica:{ic:'luz',cd:20,n:['Bendición','Blessing'],d:['Curás 25%, más daño 12 s y una onda que hiere y aleja','Heal 25%, more damage for 12 s, and a wave that hurts and pushes'],fn(){heal(Math.round(player.maxHp*(.25+(FP.healSkill||0))));buffs.dmg=Math.max(buffs.dmg,12);recalc();ringHit(80,25,'mint',200)}},
  nigromante:{ic:'craneo',cd:24,n:['Marca de muerte','Death mark'],d:['Hiere a todos los enemigos en pantalla','Hurts every enemy on screen'],fn(){
    for(const e of enemies.slice()){if(e.dead||e.brk)continue;if(Math.hypot(e.x-player.x,e.y-player.y)<Math.max(W,H)*.6)damageEnemy(e,e.boss?e.maxHp*.04:e.maxHp*.22,0,0)}ringHit(90,0,'violet',0)}},
  alquimista:{ic:'frasco',cd:14,n:['Lluvia de frascos','Flask rain'],d:['Explosiones sobre los enemigos cercanos','Explosions on nearby enemies'],fn(){const ts=nearestTargets(4,220);if(!ts.length)explode(player.x,player.y,40,45,'violet');for(const e of ts)explode(e.x,e.y,38,45,'violet')}},
@@ -4352,7 +4380,7 @@ const SKILLS={
  minero:{ic:'pico',cd:17,n:['Temblor','Tremor'],d:['Golpe al suelo que daña y aleja a todos los cercanos','A ground slam that hurts and pushes everyone nearby'],fn(){ringHit(110,30,'violet',340);shake=Math.max(shake,6)}}};
 let skillCd=6,skillMax=14,skillDash=null,skillHint=1.2,guardCd=0;
 const curSkill=()=>SKILLS[selectedChar]||SKILLS.farolera;
-function armSkill(opening){const S=curSkill();skillMax=S.cd*(MM.skillCd||1);skillCd=opening?Math.min(6,skillMax):skillMax}
+function armSkill(opening){const S=curSkill();skillMax=S.cd*(MM.skillCd||1)*(FP.skillCd||1);skillCd=opening?Math.min(6,skillMax):skillMax}
 function useSkill(){if(state!=='playing'||skillCd>0||!player)return;const S=curSkill();S.fn();armSkill(false);SFX.play('evolve')}
 function skillTick(dt){
   if(skillCd>0)skillCd=Math.max(0,skillCd-dt);
@@ -4654,6 +4682,23 @@ Object.assign(TR,{
  'formName.sepulcraria.3':['Morwen, la Cortejera','Morwen, the Cortege'],
  'formName.sepulcraria.4':['Morwen, la Sepulcraria Radiante','Morwen, the Radiant Sepulcher'],
  'formName.sepulcraria.5':['Morwen, la Reina del Umbral','Morwen, Queen of the Threshold'],
+ 'formPass.farolera':['Lumen: chispas más fuertes y perforantes','Lumen: stronger piercing sparks'],
+ 'formPass.rastreador':['Acecho: skill más rápida y dagas más letales','Stalk: faster skill and deadlier daggers'],
+ 'formPass.guardian':['Sed: pulso más amplio y roba vida','Thirst: wider pulse and life steal'],
+ 'formPass.elfa':['Halcón: primera flecha crítica y más pierce','Hawk: first arrow crits and more pierce'],
+ 'formPass.maga':['Brasa: explosiones y quemaduras más fuertes','Ember: stronger blasts and burns'],
+ 'formPass.caballero':['Bastión: menos daño recibido y tajos mayores','Bastion: less damage taken, bigger slashes'],
+ 'formPass.druida':['Raíces: zarzas duran más y regenerás','Roots: longer brambles and regen'],
+ 'formPass.clerica':['Bendición: rayos más anchos y regeneración','Blessing: wider beams and regen'],
+ 'formPass.nigromante':['Pacto: cráneos más tenaces y robo de alma','Pact: tougher skulls and soul drain'],
+ 'formPass.sepulcraria':['Cortejo: aliados y restos más fuertes','Cortege: stronger allies and remains'],
+ 'formPass.alquimista':['Inestable: charcos mayores y frascos extra','Unstable: bigger puddles and bonus flasks'],
+ 'formPass.circe':['Hex: enemigos cercanos sufren más y +XP','Hex: nearby foes take more and +XP'],
+ 'formPass.cazador':['Marca: flechas marcan y castigan la presa','Mark: arrows mark and punish prey'],
+ 'formPass.preso':['Cadena: pulso más grande y más empuje','Chain: bigger pulse and more knockback'],
+ 'formPass.valentina':['Purpurina: más monedas, velocidad y haz','Glitter: more coins, speed and beam'],
+ 'formPass.capitan':['Ron: explosiones curan y alcanzan más','Rum: blasts heal you and reach farther'],
+ 'formPass.minero':['Temblor: pico más ancho, armadura y suerte','Tremor: wider pick, armor and luck'],
  'card.form':['Ascender forma','Ascend form'],
  'card.formTag':['FORMA','FORM'],
  'card.formDesc':['Crecimiento general del campeón: más poder, presencia y supervivencia','General champion growth: more power, presence and survivability'],
@@ -4795,10 +4840,16 @@ function fuseTick(dt){
     }else a.fuseAcc=Math.max(0,(a.fuseAcc||0)-dt*2);
   }
 }
-function damageEnemy(e,dmg,kx,ky){
-  if(e.dead)return;dmg*=WD.dmg*formDmgMul();const crit=Math.random()<stats.crit;if(crit)dmg*=stats.critMul;if(e.tr==='armor')dmg*=.6;if(RX.furia&&player.hp<player.maxHp*.4)dmg*=1.4;dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
-  if(!e.brk)run.dmg+=Math.min(dmg,Math.max(0,e.hp));e.hp-=dmg;e.flash=.1;SFX.play('hit',crit);const kb=e.boss?.08:e.kind==='stump'?.35:(e.K&&e.K.kb)||1;e.kx+=kx*kb;e.ky+=ky*kb;
+function damageEnemy(e,dmg,kx,ky,opt){
+  opt=opt||{};
+  if(e.dead)return;dmg*=WD.dmg*formDmgMul();
+  if(FP.hex&&player&&Math.hypot(e.x-player.x,e.y-player.y)<72)dmg*=1+FP.hex;
+  if(e.markT>0&&FP.mark)dmg*=1+FP.mark;
+  const crit=opt.forceCrit||Math.random()<stats.crit;if(crit)dmg*=stats.critMul;if(e.tr==='armor')dmg*=.6;if(RX.furia&&player.hp<player.maxHp*.4)dmg*=1.4;dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
+  if(!e.brk)run.dmg+=Math.min(dmg,Math.max(0,e.hp));e.hp-=dmg;e.flash=.1;SFX.play('hit',crit);const kb=(e.boss?.08:e.kind==='stump'?.35:(e.K&&e.K.kb)||1)*(FP.kb||1);e.kx+=kx*kb;e.ky+=ky*kb;
   addNum(e.x,e.y-e.r-4,dmg,crit?'crit':'dmg');
+  if(!e.brk&&player&&(FP.lifesteal||FP.soul)){const steal=Math.max(0,Math.round(dmg*((FP.lifesteal||0)+(FP.soul||0))));if(steal>0)heal(Math.min(steal,3+charForm))}
+  if(opt.mark&&FP.mark)e.markT=Math.max(e.markT||0,2.4+charForm*.3);
   if(e.hp<=0)kill(e);
 }
 function kill(e){
@@ -4830,8 +4881,8 @@ function canSepul(){return selectedChar==='sepulcraria'||!!ritoParams()}
 function remainTier(e){if(e.boss||(e.K&&e.K.final))return 2;if(e.K&&(e.K.elite||e.K.jefe||e.fuseTier))return 1;return 0}
 function dropRemain(e){
   if(!canSepul()||!e||e.brk||e.clone||e.kid)return;
-  const p=ritoParams(),chance=(e.boss||(e.K&&e.K.final))?.55:(e.K&&(e.K.elite||e.K.jefe||e.fuseTier))?.4:.24;
-  if(Math.random()>chance)return;
+  const p=ritoParams(),chance=((e.boss||(e.K&&e.K.final))?.55:(e.K&&(e.K.elite||e.K.jefe||e.fuseTier))?.4:.24)*(FP.remain||1);
+  if(Math.random()>Math.min(.85,chance))return;
   const life=(p&&p.remainLife)||7.5;
   remains.push({x:e.x,y:e.y,t:0,life,tier:remainTier(e),kind:e.kind,frames:e.frames,r:Math.max(4,(e.r||5)*.85),baseHp:e.maxHp||20,baseDmg:e.dmg||4,col:(e.K&&e.K.col)||['#7fe29a','#3aa860','#1a4030']});
   if(remains.length>48)remains.shift();
@@ -4843,9 +4894,9 @@ function nearestRemain(range){
 }
 function spawnAllyFrom(r,p,force){
   if(!r||!player)return null;
-  const cap=Math.max(1,(p&&p.cap)||2);
+  const cap=Math.max(1,((p&&p.cap)||2)+(FP.allyCap||0));
   while(allies.filter(a=>!a.dead).length>=cap){const old=allies.find(a=>!a.dead);if(!old)break;old.dead=true;old.hp=0}
-  const tier=r.tier|0,hpMul=(p&&p.allyHp)||.24,dmgMul=(p&&p.allyDmg)||.42,life=(p&&p.allyLife)||14;
+  const tier=r.tier|0,am=FP.allyMul||1,hpMul=((p&&p.allyHp)||.24)*am,dmgMul=((p&&p.allyDmg)||.42)*am,life=(p&&p.allyLife)||14;
   const a={x:r.x,y:r.y,r:r.r,hp:Math.max(6,Math.round(r.baseHp*hpMul*(1+tier*.25)*(1+charForm*.06))),maxHp:0,dmg:Math.max(2,r.baseDmg*dmgMul*(1+tier*.2)*((p&&p.dmg)||7)/7*(stats?stats.dmg:1)*(1+charForm*.08)),life,maxLife:life,t:0,cd:0,frenzy:0,tier,frames:r.frames,kind:r.kind,col:r.col,dead:false,flash:0,face:1,chain:(p&&p.chain)||0};
   a.maxHp=a.hp;allies.push(a);r.dead=true;
   for(let i=0;i<10;i++)addP(a.x+rand(-4,4),a.y+rand(-4,4),rand(-20,20),rand(-40,-8),rand(.3,.55),i%2?'#7fe29a':'#c8ffe0',-20,1);
@@ -5096,6 +5147,10 @@ function strike(x,y,rad,dmg){
   for(let i=0;i<8;i++)addP(x,y,rand(-50,50),rand(-60,10),rand(.2,.4),i%2?'#62e4ff':'#d4fbff',60,1);
 }
 function explode(x,y,rad,dmg,color){
+  if(FP.flaskRad&&(color==='green'||color==='violet'))rad*=FP.flaskRad;
+  if(FP.fireRad&&color==='fire')rad*=FP.fireRad;
+  if(FP.burnMul&&color==='fire')dmg*=FP.burnMul;
+  if(FP.boomHeal&&player&&Math.hypot(player.x-x,player.y-y)<rad+40)heal(Math.max(1,Math.round(player.maxHp*FP.boomHeal)));
   rings.push({t:0,dur:.25,R:rad,dmg,kb:40,hits:new Set(),color:color||'violet',cur:0,x,y,follow:false});SFX.play('boom');
   for(let i=0;i<6;i++)addP(x,y,rand(-50,50),rand(-50,50),rand(.2,.35),i%2?'#c49aff':'#f1ddff',0,1);
 }
@@ -5103,13 +5158,15 @@ const FIRE={
   spark(w,p){
     const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);withBrk(w,ts,n,3);
     const sx=player.x+5*player.face,sy=player.y+3,sp=p.speed*stats.pspd,r=3*p.size*Math.sqrt(stats.area),aFace=aimDir();
-    for(let i=0;i<n;i++){let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-sy,t.x-sx);if(i>=ts.length)a+=rand(-.35,.35)}else a=aFace+rand(-.12,.12);shoot('spark',sx,sy,a,sp,p.life,p.dmg*player.charSparkMul,p.pierce+stats.pierce,{size:p.size,r})}
+    const sm=FP.sparkMul||1,spierce=FP.sparkPierce||0;
+    for(let i=0;i<n;i++){let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-sy,t.x-sx);if(i>=ts.length)a+=rand(-.35,.35)}else a=aFace+rand(-.12,.12);shoot('spark',sx,sy,a,sp,p.life,p.dmg*player.charSparkMul*sm,p.pierce+stats.pierce+spierce,{size:p.size,r})}
     for(let i=0;i<4;i++)addP(sx,sy,rand(-30,30),rand(-30,30),.2,'#ffcf5a',0,1);
     SFX.play('spark');return true;
   },
   dagger(w,p){
     const n=p.amount+stats.amount,t=nearestInCone(1,Math.max(W,H)*.6)[0],a=t?Math.atan2(t.y-player.y,t.x-player.x):aimDir(),c=Math.cos(a),s=Math.sin(a),sp=p.speed*stats.pspd,r=2.5*Math.sqrt(stats.area);
-    for(let i=0;i<n;i++){const o=(i-(n-1)/2)*4;shoot('dagger',player.x+c*5-s*o,player.y+2+s*5+c*o,a+rand(-.03,.03),sp*rand(.94,1.06),p.life,p.dmg,p.pierce+stats.pierce,{r})}
+    const dm=FP.daggerMul||1;
+    for(let i=0;i<n;i++){const o=(i-(n-1)/2)*4;shoot('dagger',player.x+c*5-s*o,player.y+2+s*5+c*o,a+rand(-.03,.03),sp*rand(.94,1.06),p.life,p.dmg*dm,p.pierce+stats.pierce,{r})}
     SFX.play('dagger');return true;
   },
   hoz(w,p){
@@ -5133,17 +5190,17 @@ const FIRE={
     return true;
   },
     arco(w,p){
-    const n=p.amount+stats.amount,ts=withBrk(w,nearestInCone(1,Math.max(W,H)*.6),1,3),t=ts[0],a0=t?Math.atan2(t.y-player.y,t.x-player.x):aimDir(),sp=p.speed*stats.pspd;
-    for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*p.spread+rand(-.02,.02);shoot('arrow',player.x,player.y+2,a,sp*rand(.97,1.03),p.life,p.dmg,p.pierce,{r:2.5})}
+    const n=p.amount+stats.amount,ts=withBrk(w,nearestInCone(1,Math.max(W,H)*.6),1,3),t=ts[0],a0=t?Math.atan2(t.y-player.y,t.x-player.x):aimDir(),sp=p.speed*stats.pspd,am=FP.arrowMul||1,ap=FP.arrowPierce||0;
+    for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*p.spread+rand(-.02,.02);shoot('arrow',player.x,player.y+2,a,sp*rand(.97,1.03),p.life,p.dmg*am,p.pierce+ap,{r:2.5,forceCrit:i===0&&FP.firstCrit&&Math.random()<FP.firstCrit,mark:!!FP.mark})}
     SFX.play('dagger');return true;
   },
   fuego(w,p){
     const n=p.amount+stats.amount,ts=withBrk(w,nearestInCone(n,Math.max(W,H)*.6),n,3),aFace=aimDir();
-    for(let i=0;i<n;i++){let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-player.y,t.x-player.x)+(i>=ts.length?rand(-.3,.3):0)}else a=aFace+(i-(n-1)/2)*.2;shoot('fire',player.x,player.y,a,p.speed*stats.pspd,p.life,p.dmg,0,{r:4,rad:p.radius})}
+    for(let i=0;i<n;i++){let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-player.y,t.x-player.x)+(i>=ts.length?rand(-.3,.3):0)}else a=aFace+(i-(n-1)/2)*.2;shoot('fire',player.x,player.y,a,p.speed*stats.pspd,p.life,p.dmg,0,{r:4,rad:p.radius*(FP.fireRad||1)})}
     SFX.play('spark');return true;
   },
   espada(w,p){
-    const R=p.radius*stats.area,full=p.arc>=TAU-.01,tg=full?nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0]:nearestInCone(1,R+30)[0]||nearestBrkInCone(1,R+8)[0];
+    const R=p.radius*stats.area*(FP.meleeR||1),full=p.arc>=TAU-.01,tg=full?nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0]:nearestInCone(1,R+30)[0]||nearestBrkInCone(1,R+8)[0];
     const a0=tg?Math.atan2(tg.y-player.y,tg.x-player.x):aimDir(),half=p.arc/2;
     query(player.x,player.y,R+12,e=>{const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);if(d>R+e.r)return;let da=Math.atan2(dy,dx)-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(full||Math.abs(da)<=half)damageEnemy(e,p.dmg*stats.dmg,dx/(d||1)*60,dy/(d||1)*60)});
     const N=full?40:20;for(let i=0;i<N;i++){const a=full?i/N*TAU:a0-half+i/(N-1)*p.arc,r=R*(.75+rand(0,.25));addP(player.x+Math.cos(a)*r,player.y+Math.sin(a)*r,Math.cos(a)*45,Math.sin(a)*45,.22,i%3?'#efe0c6':'#ffffff',0,i%3?1:2)}
@@ -5152,12 +5209,12 @@ const FIRE={
   zarza(w,p){
     const hw=W/2,hh=H/2,vis=enemies.filter(e=>!e.dead&&Math.abs(e.x-player.x)<hw&&Math.abs(e.y-player.y)<hh),bb=nearestBrk(2,120);if(!vis.length&&!bb.length)return false;
     const n=p.amount+stats.amount;
-    for(let i=0;i<n;i++){const e=vis.length?vis[(Math.random()*vis.length)|0]:bb[i%bb.length];patches.push({x:e.x+rand(-6,6),y:e.y+rand(-4,4),r:p.radius*stats.area,t:0,dur:p.dur,dmg:p.dmg,tick:0,kind:'thorn',seed:(Math.random()*1e5)|0})}
+    for(let i=0;i<n;i++){const e=vis.length?vis[(Math.random()*vis.length)|0]:bb[i%bb.length];patches.push({x:e.x+rand(-6,6),y:e.y+rand(-4,4),r:p.radius*stats.area,t:0,dur:p.dur*(FP.zarzaDur||1),dmg:p.dmg,tick:0,kind:'thorn',seed:(Math.random()*1e5)|0})}
     SFX.play('pick');return true;
   },
   luz(w,p){
     const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrkInCone(1,p.length);if(bb.length)ts.push(bb[0])}
-    const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3),aFace=aimDir();
+    const L=p.length*stats.area,rw=p.width/2*stats.area*(FP.beamW||1)+2,maxHit=Math.max(1,p.pierceMax||3),aFace=aimDir();
     for(let i=0;i<n;i++){
       const a=ts.length?Math.atan2(ts[i%ts.length].y-player.y,ts[i%ts.length].x-player.x)+(i>=ts.length?rand(-.25,.25):0):aFace+(i-(n-1)/2)*.08,c=Math.cos(a),s=Math.sin(a),seen=new Set();
       let hits=0,reach=L;
@@ -5174,18 +5231,20 @@ const FIRE={
   },
   craneo(w,p){
     const n=p.amount+stats.amount,ts=withBrk(w,nearestTargets(n,Math.max(W,H)*.6),n,3);if(!ts.length)return false;
-    for(let i=0;i<n;i++){const t=ts[i%ts.length],a=Math.atan2(t.y-player.y,t.x-player.x)+rand(-.7,.7);shoot('skull',player.x,player.y,a,p.speed*stats.pspd,p.life,p.dmg,p.pierce,{r:3.5})}
+    const life=p.life*(FP.skullLife||1),pierce=p.pierce+(FP.skullPierce||0);
+    for(let i=0;i<n;i++){const t=ts[i%ts.length],a=Math.atan2(t.y-player.y,t.x-player.x)+rand(-.7,.7);shoot('skull',player.x,player.y,a,p.speed*stats.pspd,life,p.dmg,pierce,{r:3.5})}
     SFX.play('spark');return true;
   },
   frasco(w,p){
     const hw=W/2,hh=H/2,vis=enemies.filter(e=>!e.dead&&Math.abs(e.x-player.x)<hw&&Math.abs(e.y-player.y)<hh),bb=nearestBrk(1,120);if(!vis.length&&!bb.length)return false;
     const n=p.amount+stats.amount;
-    for(let i=0;i<n;i++){const e=vis.length?vis[(Math.random()*vis.length)|0]:bb[0];lobs.push({x0:player.x,y0:player.y,x1:e.x+rand(-5,5),y1:e.y+rand(-5,5),t:0,dur:.55,dmg:p.dmg,rad:p.radius*stats.area,pud:p.puddle,pdmg:p.pdmg})}
+    const n2=n+(FP.flaskChance&&Math.random()<FP.flaskChance?1:0),pr=p.radius*stats.area*(FP.flaskRad||1),pud=p.puddle*(FP.pudMul||1),pd=p.pdmg*(FP.pudMul||1);
+    for(let i=0;i<n2;i++){const e=vis.length?vis[(Math.random()*vis.length)|0]:bb[0];lobs.push({x0:player.x,y0:player.y,x1:e.x+rand(-5,5),y1:e.y+rand(-5,5),t:0,dur:.55,dmg:p.dmg,rad:pr,pud,pdmg:pd})}
     SFX.play('dagger');return true;
   },
   rito(w,p){return ritoFire(w,p,false)},
   legion_umbral(w,p){return ritoFire(w,p,true)},
-  pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area,dmg:p.dmg,kb:70*(DR().pulseKb||1),hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0,healCone:p.healCone?1:0});SFX.play('pulse');return true},
+  pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area*(FP.pulseR||1),dmg:p.dmg,kb:70*(DR().pulseKb||1)*(FP.kb||1),hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0,healCone:p.healCone?1:0});SFX.play('pulse');return true},
   juicio_meteorico(w,p){
     const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrkInCone(1,p.length);if(bb.length)ts.push(bb[0])}
     const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3),aFace=aimDir();
@@ -5256,7 +5315,7 @@ function weapons(dt){
       if(multi){const u=bl.hits.get(e.id);if(u!==undefined&&u>bl.age)return;bl.hits.set(e.id,bl.age+bl.rehit)}
       else{if(bl.hits.includes(e.id))return;bl.hits.push(e.id)}
       const s=Math.hypot(bl.vx,bl.vy)||1,kb=bl.kind==='hoz'?30:bl.kind==='prisma'?25:bl.kind==='fire'?15:55,col=HITCOL[bl.kind];
-      damageEnemy(e,bl.dmg*stats.dmg,bl.vx/s*kb,bl.vy/s*kb);
+      damageEnemy(e,bl.dmg*stats.dmg,bl.vx/s*kb,bl.vy/s*kb,{forceCrit:!!bl.forceCrit,mark:!!bl.mark});
       for(let i=0;i<3;i++)addP(bl.x,bl.y,rand(-40,40),rand(-40,40),.18,col[i?0:1],0,1);
       if(bl.kind==='fire'){explode(bl.x,bl.y,bl.rad*stats.area,bl.dmg,'fire');bl.dead=true;return true}
       if(e.brk)return;
@@ -5330,7 +5389,7 @@ function gemMercyTick(){
   dropGem(player.x+rand(-14,14),player.y+rand(-12,12),v,1);
 }
 function heal(n){n=Math.round(n*MM.healAmt*MOD.heal);const before=player.hp;player.hp=Math.min(player.maxHp,player.hp+n);const got=Math.round(player.hp-before);if(got>0)addNum(player.x,player.y-14,'+'+got,'heal')}
-function gainXp(v){if(feverT>0)v*=1.25;if(comfort<.34)v*=1.1;xp+=v;while(xp>=xpNeed){xp-=xpNeed;levelUp()}} // remontada: un poco más de XP si vas mal
+function gainXp(v){if(feverT>0)v*=1.25;if(comfort<.34)v*=1.1;if(FP.xp)v*=FP.xp;xp+=v;while(xp>=xpNeed){xp-=xpNeed;levelUp()}} // remontada: un poco más de XP si vas mal
 function levelUp(){
   level++;xpNeed=xpFor(level);pendLv++;SFX.play('levelup');
   lvlFlash=1;player.beam=.6;player.inv=Math.max(player.inv,.6);
@@ -5454,6 +5513,7 @@ function hurtPlayer(d,opt){
     capPct=.28+.12*p; // PRO: hasta ~40% de vida por roce (sigue bajo el 45% clásico)
     invMul=1-p*.28; // i-frames más cortos: la horda no se "come" de a uno
   }
+  if(FP.armor)d*=Math.max(.55,1-FP.armor);
   d=Math.max(1,Math.round(d*armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*capPct)));player.hp-=d;safeStreakReset();relicHurt();applyWound();SFX.play('hurt');player.inv=(.75+MM.inv)*invMul;hurtFlash=.35;shake=Math.max(shake,opt.contact?3.5+contactPower()*2:3.5);
   for(let i=0;i<8;i++)addP(player.x,player.y,rand(-60,60),rand(-70,10),rand(.25,.45),'#ff5b6a',90,1);
   if(player.hp<=0){
@@ -5515,7 +5575,7 @@ function update(dt){
   if(!climaxPhase){spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}}
   else spawnAcc=0;
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
-  updateEnemies(dt);updateEShots(dt);updateRemains(dt);updateAllies(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();fuseTick(dt);guardTick(dt);
+  updateEnemies(dt);updateEShots(dt);updateRemains(dt);updateAllies(dt);if(FP.mark){for(const e of enemies){if(e.markT>0)e.markT=Math.max(0,e.markT-dt)}}relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();fuseTick(dt);guardTick(dt);
   if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg,{contact:1});if(state!=='playing')return}}
   weapons(dt);
   enemies=compact(enemies,e=>!e.dead);brks=compact(brks,b=>!b.dead);
@@ -5740,7 +5800,7 @@ function render(){
   drawFog(ox,oy);
   {const MP=curMap();if(MP.tintA){vc.globalAlpha=MP.tintA;vc.fillStyle=MP.tint;vc.fillRect(0,0,W+1,H+1);vc.globalAlpha=1}}
   // Luces que atraviesan la noche
-  const flick=1+Math.sin(clock*11)*.035+Math.sin(clock*6.1)*.03,lx=player.x+5*player.face-ox,ly=player.y+3-oy;gLights.length=0;addLight(lx,ly,(140+charForm*18+formBurst*90)*flick*WX.light,1+(formBurst>.2?.4:0));
+  const flick=1+Math.sin(clock*11)*.035+Math.sin(clock*6.1)*.03,lx=player.x+5*player.face-ox,ly=player.y+3-oy;gLights.length=0;addLight(lx,ly,(140+charForm*18+formBurst*90+(FP.lightR||0))*flick*WX.light,1+(formBurst>.2?.4:0));
   for(const p of gProps)if(p.light)addLight(p.x+p.lx-ox,p.y+p.ly-oy,p.light*(p.ptype==='shrine'?flick:1),p.li);
   for(const q of gGlows)addLight(q.x-ox,q.y-oy,20,.4);
   {let sc=0;for(const q of eshots){if(sc++>30)break;addLight(q.x-ox,q.y-oy,12,.5)}}
@@ -6358,7 +6418,7 @@ Object.assign(DATA_EN.wdef,{
 Object.assign(DATA_EN.mdef,{mrito:{name:'Liturgy of Graves',desc:'+8% ally damage, +HP and −3% rite CD per level'}});
 if(!DATA_EN.chars.sepulcraria)DATA_EN.chars.sepulcraria={name:'Morwen, the Sepulcher',desc:'Premium · Raises the dead to fight for her.',lore:'Morwen does not throw skulls: she opens graves. Where a foe falls she plants a remain; where she plants, an ally rises and bites for her.',skill:'Sepulchral cortege: kill remains rise as allies (Premium native weapon).'};
 FIRE.pico=function(w,p){
- const R=p.radius*stats.area,full=p.arc>=TAU-.01,tg=full?nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0]:nearestInCone(1,R+30)[0]||nearestBrkInCone(1,R+8)[0];
+ const R=p.radius*stats.area*(FP.meleeR||1),full=p.arc>=TAU-.01,tg=full?nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0]:nearestInCone(1,R+30)[0]||nearestBrkInCone(1,R+8)[0];
  const a0=tg?Math.atan2(tg.y-player.y,tg.x-player.x):aimDir(),half=p.arc/2;
  query(player.x,player.y,R+12,e=>{const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);if(d>R+e.r)return;let da=Math.atan2(dy,dx)-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(full||Math.abs(da)<=half)damageEnemy(e,p.dmg*stats.dmg,dx/(d||1)*80,dy/(d||1)*80)});
  const N=full?40:20;for(let i=0;i<N;i++){const a=full?i/N*TAU:a0-half+i/(N-1)*p.arc,r=R*(.75+rand(0,.25));addP(player.x+Math.cos(a)*r,player.y+Math.sin(a)*r,Math.cos(a)*45,Math.sin(a)*45,.25,i%3?'#b8a890':'#ffd06a',0,i%3?1:2)}
@@ -6477,7 +6537,7 @@ function cardInfo(o){
     return{icon:d.icon,name:d.name,tag:p?tf('level',{n:lv+1}):t('card.newPassive'),tc:p?'':'new',desc:d.desc,ev:ws.length?tf('card.makesEvolve',{list:ws.map(k=>WDEF[k].name).join(', ')}):'',lv,max:d.max}}
   if(o.type==='evo'){const d=WDEF[o.id];return{icon:d.icon,name:d.evo.name,tag:t('card.evolution'),tc:'evo',desc:d.evo.desc,ev:d.name+' + '+PDEF[d.evo.need].name,lv:0,max:0}}
   if(o.type==='combo'){const d=WDEF[o.id],C=COMBOS[o.id];return{icon:d.icon,name:d.name,tag:t('card.union'),tc:'combo',desc:d.tag,ev:WDEF[C.need[0]].evo.name+' + '+WDEF[C.need[1]].evo.name,lv:0,max:0}}
-  if(o.type==='form'){const next=Math.min(formCap(),charForm+1);return{icon:'moon',name:t('card.form'),tag:t('card.formTag'),tc:'form',desc:t('card.formStats'),ev:formNameAt(next)+' · '+t(FORM_KEYS[next-1]||'form.lit')+' · '+next+'/'+formCap(),lv:charForm,max:formCap()}}
+  if(o.type==='form'){const next=Math.min(formCap(),charForm+1);return{icon:'moon',name:t('card.form'),tag:t('card.formTag'),tc:'form',desc:t('card.formStats')+' · '+t('formPass.'+selectedChar),ev:formNameAt(next)+' · '+t(FORM_KEYS[next-1]||'form.lit')+' · '+next+'/'+formCap(),lv:charForm,max:formCap()}}
   if(o.type==='heal')return{icon:'berry',name:t('card.berry'),tag:t('card.extra'),tc:'',desc:t('card.berryDesc'),ev:'',lv:0,max:0};
   return{icon:'coin',name:t('card.goldBag'),tag:t('card.extra'),tc:'',desc:t('card.goldBagDesc'),ev:'',lv:0,max:0};
 }
