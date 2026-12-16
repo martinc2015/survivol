@@ -3573,8 +3573,17 @@ function formCap(){return Math.min(FORM_MAX,formMilestones().length)}
 function formNeedAt(i){const a=DR().formNeed||[9,17,28];return a[Math.min(i,a.length-1)]}
 function upgradePoints(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?6:0)+(WDEF[w.id]&&WDEF[w.id].combo?8:0);for(const p of gear.p)s+=(p.lv|0);return s}
 function formColor(){const c=FORM_COLS[selectedChar]||['#ffcf5a','#fff6cf','#ffffff','#ffffff','#ffffff'];return c[Math.min(Math.max(0,charForm-1),c.length-1)]}
-function formDmgMul(){return 1+charForm*.08}
-function formSpdMul(){return 1+charForm*.05}
+function formDmgMul(){return 1+charForm*.1}
+function formSpdMul(){return 1+charForm*.06}
+function formAreaMul(){return 1+charForm*.05}
+function formMagMul(){return 1+charForm*.06}
+function applyFormStats(){
+  if(!charForm||!stats)return;
+  stats.area*=formAreaMul();
+  stats.magnet*=formMagMul();
+  stats.pspd*=1+charForm*.03;
+  stats.crit+=charForm*.012;
+}
 function formKey(){return FORM_KEYS[Math.min(Math.max(0,charForm-1),FORM_KEYS.length-1)]||'form.awakened'}
 function choiceLevel(){return Math.max(1,level-(pendLv|0)+1)}
 function canOfferForm(chest){
@@ -3597,9 +3606,12 @@ function ascendChar(){
   if(!player||charForm>=formCap())return;
   charForm++;formFlash=1.35;formBurst=1;lvlFlash=1;shake=Math.max(shake,7);
   player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.85);
-  SFX.play('evolve');buildFormSprites();
+  // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
+  const hpGain=Math.round(6+charForm*5);player.maxHp+=hpGain;
+  SFX.play('evolve');buildFormSprites();recalc();
   toast(t('form.title'),t(formKey()));
-  heal(Math.max(4,Math.round(player.maxHp*(.1+.05*(charForm-1)))));
+  heal(Math.max(6,Math.round(player.maxHp*(.12+.04*(charForm-1)))));
+  if(statusKind&&statusT>0)statusT=Math.min(statusT,.35);
   const col=formColor();
   for(let i=0;i<36;i++)addP(player.x+rand(-4,4),player.y+2,rand(-14,14),rand(-220,-70),rand(.55,1.15),i%3?col:'#ffffff',-55,1);
   for(let i=0;i<22;i++){const yy=i*5;addP(player.x+rand(-2,2),player.y-yy,rand(-4,4),rand(-50,-18),rand(.35,.7),i%2?col:'#fff6cf',-20,1)}
@@ -4562,6 +4574,7 @@ Object.assign(TR,{
  'card.form':['Ascender forma','Ascend form'],
  'card.formTag':['FORMA','FORM'],
  'card.formDesc':['Crecimiento general del campeón: más poder, presencia y supervivencia','General champion growth: more power, presence and survivability'],
+ 'card.formStats':['+HP, daño, velocidad, área, imán y crítico · aura más intensa','+HP, damage, speed, area, magnet and crit · stronger aura'],
  'clone.waveT':['Espejos rotos','Broken mirrors'],'clone.waveD':['Clones de varios campeones y sus técnicas','Clones of many champions and their techniques'],
  'clone.name':['Clone sombrío','Shadow clone'],'clone.of':['Sombra de {name}','Shadow of {name}']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
@@ -4852,7 +4865,7 @@ function applyWeaponMastery(wid,p){
 function wparams(w){const d=WDEF[w.id],p=Object.assign({},d.base);for(let i=0;i<w.lv-1&&i<d.ups.length;i++)d.ups[i][1](p);if(w.evo&&d.evo&&d.evo.fx)d.evo.fx(p);applyWeaponMastery(w.id,p);return p}
 function masteryUnlocked(d){if(!d.weapon)return true;if(meta.found[d.weapon])return true;return CHARS.some(c=>c.weapon===d.weapon&&meta.chars[c.id])}
 function addWeapon(id){meta.found[id]=1;saveMeta();const w={id,lv:1,evo:false,cd:.3,a:0};w.p=wparams(w);gear.w.push(w);return w}
-function recalc(){recalc0();relicStats()}
+function recalc(){recalc0();relicStats();applyFormStats()}
 function recalc0(){
   stats={dmg:(1+.1*pLv('aceite'))*MM.dmg*(buffs.dmg>0?1.14:1),cd:1-.08*pLv('mecha'),area:(1+.1*pLv('lente'))*MM.area,pspd:(1+.1*pLv('pluma'))*MM.pspd,amount:Math.min(PDEF.espejo.max,pLv('espejo')),pierce:pLv('obsidiana'),
     crit:.08+.05*pLv('ojo')+MM.crit,critMul:2+.1*pLv('ojo')+MM.critMul,regen:.3*pLv('savia'),speed:1+.08*pLv('botas'),magnet:(1+.3*pLv('iman'))*MM.mag};
@@ -6252,7 +6265,7 @@ function cardInfo(o){
     return{icon:d.icon,name:d.name,tag:p?tf('level',{n:lv+1}):t('card.newPassive'),tc:p?'':'new',desc:d.desc,ev:ws.length?tf('card.makesEvolve',{list:ws.map(k=>WDEF[k].name).join(', ')}):'',lv,max:d.max}}
   if(o.type==='evo'){const d=WDEF[o.id];return{icon:d.icon,name:d.evo.name,tag:t('card.evolution'),tc:'evo',desc:d.evo.desc,ev:d.name+' + '+PDEF[d.evo.need].name,lv:0,max:0}}
   if(o.type==='combo'){const d=WDEF[o.id],C=COMBOS[o.id];return{icon:d.icon,name:d.name,tag:t('card.union'),tc:'combo',desc:d.tag,ev:WDEF[C.need[0]].evo.name+' + '+WDEF[C.need[1]].evo.name,lv:0,max:0}}
-  if(o.type==='form'){const next=Math.min(formCap(),charForm+1);return{icon:'moon',name:t('card.form'),tag:t('card.formTag'),tc:'form',desc:t('card.formDesc'),ev:t(FORM_KEYS[next-1]||'form.lit')+' · '+next+'/'+formCap(),lv:charForm,max:formCap()}}
+  if(o.type==='form'){const next=Math.min(formCap(),charForm+1);return{icon:'moon',name:t('card.form'),tag:t('card.formTag'),tc:'form',desc:t('card.formStats'),ev:t(FORM_KEYS[next-1]||'form.lit')+' · '+next+'/'+formCap(),lv:charForm,max:formCap()}}
   if(o.type==='heal')return{icon:'berry',name:t('card.berry'),tag:t('card.extra'),tc:'',desc:t('card.berryDesc'),ev:'',lv:0,max:0};
   return{icon:'coin',name:t('card.goldBag'),tag:t('card.extra'),tc:'',desc:t('card.goldBagDesc'),ev:'',lv:0,max:0};
 }
