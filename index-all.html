@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 17:16 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 17:31 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -4788,10 +4788,37 @@ function recalc0(){
 }
 
 function nearestTargets(n,range){const out=[],r2=range*range;for(const e of enemies){if(e.dead)continue;const dx=e.x-player.x,dy=e.y-player.y,d=dx*dx+dy*dy;if(d>r2)continue;if(out.length<n){out.push([d,e]);out.sort((a,b)=>a[0]-b[0])}else if(d<out[n-1][0]){out[n-1]=[d,e];out.sort((a,b)=>a[0]-b[0])}}return out.map(o=>o[1])}
+// Roles: facing = cono de mira · aura = órbita/pulso · chaos = random / homing suelto.
+const WROLE={spark:'facing',dagger:'facing',arco:'facing',fuego:'facing',espada:'facing',pico:'facing',luz:'facing',hoz:'facing',tormenta_agujas:'facing',juicio_meteorico:'facing',cielo_roto:'facing',prisma:'chaos',rayo:'chaos',zarza:'chaos',frasco:'chaos',craneo:'chaos',pulse:'aura',orb:'aura',aura_viviente:'aura'};
+function aimDir(){if(player&&player.moving&&(Math.abs(player.ax)+Math.abs(player.ay))>.08)return Math.atan2(player.ay,player.ax);return (player&&player.face<0)?Math.PI:0}
+// Mitad del cono en radianes (±half). Math.PI = cobertura total (comportamiento clásico).
+function aimHalf(){return Math.PI}
+function angDelta(a,b){const d=a-b;return Math.atan2(Math.sin(d),Math.cos(d))}
+function nearestInCone(n,range,half){
+  if(half==null)half=aimHalf();
+  if(half>=Math.PI-.02)return nearestTargets(n,range);
+  const facing=aimDir(),out=[],r2=range*range;
+  for(const e of enemies){
+    if(e.dead)continue;const dx=e.x-player.x,dy=e.y-player.y,d=dx*dx+dy*dy;if(d>r2)continue;
+    if(Math.abs(angDelta(Math.atan2(dy,dx),facing))>half)continue;
+    if(out.length<n){out.push([d,e]);out.sort((a,b)=>a[0]-b[0])}else if(d<out[n-1][0]){out[n-1]=[d,e];out.sort((a,b)=>a[0]-b[0])}
+  }
+  return out.map(o=>o[1]);
+}
+function nearestBrkInCone(n,range,half){
+  if(half==null)half=aimHalf();
+  if(half>=Math.PI-.02)return nearestBrk(n,range);
+  const facing=aimDir(),out=[],r2=range*range;
+  for(const b of brks){
+    if(b.dead)continue;const dx=b.x-player.x,dy=b.y-player.y,d=dx*dx+dy*dy;if(d>r2)continue;
+    if(Math.abs(angDelta(Math.atan2(dy,dx),facing))>half)continue;out.push([d,b]);
+  }
+  out.sort((a,b)=>a[0]-b[0]);return out.slice(0,n).map(o=>o[1]);
+}
 // Si sobran disparos, las chispas y hoces se dirigen a rompibles cercanos (arbustos, árboles, cactus).
 function nearestBrk(n,range){const out=[],r2=range*range;for(const b of brks){if(b.dead)continue;const dx=b.x-player.x,dy=b.y-player.y,d=dx*dx+dy*dy;if(d<r2)out.push([d,b])}out.sort((a,b)=>a[0]-b[0]);return out.slice(0,n).map(o=>o[1])}
 // Cada cierto número de disparos, uno se desvía a un rompible cercano (aunque haya enemigos).
-function withBrk(w,ts,n,every){const nb=nearestBrk(Math.max(1,n),110);if(!nb.length)return ts;w.bn=(w.bn||0)+1;if(ts.length<n)ts.push(...nb.slice(0,n-ts.length));else if(w.bn%every===0)ts[ts.length-1]=nb[0];return ts}
+function withBrk(w,ts,n,every){const nb=nearestBrkInCone(Math.max(1,n),110);if(!nb.length)return ts;w.bn=(w.bn||0)+1;if(ts.length<n)ts.push(...nb.slice(0,n-ts.length));else if(w.bn%every===0)ts[ts.length-1]=nb[0];return ts}
 function orbWeapon(){return getW('orb')||getW('aura_viviente')}
 function orbPositions(){const w=orbWeapon();if(!w)return[];const p=w.p,n=p.amount+stats.amount,R=p.radius*stats.area,out=[];for(let i=0;i<n;i++){const a=w.a+i/n*TAU;out.push([player.x+Math.cos(a)*R,player.y+Math.sin(a)*R*.8])}return out}
 // Proyectil genérico. pierce>=99 = atraviesa todo y puede volver a golpear al mismo enemigo tras "rehit" segundos.
@@ -4810,21 +4837,22 @@ function explode(x,y,rad,dmg,color){
 }
 const FIRE={
   spark(w,p){
-    const n=p.amount+stats.amount,ts=nearestTargets(n,Math.max(W,H)*.6);withBrk(w,ts,n,3);if(!ts.length)return false;
-    const sx=player.x+5*player.face,sy=player.y+3,sp=p.speed*stats.pspd,r=3*p.size*Math.sqrt(stats.area);
-    for(let i=0;i<n;i++){const t=ts[i%ts.length];let a=Math.atan2(t.y-sy,t.x-sx);if(i>=ts.length)a+=rand(-.35,.35);shoot('spark',sx,sy,a,sp,p.life,p.dmg*player.charSparkMul,p.pierce+stats.pierce,{size:p.size,r})}
+    const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);withBrk(w,ts,n,3);
+    const sx=player.x+5*player.face,sy=player.y+3,sp=p.speed*stats.pspd,r=3*p.size*Math.sqrt(stats.area),aFace=aimDir();
+    for(let i=0;i<n;i++){let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-sy,t.x-sx);if(i>=ts.length)a+=rand(-.35,.35)}else a=aFace+rand(-.12,.12);shoot('spark',sx,sy,a,sp,p.life,p.dmg*player.charSparkMul,p.pierce+stats.pierce,{size:p.size,r})}
     for(let i=0;i<4;i++)addP(sx,sy,rand(-30,30),rand(-30,30),.2,'#ffcf5a',0,1);
     SFX.play('spark');return true;
   },
   dagger(w,p){
-    const n=p.amount+stats.amount,t=nearestTargets(1,Math.max(W,H)*.6)[0],a=t?Math.atan2(t.y-player.y,t.x-player.x):Math.atan2(player.ay,player.ax),c=Math.cos(a),s=Math.sin(a),sp=p.speed*stats.pspd,r=2.5*Math.sqrt(stats.area);
+    const n=p.amount+stats.amount,t=nearestInCone(1,Math.max(W,H)*.6)[0],a=t?Math.atan2(t.y-player.y,t.x-player.x):aimDir(),c=Math.cos(a),s=Math.sin(a),sp=p.speed*stats.pspd,r=2.5*Math.sqrt(stats.area);
     for(let i=0;i<n;i++){const o=(i-(n-1)/2)*4;shoot('dagger',player.x+c*5-s*o,player.y+2+s*5+c*o,a+rand(-.03,.03),sp*rand(.94,1.06),p.life,p.dmg,p.pierce+stats.pierce,{r})}
     SFX.play('dagger');return true;
   },
   hoz(w,p){
-    const n=p.amount+stats.amount,ts=nearestTargets(n,Math.max(W,H)*.6),sz=p.size*stats.area,sp=p.speed*stats.pspd;withBrk(w,ts,n,2);
+    const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6),sz=p.size*stats.area,sp=p.speed*stats.pspd;withBrk(w,ts,n,2);
+    const aFace=aimDir();
     for(let i=0;i<n;i++){
-      let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-player.y,t.x-player.x);if(i>=ts.length)a+=rand(-.6,.6)}else a=rand(0,TAU);
+      let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-player.y,t.x-player.x);if(i>=ts.length)a+=rand(-.45,.45)}else a=aFace+(i-(n-1)/2)*.35;
       shoot('hoz',player.x,player.y,a,sp,p.life,p.dmg,99,{size:sz,r:5*sz,spin:rand(0,TAU),rehit:.6,ux:Math.cos(a),uy:Math.sin(a),sp0:sp});
     }
     SFX.play('hoz');return true;
@@ -4841,19 +4869,18 @@ const FIRE={
     return true;
   },
     arco(w,p){
-    const n=p.amount+stats.amount,ts=withBrk(w,nearestTargets(1,Math.max(W,H)*.6),1,3),t=ts[0],a0=t?Math.atan2(t.y-player.y,t.x-player.x):Math.atan2(player.ay,player.ax),sp=p.speed*stats.pspd;
-    if(!t)return false;
+    const n=p.amount+stats.amount,ts=withBrk(w,nearestInCone(1,Math.max(W,H)*.6),1,3),t=ts[0],a0=t?Math.atan2(t.y-player.y,t.x-player.x):aimDir(),sp=p.speed*stats.pspd;
     for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*p.spread+rand(-.02,.02);shoot('arrow',player.x,player.y+2,a,sp*rand(.97,1.03),p.life,p.dmg,p.pierce,{r:2.5})}
     SFX.play('dagger');return true;
   },
   fuego(w,p){
-    const n=p.amount+stats.amount,ts=withBrk(w,nearestTargets(n,Math.max(W,H)*.6),n,3);if(!ts.length)return false;
-    for(let i=0;i<n;i++){const t=ts[i%ts.length],a=Math.atan2(t.y-player.y,t.x-player.x)+(i>=ts.length?rand(-.3,.3):0);shoot('fire',player.x,player.y,a,p.speed*stats.pspd,p.life,p.dmg,0,{r:4,rad:p.radius})}
+    const n=p.amount+stats.amount,ts=withBrk(w,nearestInCone(n,Math.max(W,H)*.6),n,3),aFace=aimDir();
+    for(let i=0;i<n;i++){let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-player.y,t.x-player.x)+(i>=ts.length?rand(-.3,.3):0)}else a=aFace+(i-(n-1)/2)*.2;shoot('fire',player.x,player.y,a,p.speed*stats.pspd,p.life,p.dmg,0,{r:4,rad:p.radius})}
     SFX.play('spark');return true;
   },
   espada(w,p){
-    const R=p.radius*stats.area,tg=nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0];if(!tg)return false;
-    const a0=Math.atan2(tg.y-player.y,tg.x-player.x),half=p.arc/2,full=p.arc>=TAU-.01;
+    const R=p.radius*stats.area,full=p.arc>=TAU-.01,tg=full?nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0]:nearestInCone(1,R+30)[0]||nearestBrkInCone(1,R+8)[0];
+    const a0=tg?Math.atan2(tg.y-player.y,tg.x-player.x):aimDir(),half=p.arc/2;
     query(player.x,player.y,R+12,e=>{const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);if(d>R+e.r)return;let da=Math.atan2(dy,dx)-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(full||Math.abs(da)<=half)damageEnemy(e,p.dmg*stats.dmg,dx/(d||1)*60,dy/(d||1)*60)});
     const N=full?40:20;for(let i=0;i<N;i++){const a=full?i/N*TAU:a0-half+i/(N-1)*p.arc,r=R*(.75+rand(0,.25));addP(player.x+Math.cos(a)*r,player.y+Math.sin(a)*r,Math.cos(a)*45,Math.sin(a)*45,.22,i%3?'#efe0c6':'#ffffff',0,i%3?1:2)}
     SFX.play('hoz');return true;
@@ -4865,10 +4892,10 @@ const FIRE={
     SFX.play('pick');return true;
   },
   luz(w,p){
-    const n=p.amount+stats.amount,ts=nearestTargets(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrk(1,p.length);if(!bb.length)return false;ts.push(bb[0])}
-    const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3);
+    const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrkInCone(1,p.length);if(bb.length)ts.push(bb[0])}
+    const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3),aFace=aimDir();
     for(let i=0;i<n;i++){
-      const t=ts[i%ts.length],a=Math.atan2(t.y-player.y,t.x-player.x)+(i>=ts.length?rand(-.25,.25):0),c=Math.cos(a),s=Math.sin(a),seen=new Set();
+      const a=ts.length?Math.atan2(ts[i%ts.length].y-player.y,ts[i%ts.length].x-player.x)+(i>=ts.length?rand(-.25,.25):0):aFace+(i-(n-1)/2)*.08,c=Math.cos(a),s=Math.sin(a),seen=new Set();
       let hits=0,reach=L;
       for(let d=4;d<=L;d+=5){
         const px=player.x+c*d,py=player.y+s*d;
@@ -4894,10 +4921,10 @@ const FIRE={
   },
   pulse(w,p){rings.push({t:0,dur:.42,R:p.radius*stats.area,dmg:p.dmg,kb:70*(DR().pulseKb||1),hits:new Set(),color:'amber',cur:0,x:player.x,y:player.y,follow:true,heal:p.heal?4:0,healed:0});SFX.play('pulse');return true},
   juicio_meteorico(w,p){
-    const n=p.amount+stats.amount,ts=nearestTargets(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrk(1,p.length);if(!bb.length)return false;ts.push(bb[0])}
-    const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3);
+    const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.6);if(!ts.length){const bb=nearestBrkInCone(1,p.length);if(bb.length)ts.push(bb[0])}
+    const L=p.length*stats.area,rw=p.width/2*stats.area+2,maxHit=Math.max(1,p.pierceMax||3),aFace=aimDir();
     for(let i=0;i<n;i++){
-      const t=ts[i%ts.length],a=Math.atan2(t.y-player.y,t.x-player.x)+(i>=ts.length?rand(-.2,.2):0),c=Math.cos(a),s=Math.sin(a),seen=new Set();
+      const a=ts.length?Math.atan2(ts[i%ts.length].y-player.y,ts[i%ts.length].x-player.x)+(i>=ts.length?rand(-.2,.2):0):aFace+(i-(n-1)/2)*.06,c=Math.cos(a),s=Math.sin(a),seen=new Set();
       let hits=0,reach=L;
       for(let d=4;d<=L;d+=5){
         const px=player.x+c*d,py=player.y+s*d;
@@ -4912,16 +4939,16 @@ const FIRE={
     SFX.play('pulse');return true;
   },
   cielo_roto(w,p){
-    const n=p.amount+stats.amount,ts=nearestTargets(n,Math.max(W,H)*.65);withBrk(w,ts,n,3);if(!ts.length)return false;
-    const sx=player.x+5*player.face,sy=player.y+3,sp=p.speed*stats.pspd,r=3*p.size*Math.sqrt(stats.area);
-    for(let i=0;i<n;i++){const t=ts[i%ts.length];let a=Math.atan2(t.y-sy,t.x-sx);if(i>=ts.length)a+=rand(-.35,.35);shoot('spark',sx,sy,a,sp,p.life,p.dmg*player.charSparkMul,p.pierce+stats.pierce,{size:p.size,r})}
-    const hw=W/2,hh=H/2,vis=enemies.filter(e=>!e.dead&&Math.abs(e.x-player.x)<hw&&Math.abs(e.y-player.y)<hh);
+    const n=p.amount+stats.amount,ts=nearestInCone(n,Math.max(W,H)*.65);withBrk(w,ts,n,3);
+    const sx=player.x+5*player.face,sy=player.y+3,sp=p.speed*stats.pspd,r=3*p.size*Math.sqrt(stats.area),aFace=aimDir();
+    for(let i=0;i<n;i++){let a;if(ts.length){const t=ts[i%ts.length];a=Math.atan2(t.y-sy,t.x-sx);if(i>=ts.length)a+=rand(-.35,.35)}else a=aFace+rand(-.15,.15);shoot('spark',sx,sy,a,sp,p.life,p.dmg*player.charSparkMul,p.pierce+stats.pierce,{size:p.size,r})}
+    // Truenos: caos controlado — priorizan el cono; si no hay, caen en pantalla.
+    const cone=nearestInCone(8,Math.max(W,H)*.65),hw=W/2,hh=H/2,vis=cone.length?cone:enemies.filter(e=>!e.dead&&Math.abs(e.x-player.x)<hw&&Math.abs(e.y-player.y)<hh);
     if(vis.length){const bn=p.bolts||2,rad=14*p.size*stats.area;for(let i=0;i<bn;i++){const e=vis[(Math.random()*vis.length)|0];strike(e.x,e.y,rad,p.dmg*.85)}}
     SFX.play('spark');return true;
   },
   tormenta_agujas(w,p){
-    const n=p.amount+stats.amount,ts=withBrk(w,nearestTargets(1,Math.max(W,H)*.65),1,3),t=ts[0];if(!t)return false;
-    const a0=Math.atan2(t.y-player.y,t.x-player.x),sp=p.speed*stats.pspd;
+    const n=p.amount+stats.amount,ts=withBrk(w,nearestInCone(1,Math.max(W,H)*.65),1,3),t=ts[0],a0=t?Math.atan2(t.y-player.y,t.x-player.x):aimDir(),sp=p.speed*stats.pspd;
     for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*p.spread+rand(-.02,.02);shoot('dagger',player.x,player.y+2,a,sp*rand(.96,1.04),p.life,p.dmg,p.pierce+stats.pierce,{r:2.4})}
     SFX.play('dagger');return true;
   },
@@ -6016,8 +6043,8 @@ WDEF.pico=Object.assign({},WDEF.espada,{name:'Golpe de pico',icon:'pico',tag:'Un
  evo:{need:'corazon',name:'Sismo de mina',desc:'Un golpe en círculo que parte la roca',fx:p=>{p.arc=TAU;p.radius*=1.15;p.dmg*=1.25;p.cd*=.85}}});
 DATA_EN.wdef.pico={name:'Pickaxe Strike',tag:'A melee pickaxe arc in front of you',ups:DATA_EN.wdef.espada.ups.slice(),evoName:'Mine Quake',evoDesc:'A full swing that cracks rock'};
 FIRE.pico=function(w,p){
- const R=p.radius*stats.area,tg=nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0];if(!tg)return false;
- const a0=Math.atan2(tg.y-player.y,tg.x-player.x),half=p.arc/2,full=p.arc>=TAU-.01;
+ const R=p.radius*stats.area,full=p.arc>=TAU-.01,tg=full?nearestTargets(1,R+30)[0]||nearestBrk(1,R+8)[0]:nearestInCone(1,R+30)[0]||nearestBrkInCone(1,R+8)[0];
+ const a0=tg?Math.atan2(tg.y-player.y,tg.x-player.x):aimDir(),half=p.arc/2;
  query(player.x,player.y,R+12,e=>{const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);if(d>R+e.r)return;let da=Math.atan2(dy,dx)-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(full||Math.abs(da)<=half)damageEnemy(e,p.dmg*stats.dmg,dx/(d||1)*80,dy/(d||1)*80)});
  const N=full?40:20;for(let i=0;i<N;i++){const a=full?i/N*TAU:a0-half+i/(N-1)*p.arc,r=R*(.75+rand(0,.25));addP(player.x+Math.cos(a)*r,player.y+Math.sin(a)*r,Math.cos(a)*45,Math.sin(a)*45,.25,i%3?'#b8a890':'#ffd06a',0,i%3?1:2)}
  SFX.play('hoz');return true};
