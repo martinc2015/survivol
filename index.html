@@ -3612,11 +3612,12 @@ function ascendChar(){
   toast(t('form.title'),t(formKey()));
   heal(Math.max(6,Math.round(player.maxHp*(.12+.04*(charForm-1)))));
   if(statusKind&&statusT>0)statusT=Math.min(statusT,.35);
-  const col=formColor();
-  for(let i=0;i<36;i++)addP(player.x+rand(-4,4),player.y+2,rand(-14,14),rand(-220,-70),rand(.55,1.15),i%3?col:'#ffffff',-55,1);
-  for(let i=0;i<22;i++){const yy=i*5;addP(player.x+rand(-2,2),player.y-yy,rand(-4,4),rand(-50,-18),rand(.35,.7),i%2?col:'#fff6cf',-20,1)}
-  for(let i=0;i<28;i++){const a=i/28*TAU,sp=rand(30,90);addP(player.x,player.y,Math.cos(a)*sp,Math.sin(a)*sp-40,rand(.4,.85),i%2?col:'#ffffff',0,1)}
-  rings.push({t:0,dur:.55,R:95+charForm*12,dmg:0,kb:140*(DR().skillKb||1),hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});
+  const col=formColor(),burst=20+charForm*10;
+  for(let i=0;i<burst;i++)addP(player.x+rand(-4,4),player.y+2,rand(-14,14),rand(-220,-70),rand(.55,1.15),i%3?col:'#ffffff',-55,1);
+  for(let i=0;i<18+charForm*4;i++){const yy=i*5;addP(player.x+rand(-2,2),player.y-yy,rand(-4,4),rand(-50,-18),rand(.35,.7),i%2?col:'#fff6cf',-20,1)}
+  for(let i=0;i<24+charForm*6;i++){const a=i/(24+charForm*6)*TAU,sp=rand(30,90+charForm*12);addP(player.x,player.y,Math.cos(a)*sp,Math.sin(a)*sp-40,rand(.4,.85),i%2?col:'#ffffff',0,1)}
+  rings.push({t:0,dur:.55+charForm*.06,R:95+charForm*14,dmg:0,kb:140*(DR().skillKb||1),hits:new Set(),color:charForm>=4?'amber':'mint',cur:0,x:player.x,y:player.y,follow:true});
+  if(charForm>=3)rings.push({t:0,dur:.4,R:55+charForm*10,dmg:0,kb:0,hits:new Set(),color:'violet',cur:0,x:player.x,y:player.y,follow:false});
 }
 function tryCharForm(){/* las formas se eligen en hitos de nivel (carta); ya no auto-ascienden */}
 function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null;formSeenLv=new Set()}
@@ -5371,7 +5372,7 @@ function drawPlayer(ox,oy){
   if(player.inv>0&&hurtFlash>0&&((player.inv*18)|0)&1)vc.globalAlpha=.45;
   const vs=mobVis(),pw=s.w*vs,ph=s.h*vs;
   const dx=x+(s.w-pw)/2,dy=y+(s.h-ph)/2;
-  // Aura de forma (Super Saiyan) + estado de contacto.
+  // Aura de forma (capas acumulativas por tier) + estado de contacto.
   if(charForm>0||(statusKind&&statusT>0)){
     const col=statusKind&&statusT>0?STATUS_COL[statusKind]:formColor();
     vc.globalAlpha=.34+.24*Math.abs(Math.sin(clock*10))+formFlash*.25;
@@ -5379,11 +5380,36 @@ function drawPlayer(ox,oy){
     vc.fillRect(Math.round(player.x-ox-pw*.45),Math.round(player.y-oy+ph*.3),Math.round(pw*.9),3);
     vc.globalAlpha=1;
   }
+  if(charForm>=2){
+    const col=formColor(),n=6+charForm*2,cx=player.x-ox,baseY=player.y-oy;
+    for(let i=0;i<n;i++){
+      const ph=(clock*(1.1+charForm*.08)+i*.17)%1,R=9+ph*(10+charForm*2),a=i/n*TAU+clock*(2.5+charForm*.2);
+      vc.globalAlpha=(.12+.4*(1-ph))*(.7+formFlash*.5);
+      vc.fillStyle=i%3?col:'#ffffff';
+      vc.fillRect(Math.round(cx+Math.cos(a)*R),Math.round(baseY-ph*(20+charForm*7)+Math.sin(a)*R*.4),2,2);
+    }
+    vc.globalAlpha=1;
+  }
+  if(charForm>=3){
+    const col=formColor(),bolts=2+charForm;
+    for(let i=0;i<bolts;i++){
+      const a=clock*(3.5+charForm*.25)+i*TAU/bolts,R=14+charForm*2.5;
+      const x0=player.x-ox+Math.cos(a)*R,y0=player.y-oy+Math.sin(a)*R*.55-4;
+      const x1=x0+Math.cos(a+1.4)*5,y1=y0+Math.sin(a+1.4)*3;
+      vc.globalAlpha=.35+.25*Math.abs(Math.sin(clock*9+i));vc.fillStyle=i%2?col:'#ffffff';
+      for(let k=0;k<4;k++){const t=k/3;vc.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),1,1)}
+    }
+    vc.globalAlpha=1;
+  }
+  // Afterimage al moverse (tier 4+)
+  if(charForm>=4&&player.moving){
+    vc.globalAlpha=.18+.06*charForm;vc.drawImage(s.base,dx-player.face*(3+charForm),dy,pw,ph);vc.globalAlpha=1;
+  }
   const stPulse=statusKind&&statusT>0&&Math.sin(clock*12)>.35;
-  const formPulse=formFlash>0||(charForm>0&&Math.sin(clock*14)>.55);
+  const formPulse=formFlash>0||(charForm>0&&Math.sin(clock*(12+charForm*2))>.5)||(charForm>=5&&Math.sin(clock*18)>.2);
   if((statusKind&&statusT>0||formFlash>.4)&&!drawPlayer._buf){const c=document.createElement('canvas');c.width=64;c.height=64;drawPlayer._buf=c;drawPlayer._bg=c.getContext('2d')}
-  if(formFlash>.15){
-    vc.globalAlpha=.55+formFlash*.4;vc.drawImage(s.white||s.base,dx,dy,pw,ph);vc.globalAlpha=1;
+  if(formFlash>.15||(charForm>=5&&Math.sin(clock*16)>.75)){
+    vc.globalAlpha=.55+formFlash*.4+(charForm>=5?.15:0);vc.drawImage(s.white||s.base,dx,dy,pw,ph);vc.globalAlpha=1;
   }else if(statusKind&&statusT>0){
     const b=drawPlayer._buf,g=drawPlayer._bg,bw=Math.ceil(pw)+2,bh=Math.ceil(ph)+2;
     if(b.width<bw||b.height<bh){b.width=bw;b.height=bh}
