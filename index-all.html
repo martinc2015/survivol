@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 15/12/2026 - 01:54 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 15:21 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -643,9 +643,9 @@ const DATA_EN={
   frondoso:{name:'Leafy Forest',desc:'A dense green forest full of bushes and trees you can break.'}
  },
  diffs:{
-  normal:{name:'Easy',rew:'Rewards ×1 · easier evolutions',info:'Fusions up to mass×2. No clones, drought or climax horde. Earlier forms. Contact hurts but no status.'},
-  media:{name:'Medium',rew:'Coins +5% · Experience +10%',info:'Fusions up to×3, statuses, clones, tide and prey. No post-boss climax horde. Elites and denser hordes.'},
-  dificil:{name:'Hard',rew:'Coins +10% · Experience +20%',info:'Fusions×4, post-boss climax horde, gem drought, costlier forms and weaker skill knockback. All elites.'}
+  normal:{name:'Easy',rew:'Rewards ×1 · easier evolutions',info:'Trash fusions×2 (stats add up). No boss fusions, clones, drought or climax. Earlier forms.'},
+  media:{name:'Medium',rew:'Coins +5% · Experience +10%',info:'Fusions×3 incl. elites/minis/clones. No finals or post-boss climax. Statuses, tide and prey.'},
+  dificil:{name:'Hard',rew:'Coins +10% · Experience +20%',info:'Fusions×4 up to final bosses, post-boss climax horde, gem drought and weaker skill knockback.'}
  },
  chars:{
   farolera:{name:'The Lantern Girl',desc:'The original protagonist. Balanced and versatile.',lore:'Guardian of the last lantern in the forest. As long as her light stays on, the shadows do not dare come too close.',skill:'True lantern: +5% spark damage.'},
@@ -3056,15 +3056,16 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Recompensas ×1 · evoluciones más fáciles',info:'Fusiones hasta masa×2. Sin clones, sequía ni horda climax. Formas tempranas. Contacto duele sin estados.'},
- {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.05,xp:1.1,dark:.03,kw:{wisp:1.4},rew:'Monedas +5% · Experiencia +10%',info:'Fusiones hasta×3, estados, clones, marea y presa. Sin horda climax post-jefe. Élites y más horda.'},
- {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.1,xp:1.2,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +10% · Experiencia +20%',info:'Fusiones×4, horda climax post-jefe, sequía, formas caras y empujes atenuados. Todas las élites.'}
+ {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Recompensas ×1 · evoluciones más fáciles',info:'Fusión trash×2 (suma atributos). Sin jefes fusionables, clones, sequía ni climax. Formas tempranas.'},
+ {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.05,xp:1.1,dark:.03,kw:{wisp:1.4},rew:'Monedas +5% · Experiencia +10%',info:'Fusión×3 incl. élites/minis/clones. Sin finales ni climax post-jefe. Estados, marea y presa.'},
+ {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.1,xp:1.2,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +10% · Experiencia +20%',info:'Fusión×4 hasta jefes finales, horda climax post-jefe, sequía y empujes atenuados.'}
 ];
 // Reglas de sistemas por dificultad (flags + escalares). Fácil ≠ Difícil÷2: otra experiencia.
+// fuseRank: 1=trash · 2=élites/minis/jefes/clones · 3=finales/climax
 const DIFF_RULES={
- normal:{fuse:2,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0,climax:0},
- media:{fuse:3,contact:1,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1,climax:0},
- dificil:{fuse:4,contact:1.25,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25,climax:1}
+ normal:{fuse:2,fuseRank:1,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0,climax:0},
+ media:{fuse:3,fuseRank:2,contact:1,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1,climax:0},
+ dificil:{fuse:4,fuseRank:3,contact:1.25,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25,climax:1}
 };
 const DR=()=>DIFF_RULES[selectedDiff]||DIFF_RULES.normal;
 // Proyectiles enemigos: 0 sin meta (principiante intacto). Solo escala con libro comprado × shotMul de diff.
@@ -3403,6 +3404,8 @@ function nextEventInfo(){
   return{k:n.k,left,fill:Math.max(0,Math.min(1,fill))};
 }
 function spawnFinalClimax(){
+  // Solo Difícil: blindaje extra por si algo llama esto fuera de kill().
+  if(selectedDiff!=='dificil'||!DR().climax){winT=Math.max(winT,2.4);return}
   const id=FINALS[curMap().id].id,pow=3.5*(.9+adaptThreat()*.22+metaPressure()*.12+comfortAvg*.1),R0=Math.max(W,H);
   // Anillos densos (cerca / medio / borde): ~100 ecos a 3,5× para aplastar al héroe.
   const layers=[[24,R0*.28],[36,R0*.48],[40,R0*.72]];
@@ -4537,14 +4540,20 @@ function separate(){
     e.x-=dx*push*we;e.y-=dy*push*we;o.x+=dx*push*(1-we);o.y+=dy*push*(1-we);
   })}
 }
-// ---- Fusión de horda: mismo kind → cada merge duplica atributos (cap por DIFF_RULES.fuse) ----
+// ---- Fusión: suma atributos + tamaño. Quién puede fusionar = fuseRank por dificultad ----
 let fuseCd=0,fuseToastCd=0;
+function fuseKey(e){return e.clone&&e.cloneChar?('c:'+e.cloneChar):e.kind}
+function fuseRankOf(e){
+  if(!e||e.dead||e.brk||e.kid)return 0;
+  if(e.climax||(e.K&&e.K.final))return 3;
+  if(e.boss||e.clone||(e.K&&(e.K.jefe||e.K.mini||e.K.boss||e.K.elite)))return 2;
+  return 1;
+}
 function canFuse(e){
-  if(!e||e.dead||e.brk)return false;
-  if(e.boss||e.clone||e.climax||e.kid||e.prey||(e.fuseLock|0)>0)return false;
-  if(e.K&&(e.K.final||e.K.jefe||e.K.mini||e.K.boss))return false;
+  if(!e||e.dead||e.brk||e.kid||(e.fuseLock|0)>0)return false;
   if((e.fuseTier|0)>=(DR().fuse|0))return false;
-  return true;
+  const rank=fuseRankOf(e);if(rank<=0)return false;
+  return rank<=(DR().fuseRank||1);
 }
 function fuseLabel(tier){return tier>=4?'fuse.horror':tier>=3?'fuse.titan':tier>=2?'fuse.abom':'fuse.mass'}
 function fusePair(a,b){
@@ -4553,46 +4562,49 @@ function fusePair(a,b){
   const tier=Math.min(cap,Math.max(keep.fuseTier|0,eat.fuseTier|0)+1);
   keep.x=(keep.x+eat.x)*.5;keep.y=(keep.y+eat.y)*.5;
   keep.fuseTier=tier;
-  // Cada fusión duplica atributos (vida, daño, velocidad, hitbox/escala, XP).
-  const baseMax=Math.max(keep.maxHp,eat.maxHp),baseHp=Math.max(keep.hp,eat.hp);
-  keep.maxHp=Math.max(1,Math.round(baseMax*2));
-  keep.hp=Math.min(keep.maxHp,Math.round(baseHp*2));
-  keep.dmg=Math.max(keep.dmg,eat.dmg)*2;
-  keep.sp=Math.max(keep.sp,eat.sp)*2;
-  keep.r=Math.min(24,Math.max(keep.r,eat.r)*2);
-  keep.fuseScale=Math.min(3.2,(keep.fuseScale||1)*1.55);
-  keep.fuseXp=(keep.fuseXp||1)*2;
-  keep.fuseFlash=.55;keep.flash=.3;keep.fuseLock=1.6;keep.fuseAcc=0;
+  // Suma de atributos de ambos + tamaño (hitbox y escala visual).
+  keep.maxHp=Math.max(1,Math.round((keep.maxHp||0)+(eat.maxHp||0)));
+  keep.hp=Math.min(keep.maxHp,Math.round((keep.hp||0)+(eat.hp||0)));
+  keep.dmg=(keep.dmg||0)+(eat.dmg||0);
+  keep.sp=(keep.sp||0)+(eat.sp||0);
+  keep.r=Math.min(30,(keep.r||0)+(eat.r||0));
+  keep.fuseScale=Math.min(4.5,(keep.fuseScale||1)+(eat.fuseScale||1)*.85);
+  keep.fuseXp=(keep.fuseXp||1)+(eat.fuseXp||1);
+  if(eat.boss||keep.boss)keep.boss=true;
+  if(eat.climax||keep.climax)keep.climax=1;
+  if(eat===finalBoss||keep===finalBoss)finalBoss=keep;
+  if(eat.climax)climaxLeft=Math.max(0,climaxLeft-1);
+  keep.fuseFlash=.55;keep.flash=.3;keep.fuseLock=1.8;keep.fuseAcc=0;
   if(!keep.tr&&eat.tr){keep.tr=eat.tr;keep.trT=rand(1,2.5)}
   else if(keep.tr==='shoot'&&eat.tr==='shoot')keep.trT=Math.min(keep.trT||2.2,1.1);
   eat.dead=true;eat.fuseAcc=0;
   const col=(keep.K&&keep.K.col&&keep.K.col[0])||'#c49aff';
   for(let i=0;i<18;i++){const ang=i/18*TAU,sp=rand(25,90);addP(keep.x,keep.y,Math.cos(ang)*sp,Math.sin(ang)*sp,rand(.3,.55),i%2?col:'#fff6cf',0,1)}
-  if(fuseToastCd<=0&&player&&Math.hypot(keep.x-player.x,keep.y-player.y)<200){
+  if(fuseToastCd<=0&&player&&Math.hypot(keep.x-player.x,keep.y-player.y)<240){
     fuseToastCd=9;toast(t('fuse.title'),t(fuseLabel(tier)));SFX.play('evolve');
   }else SFX.play('alarm');
-  shake=Math.max(shake,2.5+tier*.4);fuseCd=1.2;
+  shake=Math.max(shake,2.5+tier*.4);fuseCd=1.35;
 }
 function fuseTick(dt){
   if(fuseCd>0)fuseCd=Math.max(0,fuseCd-dt);
   if(fuseToastCd>0)fuseToastCd=Math.max(0,fuseToastCd-dt);
-  if(state!=='playing'||!player||winT>0||climaxLeft>0||fuseCd>0||!(DR().fuse>0))return;
-  const near=210*210;let did=0;
+  if(state!=='playing'||!player||winT>0||fuseCd>0||!(DR().fuse>0))return;
+  const near=260*260;let did=0;
   for(const a of enemies){
     if(a.fuseFlash>0)a.fuseFlash=Math.max(0,a.fuseFlash-dt);
     if(a.fuseLock>0)a.fuseLock=Math.max(0,a.fuseLock-dt);
     if(did||!canFuse(a)){if(!canFuse(a))a.fuseAcc=0;continue}
     if((a.x-player.x)**2+(a.y-player.y)**2>near){a.fuseAcc=0;continue}
-    let partner=null;
-    query(a.x,a.y,a.r+4,b=>{
-      if(partner||b===a||!canFuse(b)||b.kind!==a.kind)return;
+    let partner=null;const key=fuseKey(a);
+    query(a.x,a.y,a.r+6,b=>{
+      if(partner||b===a||!canFuse(b)||fuseKey(b)!==key)return;
       if((a.fuseTier|0)!==(b.fuseTier|0))return;
-      const rr=a.r+b.r+2,dx=b.x-a.x,dy=b.y-a.y;
+      if(fuseRankOf(a)!==fuseRankOf(b))return;
+      const rr=a.r+b.r+3,dx=b.x-a.x,dy=b.y-a.y;
       if(dx*dx+dy*dy<=rr*rr){partner=b;return true}
     });
     if(partner){
       a.fuseAcc=(a.fuseAcc||0)+dt;partner.fuseAcc=(partner.fuseAcc||0)+dt;
-      // Atracción breve antes del merge (transición legible).
       if(a.fuseAcc>.25){
         const dx=partner.x-a.x,dy=partner.y-a.y,d=Math.hypot(dx,dy)||1,k=28*dt;
         a.x+=dx/d*k;a.y+=dy/d*k;partner.x-=dx/d*k;partner.y-=dy/d*k;
@@ -4620,7 +4632,7 @@ function kill(e){
   }else if(K.final){
     meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+5,e.y,K.xp,1);dropGem(e.x-5,e.y,K.xp,1);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));player.inv=Math.max(player.inv,8);
     for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}
-    if(modOn('sinfin')||!DR().climax){winT=2.4;player.inv=Math.max(player.inv,4)}
+    if(modOn('sinfin')||selectedDiff!=='dificil'||!DR().climax){winT=2.4;player.inv=Math.max(player.inv,4)}
     else spawnFinalClimax();
   }
   else if(e.boss){dropGem(e.x,e.y,K.xp*1.6,1);dropGem(e.x+6,e.y,K.xp,1);for(let i=0;i<16;i++)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});if(Math.random()<.18)dropBerry(e.x,e.y,10);if(Math.random()<Math.max(.35,K.pouch||0))pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
