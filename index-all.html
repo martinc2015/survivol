@@ -193,6 +193,11 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 .card.evo .ic{border-color:#c49aff;box-shadow:inset 0 0 0 1px #06070d,0 0 14px #c49aff55}
 .card.evo .nm{color:#ecdcff}
 .card.evo:hover,.card.evo.sel{border-color:#d9b8ff;box-shadow:inset 0 0 0 1px #06070d,0 0 22px #c49aff55}
+.card.form{border-color:#e8b84a;background:linear-gradient(#3a2a10,#1a1408)}
+.card.form .ic{border-color:#ffd45a;box-shadow:inset 0 0 0 1px #06070d,0 0 16px #ffcf5a66}
+.card.form .nm{color:#ffe9a8}
+.card.form .tag{color:#ffd45a}
+.card.form:hover,.card.form.sel{border-color:#ffe2a8;box-shadow:inset 0 0 0 1px #06070d,0 0 24px #ffcf5a66}
 .card.combo{border-color:#c48a28;background:linear-gradient(#3a2810,#1a1208)}
 .card.combo .ic{border-color:#ffcf5a;box-shadow:inset 0 0 0 1px #06070d,0 0 14px #ffcf5a44}
 .card.combo .nm{color:#ffe2a8}
@@ -383,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 18:48 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 18:49 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -437,7 +442,8 @@ const TR={
  'lvl.eyebrow':['¡Subiste de nivel!','Level up!'],'lvl.title':['Nivel {n}','Level {n}'],
  'lvl.sub':['Elegí una mejora para tu farol','Choose an upgrade for your lantern'],'lvl.chestEyebrow':['Botín del guardián','Guardian loot'],
  'lvl.chestTitle':['Cofre del guardián','Guardian chest'],'lvl.subChest':['El cofre te ofrece una mejora gratis','The chest offers you a free upgrade'],
- 'lvl.subEvo':['¡Un arma puede evolucionar!','A weapon can evolve!'],'lvl.rerollFree':['Barajar · gratis ({n})','Reroll · free ({n})'],
+ 'lvl.subEvo':['¡Un arma puede evolucionar!','A weapon can evolve!'],
+ 'lvl.subForm':['¡Hito de forma! Podés ascender al campeón','Form milestone! You can ascend the champion'],'lvl.rerollFree':['Barajar · gratis ({n})','Reroll · free ({n})'],
  'lvl.rerollCost':['Barajar · {n}','Reroll · {n}'],'lvl.skip':['Saltar · +XP','Skip · +XP'],
  'lvl.hint':['1 · 2 · 3 o flechas + Enter para elegir · R barajar · X saltar','1 · 2 · 3 or arrows + Enter to choose · R reroll · X skip'],
  // Libro/menús
@@ -3075,10 +3081,10 @@ const DIFFS=[
 // Reglas de sistemas por dificultad (flags + escalares). Fácil ≠ Difícil÷2: otra experiencia.
 // fuseRank: 1=trash · 2=élites/minis/jefes/clones · 3=finales/climax
 const DIFF_RULES={
- // aimCone = mitad del cono de mira (±rad). Math.PI = 360° (sin cono).
- normal:{fuse:2,fuseRank:1,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0,climax:0,aimCone:Math.PI},
- media:{fuse:3,fuseRank:2,contact:1,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1,climax:0,aimCone:1.65},
- dificil:{fuse:4,fuseRank:3,contact:1.25,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25,climax:1,aimCone:1.05}
+ // aimCone = mitad del cono (±rad). formLv = niveles donde aparece carta de forma.
+ normal:{fuse:2,fuseRank:1,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,formLv:[20,50,80],skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0,climax:0,aimCone:Math.PI},
+ media:{fuse:3,fuseRank:2,contact:1,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,formLv:[20,40,60,80],skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1,climax:0,aimCone:1.65},
+ dificil:{fuse:4,fuseRank:3,contact:1.25,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,formLv:[20,40,60,80,100],skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25,climax:1,aimCone:1.05}
 };
 const DR=()=>DIFF_RULES[selectedDiff]||DIFF_RULES.normal;
 // Proyectiles enemigos: 0 sin meta (principiante intacto). Solo escala con libro comprado × shotMul de diff.
@@ -3523,47 +3529,68 @@ function adaptTick(dt){
   }
 }
 function resetAdapt(){comfort=.45;comfortAvg=.45;adaptToastCd=0;adaptRingCd=18}
-// ---- Formas del campeón (Super Saiyan): 3 ascensos por run con cambio visual lumínico ----
-const FORM_MAX=3;
-const FORM_COLS={farolera:['#ffcf5a','#fff0b0','#ffe27a'],rastreador:['#9ab0d8','#d0dcff','#e8f0ff'],guardian:['#ff5b6a','#ff9aa8','#ffd0d8'],elfa:['#7fe29a','#c8ffe0','#e8fff4'],maga:['#ff8a3a','#ffcf5a','#ffe2a8'],caballero:['#c8d0e0','#e8eef8','#fff6cf'],druida:['#5fd07a','#b6f5c4','#e0ffe8'],clerica:['#ffe2a8','#fff6cf','#ffffff'],nigromante:['#c49aff','#e0c8ff','#f4e8ff'],alquimista:['#7fe29a','#b6f5c4','#e8ffe0']};
-let charForm=0,formFlash=0,formBurst=0,formSprF=null,formSprL=null;
+// ---- Formas del campeón: carta en hitos de nivel (por dificultad) · hasta 5 tiers ----
+const FORM_MAX=5;
+const FORM_KEYS=['form.lit','form.awakened','form.ascended','form.radiant','form.transcendent'];
+const FORM_COLS={
+ farolera:['#c89030','#ffcf5a','#fff0b0','#ffe27a','#ffffff'],
+ rastreador:['#6a80b0','#9ab0d8','#d0dcff','#e8f0ff','#ffffff'],
+ guardian:['#c03040','#ff5b6a','#ff9aa8','#ffd0d8','#ffffff'],
+ elfa:['#3aa860','#7fe29a','#c8ffe0','#e8fff4','#ffffff'],
+ maga:['#c05020','#ff8a3a','#ffcf5a','#ffe2a8','#ffffff'],
+ caballero:['#808898','#c8d0e0','#e8eef8','#fff6cf','#ffffff'],
+ druida:['#2f8a4a','#5fd07a','#b6f5c4','#e0ffe8','#ffffff'],
+ clerica:['#c8a060','#ffe2a8','#fff6cf','#ffffff','#ffffff'],
+ nigromante:['#7a50b0','#c49aff','#e0c8ff','#f4e8ff','#ffffff'],
+ alquimista:['#3aa860','#7fe29a','#b6f5c4','#e8ffe0','#ffffff'],
+ circe:['#8a40c0','#c49aff','#e0c8ff','#f4e8ff','#ffffff'],
+ cazador:['#6a80b0','#9ab0d8','#d0dcff','#e8f0ff','#ffffff'],
+ preso:['#808898','#c8d0e0','#e8eef8','#fff6cf','#ffffff'],
+ valentina:['#c89030','#ffcf5a','#fff0b0','#ffe27a','#ffffff'],
+ capitan:['#2a7a8a','#5fd0e0','#b0f0ff','#e0faff','#ffffff'],
+ minero:['#a07040','#e0b070','#ffe2a8','#fff6cf','#ffffff']
+};
+let charForm=0,formFlash=0,formBurst=0,formSprF=null,formSprL=null,formSeenLv=new Set();
+function formMilestones(){return DR().formLv||[20,50,80]}
+function formCap(){return Math.min(FORM_MAX,formMilestones().length)}
 function formNeedAt(i){const a=DR().formNeed||[9,17,28];return a[Math.min(i,a.length-1)]}
 function upgradePoints(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?6:0)+(WDEF[w.id]&&WDEF[w.id].combo?8:0);for(const p of gear.p)s+=(p.lv|0);return s}
-function formColor(){const c=FORM_COLS[selectedChar]||['#ffcf5a','#fff6cf','#ffffff'];return c[Math.min(Math.max(0,charForm-1),c.length-1)]}
+function formColor(){const c=FORM_COLS[selectedChar]||['#ffcf5a','#fff6cf','#ffffff','#ffffff','#ffffff'];return c[Math.min(Math.max(0,charForm-1),c.length-1)]}
 function formDmgMul(){return 1+charForm*.08}
 function formSpdMul(){return 1+charForm*.05}
+function formKey(){return FORM_KEYS[Math.min(Math.max(0,charForm-1),FORM_KEYS.length-1)]||'form.awakened'}
+function choiceLevel(){return Math.max(1,level-(pendLv|0)+1)}
+function canOfferForm(chest){
+  if(chest||!player||charForm>=formCap())return false;
+  const lv=choiceLevel();
+  if(formSeenLv.has(lv))return false;
+  return formMilestones().indexOf(lv)>=0;
+}
+function markFormMilestone(){
+  if(!choice||choice.chest)return;
+  const lv=choiceLevel();
+  if(formMilestones().indexOf(lv)>=0)formSeenLv.add(lv);
+}
 function buildFormSprites(){
   const ch=CHARS.find(c=>c.id===selectedChar);if(!ch||charForm<=0){formSprF=null;formSprL=null;return}
-  const col=formColor(),a=.32+.16*charForm;
+  const col=formColor(),a=.28+.14*Math.min(charForm,FORM_MAX);
   formSprF=ch.sprite.map(s=>tintSprite(s,col,a));formSprL=ch.spritel.map(s=>tintSprite(s,col,a));
 }
 function ascendChar(){
-  if(!player||charForm>=FORM_MAX)return;
+  if(!player||charForm>=formCap())return;
   charForm++;formFlash=1.35;formBurst=1;lvlFlash=1;shake=Math.max(shake,7);
   player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.85);
   SFX.play('evolve');buildFormSprites();
-  const key=charForm===1?'form.awakened':charForm===2?'form.ascended':'form.transcendent';
-  toast(t('form.title'),t(key));
+  toast(t('form.title'),t(formKey()));
   heal(Math.max(4,Math.round(player.maxHp*(.1+.05*(charForm-1)))));
   const col=formColor();
-  // Destello / columna de luz hacia arriba en la transición.
   for(let i=0;i<36;i++)addP(player.x+rand(-4,4),player.y+2,rand(-14,14),rand(-220,-70),rand(.55,1.15),i%3?col:'#ffffff',-55,1);
   for(let i=0;i<22;i++){const yy=i*5;addP(player.x+rand(-2,2),player.y-yy,rand(-4,4),rand(-50,-18),rand(.35,.7),i%2?col:'#fff6cf',-20,1)}
   for(let i=0;i<28;i++){const a=i/28*TAU,sp=rand(30,90);addP(player.x,player.y,Math.cos(a)*sp,Math.sin(a)*sp-40,rand(.4,.85),i%2?col:'#ffffff',0,1)}
   rings.push({t:0,dur:.55,R:95+charForm*12,dmg:0,kb:140*(DR().skillKb||1),hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});
 }
-function tryCharForm(){
-  if(!player||charForm>=FORM_MAX)return;
-  const pts=upgradePoints(),need=formNeedAt(charForm);
-  if(pts<need)return;
-  // Media/Difícil: a partir de la 2ª forma hace falta haber evolucionado un arma.
-  if(DR().formEvo){
-    if(charForm>=1&&!gear.w.some(w=>w.evo))return;
-    if(charForm>=2&&!(gear.w.some(w=>w.evo)||run.combo))return;
-  }
-  ascendChar();
-}
-function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null}
+function tryCharForm(){/* las formas se eligen en hitos de nivel (carta); ya no auto-ascienden */}
+function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null;formSeenLv=new Set()}
 // Pantalla llena: el tope escala con la dificultad (200/300/400) y el spawn empuja a llenarlo.
 function hordeTarget(bossPhase){
   const cap=maxEn(),mp=metaPressure(),ad=adaptThreat();
@@ -4510,9 +4537,14 @@ Object.assign(TR,{
  'fuse.titan':['Titán de la horda','Horde titan'],'fuse.horror':['Horror amalgamado','Amalgam horror'],
 
  'form.title':['¡Forma despertada!','Form awakened!'],
+ 'form.lit':['Chispa: tu luz prende','Spark: your light kindles'],
  'form.awakened':['Despertar: tu luz cambia','Awakening: your light shifts'],
  'form.ascended':['Ascensión: poder nuevo','Ascension: new power'],
+ 'form.radiant':['Radiancia: aura plena','Radiance: full aura'],
  'form.transcendent':['Trascendencia: superación','Transcendence: beyond'],
+ 'card.form':['Ascender forma','Ascend form'],
+ 'card.formTag':['FORMA','FORM'],
+ 'card.formDesc':['Crecimiento general del campeón: más poder, presencia y supervivencia','General champion growth: more power, presence and survivability'],
  'clone.waveT':['Espejos rotos','Broken mirrors'],'clone.waveD':['Clones de varios campeones y sus técnicas','Clones of many champions and their techniques'],
  'clone.name':['Clone sombrío','Shadow clone'],'clone.of':['Sombra de {name}','Shadow of {name}']});
 function spawnFinal(){if(finalBoss&&!finalBoss.dead)return;const MP=curMap(),F0=FINALS[MP.id],[x,y]=ringPos(34),e=makeEnemy(F0.id,x,y);if(!e)return;let placed=pushEnemyCritical(e);if(!placed){if(enemies.length>=maxEn()){enemies.pop();placed=pushEnemy(e)}else{placed=pushEnemy(e)}}if(!placed){enemies.push(e);placed=e}finalBoss=e;finalBoss.boss=true;toast(tf('toast.bossAwake',{name:F0.name}),t('toast.bossGoal'));shake=Math.max(shake,8);SFX.play('boss')}
@@ -5113,7 +5145,7 @@ function comboOffers(){
 }
 function buildChoices(chest){
   lastRelic=false;if(chest&&pendRelic>0){const ro=relicOptions();if(ro.length){lastRelic=true;return ro}}
-  const evo=[],pool=[],combos=comboOffers();
+  const evo=[],pool=[],combos=comboOffers(),offerForm=canOfferForm(chest);
   for(const w of gear.w){if(w.evo||(WDEF[w.id]&&WDEF[w.id].combo))continue;if(w.lv>=WMAX){const need=WDEF[w.id].evo&&WDEF[w.id].evo.need;if(need&&pLv(need)>0)evo.push({type:'evo',id:w.id})}else pool.push({type:'w',id:w.id,wt:3})}
   for(const p of gear.p)if(p.lv<PDEF[p.id].max)pool.push({type:'p',id:p.id,wt:2.2});
   if(gear.w.length<MAXW)for(const id in WDEF)if(!WDEF[id].combo&&!getW(id)&&isUnlocked(id))pool.push({type:'w',id,wt:offerWeaponWt(id)});
@@ -5125,6 +5157,8 @@ function buildChoices(chest){
   for(const e of evo)pool.push({type:'evo',id:e.id,wt:.55*eb});
   for(const c of combos)pool.push({type:c.type,id:c.id,wt:c.wt*eb});
   const out=[];
+  // Hito de forma: 1 carta garantizada; las otras 2 del pool normal.
+  if(offerForm)out.push({type:'form'});
   while(out.length<3&&pool.length){let tot=0;for(const c of pool)tot+=c.wt;let r=Math.random()*tot,i=0;for(;i<pool.length-1;i++)if((r-=pool[i].wt)<=0)break;out.push(pool.splice(i,1)[0])}
   for(const f of ['heal','gold'])if(out.length<3&&(f!=='heal'||healAllowed()))out.push({type:f});
   return out;
@@ -5146,9 +5180,9 @@ function applyChoice(o){
     for(let i=0;i<48;i++){const a=rand(0,TAU),s=rand(35,120);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.85),i%2?'#ffcf5a':'#5ff0c8',0,1)}
   }
   else if(o.type==='relic')takeRelic(o.id);
+  else if(o.type==='form')ascendChar();
   else if(o.type==='heal')heal(30);
   else coins+=10;
-  tryCharForm();
 }
 function collect(p){
   if(p.type==='gem'){SFX.play('gem',p.v);addP(p.x,p.y,0,-20,.25,p.v>=20?'#ffcf5a':p.v>=5?'#c9a0ff':'#9ffbe6',0,1);gainXp(p.v*XP_RATE*MM.xp*curDiff().xp*WX.xp*RX.xp*MOD.mul*comboMul());mqProg('gem')}
@@ -6192,6 +6226,7 @@ function cardInfo(o){
     return{icon:d.icon,name:d.name,tag:p?tf('level',{n:lv+1}):t('card.newPassive'),tc:p?'':'new',desc:d.desc,ev:ws.length?tf('card.makesEvolve',{list:ws.map(k=>WDEF[k].name).join(', ')}):'',lv,max:d.max}}
   if(o.type==='evo'){const d=WDEF[o.id];return{icon:d.icon,name:d.evo.name,tag:t('card.evolution'),tc:'evo',desc:d.evo.desc,ev:d.name+' + '+PDEF[d.evo.need].name,lv:0,max:0}}
   if(o.type==='combo'){const d=WDEF[o.id],C=COMBOS[o.id];return{icon:d.icon,name:d.name,tag:t('card.union'),tc:'combo',desc:d.tag,ev:WDEF[C.need[0]].evo.name+' + '+WDEF[C.need[1]].evo.name,lv:0,max:0}}
+  if(o.type==='form'){const next=Math.min(formCap(),charForm+1);return{icon:'moon',name:t('card.form'),tag:t('card.formTag'),tc:'form',desc:t('card.formDesc'),ev:t(FORM_KEYS[next-1]||'form.lit')+' · '+next+'/'+formCap(),lv:charForm,max:formCap()}}
   if(o.type==='heal')return{icon:'berry',name:t('card.berry'),tag:t('card.extra'),tc:'',desc:t('card.berryDesc'),ev:'',lv:0,max:0};
   return{icon:'coin',name:t('card.goldBag'),tag:t('card.extra'),tc:'',desc:t('card.goldBagDesc'),ev:'',lv:0,max:0};
 }
@@ -6209,15 +6244,16 @@ function showChoice(){
   const c=choice,evo=c.opts.some(o=>o.type==='evo');
   LV.eyebrow.textContent=c.shop?t('shop.merchEye'):c.relic?t('lvl.relicEyebrow'):c.chest?t('lvl.chestEyebrow'):t('lvl.eyebrow');
   LV.title.textContent=c.shop?t('shop.merchTitle'):c.relic?t('lvl.relicTitle'):c.chest?t('lvl.chestTitle'):tf('lvl.title',{n:level-pendLv+1});
-  LV.sub.textContent=c.shop?tf('shop.merchSub',{n:coins}):c.relic?t('lvl.relicSub'):evo?t('lvl.subEvo'):c.chest?t('lvl.subChest'):t('lvl.sub');
+  LV.sub.textContent=c.shop?tf('shop.merchSub',{n:coins}):c.relic?t('lvl.relicSub'):c.opts.some(o=>o.type==='form')?t('lvl.subForm'):evo?t('lvl.subEvo'):c.chest?t('lvl.subChest'):t('lvl.sub');
   if(LV.coinsWrap)LV.coinsWrap.style.display=c.shop?'flex':'none';
   if(c.shop&&LV.coins){LV.coins.textContent=coins;if(LV.coinIco)LV.coinIco.src=iconURL('coin');const lbl=tf('shop.coins',{n:coins});LV.coinsWrap.title=lbl;LV.coinsWrap.setAttribute('aria-label',lbl)}
   LV.cards.innerHTML='';
-  c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='combo'?' combo':o.type==='evo'||o.type==='relic'?' evo':'');b.innerHTML=cardHTML(o,i);
+  c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='combo'?' combo':o.type==='form'?' form':o.type==='evo'||o.type==='relic'?' evo':'');b.innerHTML=cardHTML(o,i);
     b.addEventListener('click',()=>pick(i));b.addEventListener('mouseenter',()=>selCard(i,false));LV.cards.appendChild(b)});
-  LV.reroll.innerHTML=freeRerolls>0?tf('lvl.rerollFree',{n:freeRerolls}):tf('lvl.rerollCost',{n:rerollCost})+'<img class="coin-i" alt=" '+t('shop.coinsWord')+'" src="'+iconURL('coin')+'">';
-  // Barajar no sirve si el cofre ofrece evoluciones (siempre saldrían las mismas).
-  LV.reroll.disabled=(coins<rerollCost&&freeRerolls<=0)||(c.chest&&evo);LV.reroll.style.display=c.shop?'none':'';LV.skip.textContent=c.shop?t('shop.leave'):t('lvl.skip');
+  LV.reroll.innerHTML=freeRerolls>0?tf('lvl.rerollFree',{n:freeRerolls}):tf('lvl.rerollCost',{n:rerollCost})+'<img class="coin-i" alt="'+t('shop.coinsWord')+'" src="'+iconURL('coin')+'">';
+  // Barajar no sirve si el cofre ofrece evoluciones (siempre saldrían las mismas). Forma: se mantiene en reroll.
+  const hasForm=c.opts.some(o=>o.type==='form');
+  LV.reroll.disabled=(coins<rerollCost&&freeRerolls<=0)||(c.chest&&evo)||hasForm;LV.reroll.style.display=c.shop?'none':'';LV.skip.textContent=c.shop?t('shop.leave'):t('lvl.skip');
   LV.ov.classList.remove('hidden');
   // Breve bloqueo para que un toque o tecla que venía de la partida no elija sin querer.
   lvlLock=performance.now()+280;selCard(0,true);
@@ -6225,7 +6261,8 @@ function showChoice(){
 function selCard(i,focus){const cs=LV.cards.children;if(!cs.length)return;lvlSel=(i+cs.length)%cs.length;for(let k=0;k<cs.length;k++)cs[k].classList.toggle('sel',k===lvlSel);if(focus)cs[lvlSel].focus({preventScroll:true})}
 function pick(i){
   if(state!=='levelup'||performance.now()<lvlLock)return;const o=choice.opts[i];if(!o)return;if(choice.shop){shopBuy(i,o);return}
-  if(o.type!=='evo'&&o.type!=='combo')SFX.play('pick');applyChoice(o);if(choice.chest){pendChest--;if(choice.relic)pendRelic--}else pendLv--;nextChoice();
+  if(o.type!=='evo'&&o.type!=='combo'&&o.type!=='form')SFX.play('pick');
+  markFormMilestone();applyChoice(o);if(choice.chest){pendChest--;if(choice.relic)pendRelic--}else pendLv--;nextChoice();
 }
 function reroll(){
   if(state!=='levelup'||choice.shop||(coins<rerollCost&&freeRerolls<=0)||performance.now()<lvlLock)return;
@@ -6234,7 +6271,7 @@ function reroll(){
 }
 function skipChoice(){
   if(state!=='levelup'||performance.now()<lvlLock)return;
-  if(choice.shop){closeShop();return}SFX.play('skip');if(choice.chest){pendChest--;if(choice.relic)pendRelic--}else pendLv--;gainXp(Math.round(xpNeed*MM.skip));nextChoice();
+  if(choice.shop){closeShop();return}SFX.play('skip');markFormMilestone();if(choice.chest){pendChest--;if(choice.relic)pendRelic--}else pendLv--;gainXp(Math.round(xpNeed*MM.skip));nextChoice();
 }
 function nextChoice(){
   if(pendLv>0||pendChest>0){const chest=pendLv<=0;choice={chest,opts:buildChoices(chest),relic:lastRelic};showChoice();return}
