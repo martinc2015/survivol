@@ -388,7 +388,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 19:57 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 20:35 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3232,11 +3232,16 @@ const mlv=id=>Math.min((MDEF[id]&&MDEF[id].max)|0,meta.ups[id]|0);
 const mcost=(id,lv)=>{const d=MDEF[id],grow=d.cat==='fin'?1.75:1.15;return Math.round(d.base*(1+lv*grow))};
 function metaMods(){
   const pacto=mlv('pacto_sombras'),corona=mlv('corona_noche'),sed=mlv('sed_eterna'),eco=mlv('eco_final'),reloj=mlv('reloj_bosque');
+  const armLv=mlv('armadura'),resLv=mlv('resist'),savLv=mlv('savia');
+  // Softcap PRO: libro full no apila defensa lineal hasta la inmortalidad.
+  const armorRaw=(1-.04*armLv)*(1-.04*corona);
+  const invSoft=.12*Math.min(2,resLv)+.04*Math.max(0,resLv-2);
+  const regenSoft=.2*Math.min(2,savLv)+.06*Math.max(0,savLv-2);
   return{hp:12*mlv('vida'),hpMul:1-.05*pacto,spd:1+.04*mlv('paso'),
     dmg:(1+.05*mlv('poder'))*(1+.08*corona)*(1+.1*pacto),rate:1+.04*mlv('ritmo'),
     mag:(1+.12*mlv('iman'))*(1+.08*sed),xp:1+.07*mlv('sabio'),coin:(1+.1*mlv('avaricia'))*(1+.12*eco),
-    regen:.2*mlv('savia'),revive:mlv('revive')+mlv('segundo_aliento'),
-    armor:(1-.04*mlv('armadura'))*(1-.04*corona),inv:.12*mlv('resist'),healAmt:1+.2*mlv('jugosas'),
+    regen:regenSoft,revive:mlv('revive')+mlv('segundo_aliento'),
+    armor:Math.max(.70,armorRaw),inv:invSoft,healAmt:1+.2*mlv('jugosas'),
     berry:(1+.15*mlv('sedbayas'))*(1+.1*sed),crit:.025*mlv('crit'),critMul:.1*mlv('letal'),
     area:1+.05*mlv('area'),pspd:1+.05*mlv('pspd'),luck:1+.1*mlv('fortuna'),skip:.25+.1*mlv('skip'),
     skillCd:Math.max(.7,1-.08*reloj)}
@@ -3516,6 +3521,19 @@ function speedPressure(){return 1+Math.min(.45,(buildPressure()-1)*.5)*(1+metaPr
 function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*buildPressure();if(K.elite)m*=1+.35*K.elite;return m}
 // Poder del campeón para castigar el roce: meta comprada + build de run + formas.
 // 0 = principiante fresco · 1 = PRO (libro lleno, armas/pasivas altas, formas).
+// Capas de supervivencia del PRO: escudos, revives, aura, armadura/i-frames/regen.
+// Castiga builds que no mueren aunque el % del libro ya esté “contabilizado”.
+function survivalLayers(){
+  if(!MM)return 0;
+  let s=0;
+  s+=Math.min(.28,Math.max(0,(1-(MM.armor||1))*1.25));
+  s+=Math.min(.18,(MM.inv||0)/.4*.18);
+  s+=Math.min(.12,Math.max(0,shieldLeft|0)*.04);
+  s+=Math.min(.2,Math.max(0,reviveLeft|0)*.1);
+  if(typeof RX!=='undefined'&&RX&&RX.aura)s+=.16;
+  s+=Math.min(.1,(MM.regen||0)/.58*.1);
+  return clamp(s,0,1);
+}
 function contactPower(){
   const meta=metaPressure();
   const build=Math.min(1,Math.max(0,(buildPressure()-1)/.9));
@@ -3524,7 +3542,8 @@ function contactPower(){
   const fp=(typeof FP!=='undefined'&&FP&&FP.pressure)?FP.pressure:0;
   // Tiempo de partida: a los ~3–6 min el roce ya duele aunque el libro esté vacío.
   const clockP=Math.min(1,Math.max(0,(elapsed||0)-45)/240);
-  return clamp(meta*.3+build*.26+run*.16+form*.16+fp*.45+clockP*.18,0,1);
+  const layers=survivalLayers();
+  return clamp(meta*.26+build*.22+run*.14+form*.14+fp*.4+clockP*.16+layers*.32,0,1);
 }
 function contactDmgMul(){
   const p=contactPower(),c=DR().contact||0;
@@ -3546,7 +3565,8 @@ function comfortRaw(){
   const build=Math.min(1,(buildPressure()-1)/.9);
   // El reloj empuja comfort: aniquilar mucho sin riesgo también “calienta” la noche.
   const clockP=Math.min(1,Math.max(0,(elapsed||0)-60)/300);
-  let c=.24*hp+.14*safe+.2*build+.16*(1-crowd)+.08*(feverT>0?1:0)+.06*(hp>.75?1:0)+.12*clockP;
+  const layers=survivalLayers();
+  let c=.22*hp+.12*safe+.18*build+.14*(1-crowd)+.08*(feverT>0?1:0)+.05*(hp>.75?1:0)+.11*clockP+.1*layers;
   if(statusKind&&statusT>0)c-=.12;
   if(hp<.4)c-=.16;if(hp<.22)c-=.14;
   return clamp(c,0,1);
@@ -3574,11 +3594,13 @@ function adaptTick(dt){
     queueHordeRelief(3.6,.5);adaptToastCd=26;
   }
   // Comfort alto: anillo extra (robar energía / rodear) entre mareas fijas. Off en Fácil.
-  if(DR().adaptRings&&comfort>.55&&adaptRingCd<=0&&elapsed>50&&climaxLeft<=0&&!(finalBoss&&!finalBoss.dead)){
-    adaptRingCd=Math.max(9,17-comfort*9);
-    const n=waveN(8+Math.round(adaptThreat()*16));
-    quietRing(comfort>.74?eliteHordeKind():hordeKind(),n,comfort>.82?2:0);
-    if(adaptToastCd<=0&&comfort>.76){toast(t('adapt.closeT'),t('adapt.closeD'));adaptToastCd=32;SFX.play('alarm')}
+  const layers=survivalLayers();
+  const ringNeed=.55-layers*.12;
+  if(DR().adaptRings&&comfort>ringNeed&&adaptRingCd<=0&&elapsed>50&&climaxLeft<=0&&!(finalBoss&&!finalBoss.dead)){
+    adaptRingCd=Math.max(7,17-comfort*9-layers*5);
+    const n=waveN(8+Math.round(adaptThreat()*16+layers*6));
+    quietRing(comfort>.74||layers>.45?eliteHordeKind():hordeKind(),n,comfort>.82||layers>.55?2:0);
+    if(adaptToastCd<=0&&(comfort>.76||layers>.6)){toast(t('adapt.closeT'),t('adapt.closeD'));adaptToastCd=32;SFX.play('alarm')}
   }
 }
 function resetAdapt(){comfort=.45;comfortAvg=.45;adaptToastCd=0;adaptRingCd=18}
@@ -3900,7 +3922,7 @@ const RELICS=[
  {id:'tormenta',ic:'rayo',n:['Corazón de tormenta','Storm heart'],d:['Cada 7 s cae un rayo sobre un enemigo cercano','A lightning bolt strikes a nearby enemy every 7 s'],c:['−8% de velocidad','−8% move speed'],fx(){RX.storm=1;RX.speed*=.92}},
  {id:'avaricia',ic:'coin',n:['Bolsa sin fondo','Bottomless purse'],d:['+70% de monedas','+70% coins'],c:['−10% de experiencia','−10% experience'],fx(){RX.coin*=1.7;RX.xp*=.9}},
  {id:'furia',ic:'skull',n:['Máscara de furia','Fury mask'],d:['+40% de daño con menos del 40% de vida','+40% damage below 40% HP'],c:['Recibís +10% de daño','You take +10% damage'],fx(){RX.furia=1;RX.hurt*=1.1}},
- {id:'ceniza',ic:'fuego',n:['Anillo de ceniza','Ash ring'],d:['Aura que quema a los enemigos pegados a vos','An aura burns enemies close to you'],c:['−10% de área','−10% area'],fx(){RX.aura=1;RX.area*=.9}},
+ {id:'ceniza',ic:'fuego',n:['Anillo de ceniza','Ash ring'],d:['Aura que quema trash; elites y fusiones resisten','Aura burns trash; elites and fusions resist'],c:['−10% de área','−10% area'],fx(){RX.aura=1;RX.area*=.9}},
  // Omni caro opt-in: restaura cobertura 360° en armas facing a cambio de poder bruto.
  {id:'argos',ic:'eye',n:['Ojo de Argos','Eye of Argos'],d:['Tus armas facing vuelven a cubrir 360°','Facing weapons cover 360° again'],c:['−22% de daño y recibís +12% de daño','−22% damage and you take +12% damage'],fx(){RX.omni=1;RX.dmg*=.78;RX.hurt*=1.12}}
 ];
@@ -3914,7 +3936,12 @@ function relicHurt(){combo=Math.floor(combo*.5);if(RX.thorn)explode(player.x,pla
 function relicKill(){comboKill();if(RX.life&&++RX.kc>=12){RX.kc=0;heal(3)}}
 function relicTick(dt){
   if(RX.storm){RX.stT-=dt;if(RX.stT<=0){RX.stT=7;const ts=nearestTargets(1,170);if(ts.length)strike(ts[0].x,ts[0].y,22,40)}}
-  if(RX.aura){RX.auT-=dt;if(RX.auT<=0){RX.auT=.5;query(player.x,player.y,36,e=>{if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<36+e.r)damageEnemy(e,6*stats.dmg,0,0)});for(let i=0;i<3;i++){const a=rand(0,TAU);addP(player.x+Math.cos(a)*30,player.y+Math.sin(a)*24,0,rand(-20,-8),.4,i%2?'#ff9a3a':'#ffd060',0,1)}}}
+  if(RX.aura){RX.auT-=dt;if(RX.auT<=0){RX.auT=.5;query(player.x,player.y,36,e=>{
+      if(e.dead||e.brk||Math.hypot(e.x-player.x,e.y-player.y)>=36+e.r)return;
+      // Trash se quema; elites / jefes / fusiones casi no — el roce vuelve a importar.
+      const tough=e.boss||(e.fuseTier|0)>0||(e.K&&(e.K.elite||e.K.jefe||e.K.final||e.K.boss));
+      damageEnemy(e,6*stats.dmg*(tough?.2:1),0,0);
+    });for(let i=0;i<3;i++){const a=rand(0,TAU);addP(player.x+Math.cos(a)*30,player.y+Math.sin(a)*24,0,rand(-20,-8),.4,i%2?'#ff9a3a':'#ffd060',0,1)}}}
 }
 // ---- Estructuras interactivas ----
 function poiScanNear(){
