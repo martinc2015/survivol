@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 15:21 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 17:16 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -2121,6 +2121,18 @@ const SFX=(()=>{
     evolve(){
       tone(180,.7,{type:'sawtooth',v:.13,to:1500});noise(.7,{ft:'bandpass',f:600,to:5000,q:2,v:.09});
       [72,76,79,84].forEach(n=>tone(N(n),1.1,{type:'triangle',v:.11,at:.6}));arp([96,100,103,108],.06,.15,{v:.06,at:.6});
+    },
+    // Fusión de enemigos: golpe húmedo + disonancia que sube (se nota en el caos de la horda).
+    fuse(){
+      if(!ok('fuse',.28))return;
+      noise(.38,{f:1100,to:70,v:.26});
+      noise(.5,{ft:'bandpass',f:350,to:3200,q:2.4,v:.14});
+      tone(78,.6,{type:'sawtooth',v:.16,to:42});
+      tone(160,.45,{type:'square',v:.09,to:480,slide:.38});
+      tone(N(53),.55,{type:'triangle',v:.1,to:N(66),slide:.42,at:.06});
+      tone(N(56),.5,{type:'triangle',v:.08,to:N(69),slide:.42,at:.1});
+      tone(N(48),.75,{type:'sine',v:.07,at:.12});
+      noise(.35,{ft:'highpass',f:4500,v:.05,at:.2});
     },
     boss(){tone(N(38),1,{type:'sawtooth',v:.13,to:N(35),slide:1});tone(N(50),1,{v:.04,to:N(47),slide:1});noise(1,{f:300,v:.1})},
     alarm(){for(let i=0;i<3;i++){tone(N(69),.14,{v:.09,at:i*.32});tone(N(65),.14,{v:.09,at:i*.32+.16})}},
@@ -4590,25 +4602,26 @@ function fusePair(a,b){
   if(eat.climax||keep.climax)keep.climax=1;
   if(eat===finalBoss||keep===finalBoss)finalBoss=keep;
   if(eat.climax)climaxLeft=Math.max(0,climaxLeft-1);
-  keep.fuseFlash=.55;keep.flash=.3;keep.fuseLock=1.8;keep.fuseAcc=0;
+  keep.fuseFlash=1.05;keep.flash=.45;keep.fuseLock=1.8;keep.fuseAcc=0;
   if(!keep.tr&&eat.tr){keep.tr=eat.tr;keep.trT=rand(1,2.5)}
   else if(keep.tr==='shoot'&&eat.tr==='shoot')keep.trT=Math.min(keep.trT||2.2,1.1);
   eat.dead=true;eat.fuseAcc=0;
   const col=(keep.K&&keep.K.col&&keep.K.col[0])||'#c49aff';
-  for(let i=0;i<18;i++){const ang=i/18*TAU,sp=rand(25,90);addP(keep.x,keep.y,Math.cos(ang)*sp,Math.sin(ang)*sp,rand(.3,.55),i%2?col:'#fff6cf',0,1)}
-  if(fuseToastCd<=0&&player&&Math.hypot(keep.x-player.x,keep.y-player.y)<240){
-    fuseToastCd=9;toast(t('fuse.title'),t(fuseLabel(tier)));SFX.play('evolve');
-  }else SFX.play('alarm');
-  shake=Math.max(shake,2.5+tier*.4);fuseCd=1.35;
+  for(let i=0;i<32;i++){const ang=i/32*TAU,sp=rand(30,110);addP(keep.x,keep.y,Math.cos(ang)*sp,Math.sin(ang)*sp-rand(0,25),rand(.35,.7),i%3?col:'#fff6cf',0,i%4?1:2)}
+  for(let i=0;i<10;i++){const ang=rand(0,TAU),sp=rand(10,40);addP(keep.x,keep.y,Math.cos(ang)*sp,Math.sin(ang)*sp-20,rand(.4,.8),'#e8d0ff',0,1)}
+  rings.push({t:0,dur:.58,R:52+tier*16,dmg:0,kb:0,hits:new Set(),color:'violet',cur:0,x:keep.x,y:keep.y,follow:false});
+  SFX.play('fuse');
+  const nearP=player&&Math.hypot(keep.x-player.x,keep.y-player.y)<340;
+  if(nearP&&fuseToastCd<=0){fuseToastCd=4.2;toast(t('fuse.title'),t(fuseLabel(tier)))}
+  shake=Math.max(shake,4.2+tier*.9);fuseCd=1.35;
 }
 function fuseTick(dt){
   if(fuseCd>0)fuseCd=Math.max(0,fuseCd-dt);
   if(fuseToastCd>0)fuseToastCd=Math.max(0,fuseToastCd-dt);
+  for(const e of enemies){if(e.fuseFlash>0)e.fuseFlash=Math.max(0,e.fuseFlash-dt);if(e.fuseLock>0)e.fuseLock=Math.max(0,e.fuseLock-dt)}
   if(state!=='playing'||!player||winT>0||fuseCd>0||!(DR().fuse>0))return;
   const near=260*260;let did=0;
   for(const a of enemies){
-    if(a.fuseFlash>0)a.fuseFlash=Math.max(0,a.fuseFlash-dt);
-    if(a.fuseLock>0)a.fuseLock=Math.max(0,a.fuseLock-dt);
     if(did||!canFuse(a)){if(!canFuse(a))a.fuseAcc=0;continue}
     if((a.x-player.x)**2+(a.y-player.y)**2>near){a.fuseAcc=0;continue}
     let partner=null;const key=fuseKey(a);
@@ -4624,6 +4637,8 @@ function fuseTick(dt){
       if(a.fuseAcc>.25){
         const dx=partner.x-a.x,dy=partner.y-a.y,d=Math.hypot(dx,dy)||1,k=28*dt;
         a.x+=dx/d*k;a.y+=dy/d*k;partner.x-=dx/d*k;partner.y-=dy/d*k;
+        // Chispas entre ambos mientras se atraen: se entiende que algo está por pasar.
+        if(Math.random()<dt*10){const mx=(a.x+partner.x)*.5,my=(a.y+partner.y)*.5;addP(mx+rand(-5,5),my+rand(-5,5),rand(-25,25),rand(-35,8),rand(.2,.45),'#c49aff',0,1)}
       }
       if(a.fuseAcc>=.7){fusePair(a,partner);did=1}
     }else a.fuseAcc=Math.max(0,(a.fuseAcc||0)-dt*2);
@@ -5408,7 +5423,9 @@ function render(){
     if(o===player)drawPlayer(ox,oy);
     else if(o.ptype){const s=o.spr;o.dx=Math.round(o.x-ox-s.w/2);o.dy=Math.round(o.y-oy-s.h+1);vc.drawImage(s.base,o.dx,o.dy)}
     else if(o.brk)vc.drawImage(o.flash>0?o.spr.white:o.spr.base,o.dx+(o.flash>0?(Math.random()*3|0)-1:0),o.dy);
-    else{const fsc=o.fuseScale||1,fw=o.fr.w*vs*fsc,fh=o.fr.h*vs*fsc,dx=Math.round(o.x-ox-fw/2),dy=o.dy;if(o.K&&(o.K.elite||o.K.jefe||o.fuseTier)){vc.fillStyle=o.fuseTier>=2?'#ff5a3a':o.K.jefe?'#ff5a3a':o.fuseTier?'#c49aff':'#ffd45a';vc.fillRect(dx-1,dy-3,fw+2,2)}if(o.prey){vc.fillStyle='#ff9a3a';vc.fillRect(dx+(fw>>1)-2,dy-6,4,4);vc.fillRect(dx-1,dy-3,fw+2,2)}vc.drawImage((o.flash>0||o.fuseFlash>0)?o.fr.white:o.fr.base,dx,dy,fw,fh)}
+    else{const fsc=o.fuseScale||1,fw=o.fr.w*vs*fsc,fh=o.fr.h*vs*fsc,dx=Math.round(o.x-ox-fw/2),dy=o.dy;if(o.K&&(o.K.elite||o.K.jefe||o.fuseTier)){vc.fillStyle=o.fuseTier>=2?'#ff5a3a':o.K.jefe?'#ff5a3a':o.fuseTier?'#c49aff':'#ffd45a';vc.fillRect(dx-1,dy-3,fw+2,2)}if(o.prey){vc.fillStyle='#ff9a3a';vc.fillRect(dx+(fw>>1)-2,dy-6,4,4);vc.fillRect(dx-1,dy-3,fw+2,2)}
+      if((o.fuseAcc||0)>.18||(o.fuseFlash||0)>0){const cx=Math.round(o.x-ox),cy=Math.round(o.y-oy),pulse=o.fuseFlash>0?Math.min(1,o.fuseFlash):Math.min(1,o.fuseAcc),R=Math.round(10+fw*.32+(o.fuseFlash>0?18*pulse:o.fuseAcc*14));vc.globalAlpha=.2+pulse*.45;vc.fillStyle=o.fuseFlash>0?'#fff6cf':'#c49aff';for(let i=0;i<22;i++){const a=i/22*TAU+clock*5;vc.fillRect(Math.round(cx+Math.cos(a)*R),Math.round(cy+Math.sin(a)*R*.72),2,2)}vc.globalAlpha=1}
+      vc.drawImage((o.flash>0||o.fuseFlash>0)?o.fr.white:o.fr.base,dx,dy,fw,fh)}
   }
   for(const q of eshots){const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x<-4||x>W+4||y<-4||y>H+4)continue;vc.fillStyle=q.col;vc.fillRect(x-1,y-1,3,3);vc.fillStyle='#fff';vc.fillRect(x,y,1,1)}
   drawFog(ox,oy);
@@ -5424,6 +5441,7 @@ function render(){
   for(const rg of rings)if(rg.cur)addLight(rg.x-ox,rg.y-oy,rg.cur+18,.5*(1-Math.min(1,rg.t/(rg.dur+.15))));
   const orbs=orbPositions();for(const o of orbs)addLight(o[0]-ox,o[1]-oy,22,.55);
   let wl=0;for(const e of gList)if(e.K&&e.K.glow&&wl++<40)addLight(e.x-ox,e.y-oy,18,.4);
+  for(const e of gList)if(e.K&&(e.fuseFlash>0||(e.fuseAcc||0)>.2))addLight(e.x-ox,e.y-oy,28+(e.fuseFlash>0?22:e.fuseAcc*16),.55+(e.fuseFlash>0?.35:0));
   const dark=(state==='menu'?.52:.4+.18*Math.min(1,elapsed/curMap().bossT))+curMap().dark+curDiff().dark+WX.dark+(50-CFG.bright)/50*.12;
   drawLights(gLights,dark);drawWeather();
   // Resplandor aditivo
