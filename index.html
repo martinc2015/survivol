@@ -443,6 +443,8 @@ const TR={
  'lvl.chestTitle':['Cofre del guardián','Guardian chest'],'lvl.subChest':['El cofre te ofrece una mejora gratis','The chest offers you a free upgrade'],
  'lvl.subEvo':['¡Un arma puede evolucionar!','A weapon can evolve!'],
  'lvl.subForm':['¡Hito de forma! Podés ascender al campeón','Form milestone! You can ascend the champion'],
+ 'lvl.formEyebrow':['Hito de forma','Form milestone'],
+ 'lvl.formTitle':['Ascenso del campeón','Champion ascent'],
  'lvl.rerollFree':['Barajar · gratis ({n})','Reroll · free ({n})'],
  'lvl.rerollCost':['Barajar · {n}','Reroll · {n}'],'lvl.skip':['Saltar · +XP','Skip · +XP'],
  'lvl.hint':['1 · 2 · 3 o flechas + Enter para elegir · R barajar · X saltar','1 · 2 · 3 or arrows + Enter to choose · R reroll · X skip'],
@@ -649,9 +651,9 @@ const DATA_EN={
   frondoso:{name:'Leafy Forest',desc:'A dense green forest full of bushes and trees you can break.'}
  },
  diffs:{
-  normal:{name:'Easy',rew:'Rewards ×1 · easier evolutions',info:'Trash fusions×2 (stats add up). Facing weapons stay 360°. No boss fusions, clones, drought or climax. Earlier forms.'},
-  media:{name:'Medium',rew:'Coins +5% · Experience +10%',info:'Fusions×3 incl. elites/minis/clones. Facing weapons use a wide cone (±95°). No finals or post-boss climax.'},
-  dificil:{name:'Hard',rew:'Coins +10% · Experience +20%',info:'Fusions×4 up to finals, post-boss climax. Facing weapons use a tight cone (±60°): aim at the threat.'}
+  normal:{name:'Easy',rew:'Rewards ×1 · easier evolutions',info:'Trash fusions×2. Facing 360°. Forms at lv 20/50/80 (guaranteed card). No clones or climax.'},
+  media:{name:'Medium',rew:'Coins +5% · Experience +10%',info:'Fusions×3. Facing ±95°. Forms at lv 20/40/60/80. No finals or post-boss climax.'},
+  dificil:{name:'Hard',rew:'Coins +10% · Experience +20%',info:'Fusions×4 + climax. Facing ±60°. Forms at lv 20/40/60/80/100 (5 tiers).'}
  },
  chars:{
   farolera:{name:'The Lantern Girl',desc:'The original protagonist. Balanced and versatile.',lore:'Guardian of the last lantern in the forest. As long as her light stays on, the shadows do not dare come too close.',skill:'True lantern: +5% spark damage.'},
@@ -3092,9 +3094,9 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Recompensas ×1 · evoluciones más fáciles',info:'Fusión trash×2 (suma atributos). Armas facing 360°. Sin jefes fusionables, clones, sequía ni climax. Formas tempranas.'},
- {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.05,xp:1.1,dark:.03,kw:{wisp:1.4},rew:'Monedas +5% · Experiencia +10%',info:'Fusión×3 incl. élites/minis/clones. Armas facing en cono amplio (±95°). Sin finales ni climax post-jefe.'},
- {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.1,xp:1.2,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +10% · Experiencia +20%',info:'Fusión×4 hasta finales, climax post-jefe. Armas facing en cono estrecho (±60°): hay que mirar la amenaza.'}
+ {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Recompensas ×1 · evoluciones más fáciles',info:'Fusión trash×2. Facing 360°. Formas en nv. 20/50/80 (carta garantizada). Sin clones ni climax.'},
+ {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.05,xp:1.1,dark:.03,kw:{wisp:1.4},rew:'Monedas +5% · Experiencia +10%',info:'Fusión×3. Facing ±95°. Formas en nv. 20/40/60/80. Sin finales ni climax post-jefe.'},
+ {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.1,xp:1.2,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +10% · Experiencia +20%',info:'Fusión×4 + climax. Facing ±60°. Formas en nv. 20/40/60/80/100 (5 tiers).'}
 ];
 // Reglas de sistemas por dificultad (flags + escalares). Fácil ≠ Difícil÷2: otra experiencia.
 // fuseRank: 1=trash · 2=élites/minis/jefes/clones · 3=finales/climax
@@ -3626,7 +3628,7 @@ function ascendChar(){
   player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.85);
   // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
   const hpGain=Math.round(6+charForm*5);player.maxHp+=hpGain;
-  SFX.play('form',charForm);buildFormSprites();recalc();
+  SFX.play('form',charForm);buildFormSprites();recalc();rememberRun('form','t'+charForm);
   toast(t('form.title'),t(formKey()));
   heal(Math.max(6,Math.round(player.maxHp*(.12+.04*(charForm-1)))));
   if(statusKind&&statusT>0)statusT=Math.min(statusT,.35);
@@ -6325,10 +6327,10 @@ function openChoice(){
   const chest=pendLv<=0;choice={chest,opts:buildChoices(chest),relic:lastRelic};showChoice();
 }
 function showChoice(){
-  const c=choice,evo=c.opts.some(o=>o.type==='evo');
-  LV.eyebrow.textContent=c.shop?t('shop.merchEye'):c.relic?t('lvl.relicEyebrow'):c.chest?t('lvl.chestEyebrow'):t('lvl.eyebrow');
-  LV.title.textContent=c.shop?t('shop.merchTitle'):c.relic?t('lvl.relicTitle'):c.chest?t('lvl.chestTitle'):tf('lvl.title',{n:level-pendLv+1});
-  LV.sub.textContent=c.shop?tf('shop.merchSub',{n:coins}):c.relic?t('lvl.relicSub'):c.opts.some(o=>o.type==='form')?t('lvl.subForm'):evo?t('lvl.subEvo'):c.chest?t('lvl.subChest'):t('lvl.sub');
+  const c=choice,evo=c.opts.some(o=>o.type==='evo'),hasForm=c.opts.some(o=>o.type==='form');
+  LV.eyebrow.textContent=c.shop?t('shop.merchEye'):c.relic?t('lvl.relicEyebrow'):hasForm?t('lvl.formEyebrow'):c.chest?t('lvl.chestEyebrow'):t('lvl.eyebrow');
+  LV.title.textContent=c.shop?t('shop.merchTitle'):c.relic?t('lvl.relicTitle'):hasForm?t('lvl.formTitle'):c.chest?t('lvl.chestTitle'):tf('lvl.title',{n:level-pendLv+1});
+  LV.sub.textContent=c.shop?tf('shop.merchSub',{n:coins}):c.relic?t('lvl.relicSub'):hasForm?t('lvl.subForm'):evo?t('lvl.subEvo'):c.chest?t('lvl.subChest'):t('lvl.sub');
   if(LV.coinsWrap)LV.coinsWrap.style.display=c.shop?'flex':'none';
   if(c.shop&&LV.coins){LV.coins.textContent=coins;if(LV.coinIco)LV.coinIco.src=iconURL('coin');const lbl=tf('shop.coins',{n:coins});LV.coinsWrap.title=lbl;LV.coinsWrap.setAttribute('aria-label',lbl)}
   LV.cards.innerHTML='';
