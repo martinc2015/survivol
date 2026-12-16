@@ -383,7 +383,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 17:32 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 17:44 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3475,6 +3475,25 @@ function metaPressure(){return metaInvest()} // 0..1 según libro meta comprado
 function buildPressure(){return 1+Math.min(.9,powerScore()/60)}
 function speedPressure(){return 1+Math.min(.45,(buildPressure()-1)*.5)*(1+metaPressure()*.2)}
 function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*buildPressure();if(K.elite)m*=1+.35*K.elite;return m}
+// Poder del campeón para castigar el roce: meta comprada + build de run + formas.
+// 0 = principiante fresco · 1 = PRO (libro lleno, armas/pasivas altas, formas).
+function contactPower(){
+  const meta=metaPressure();
+  const build=Math.min(1,Math.max(0,(buildPressure()-1)/.9));
+  const run=Math.min(1,upgradePoints()/36);
+  const form=(typeof charForm==='number'?charForm:0)/FORM_MAX;
+  return clamp(meta*.4+build*.3+run*.2+form*.1,0,1);
+}
+function contactDmgMul(){
+  const p=contactPower(),c=DR().contact||0;
+  // Fácil +0..40% · Media +0..95% · Difícil +0..130% según poder.
+  return 1+p*(c<=0?.4:.7+c*.35);
+}
+function contactHpFloor(){
+  const p=contactPower(),c=DR().contact||0;
+  // Piso en % de vida máx: el tank PRO no ignore el roce.
+  return .015+p*.05*(c<=0?.55:1);
+}
 // ---- Dificultad adaptativa: el bosque responde; siempre podés remontar; la horda no pierde pisada ----
 let comfort=.45,comfortAvg=.45,adaptToastCd=0,adaptRingCd=18;
 const DIFF_COMFORT={normal:[.28,.70],media:[.36,.82],dificil:[.45,.92]};
@@ -5198,10 +5217,21 @@ function updateFx(dt){
   for(const f of fireflies){f.t+=dt;f.fade=Math.min(1,f.fade+dt*.7);f.x+=Math.cos(f.t*.8+f.s*5)*7*dt;f.y+=Math.sin(f.t*1.1+f.s*3)*6*dt;if(Math.abs(f.x-player.x)>W/2+30||Math.abs(f.y-player.y)>H/2+30)Object.assign(f,newFly())}
   if(toastClock>0){toastClock-=dt;if(toastClock<=0)TOAST.classList.remove('show')}
 }
-function hurtPlayer(d){
+function hurtPlayer(d,opt){
+  opt=opt||{};
   if(player._testInv)return;
   if(shieldLeft>0){shieldLeft--;player.inv=1.0;hurtFlash=.15;SFX.play('pick');toast(t('toast.shield'),t('toast.shieldAbsorb')+(shieldLeft?tf('toast.shieldLeft',{n:shieldLeft}):''));for(let i=0;i<12;i++)addP(player.x,player.y,rand(-60,60),rand(-60,60),rand(.25,.45),i%2?'#c49aff':'#f1ddff',0,1);applyWound();return}
-  d=Math.max(1,Math.round(d*MM.armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*.45)));player.hp-=d;safeStreakReset();relicHurt();applyWound();SFX.play('hurt');player.inv=.75+MM.inv;hurtFlash=.35;shake=Math.max(shake,3.5);
+  let armor=MM.armor,capPct=.45,invMul=1;
+  if(opt.contact){
+    const p=contactPower();
+    d*=contactDmgMul();
+    d=Math.max(d,player.maxHp*contactHpFloor());
+    // El roce ignora parte de la armadura meta cuanto más PRO seas.
+    armor=1-(1-MM.armor)*(1-p*.4);
+    capPct=.28+.12*p; // PRO: hasta ~40% de vida por roce (sigue bajo el 45% clásico)
+    invMul=1-p*.28; // i-frames más cortos: la horda no se "come" de a uno
+  }
+  d=Math.max(1,Math.round(d*armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*capPct)));player.hp-=d;safeStreakReset();relicHurt();applyWound();SFX.play('hurt');player.inv=(.75+MM.inv)*invMul;hurtFlash=.35;shake=Math.max(shake,opt.contact?3.5+contactPower()*2:3.5);
   for(let i=0;i<8;i++)addP(player.x,player.y,rand(-60,60),rand(-70,10),rand(.25,.45),'#ff5b6a',90,1);
   if(player.hp<=0){
     if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast(t('toast.revive'),t('toast.reviveDesc'));
@@ -5262,7 +5292,7 @@ function update(dt){
   else spawnAcc=0;
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
   updateEnemies(dt);updateEShots(dt);relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();fuseTick(dt);guardTick(dt);
-  if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg);if(state!=='playing')return}}
+  if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg,{contact:1});if(state!=='playing')return}}
   weapons(dt);
   enemies=compact(enemies,e=>!e.dead);brks=compact(brks,b=>!b.dead);
   updatePickups(dt);
