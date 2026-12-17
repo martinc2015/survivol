@@ -426,7 +426,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 17/12/2026 - 17:24 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 17/12/2026 - 17:25 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -2207,6 +2207,7 @@ const SFX=(()=>{
       if(crit&&ok('crit',.08))tone(N(92+pick*2),.06,{v:.05,to:N(80)});
     },
     kill(){if(!ok('kill',.045))return;const b=[430,560,710,880][(Math.random()*4)|0];tone(b,.08,{v:.035,to:110+Math.random()*40})},
+    brk(kind){if(!ok('brk',.05))return;if(kind==='rock'){noise(.1,{f:800,to:140,v:.11});tone(160,.07,{type:'square',v:.04})}else if(kind==='oak'||kind==='jtree'||kind==='palm'){noise(.09,{ft:'bandpass',f:640,to:180,q:.9,v:.09});tone(220,.08,{type:'triangle',v:.045,to:80})}else{noise(.07,{ft:'highpass',f:1600,to:420,v:.07});tone(480,.05,{type:'triangle',v:.03,to:180})}},
     bossKill(){noise(.9,{f:1600,to:60,v:.35});tone(150,.8,{type:'sawtooth',v:.12,to:35});arp([72,79,84,91],.09,.3,{type:'triangle',v:.09,at:.35})},
     hurt(){if(!ok('hurt',.15))return;tone(320,.2,{type:'sawtooth',v:.11,to:80});noise(.14,{f:1400,to:200,v:.12})},
     spark(){if(!ok('spark',.075))return;tone(rand(1150,1300),.05,{v:.04,to:650})},
@@ -3238,7 +3239,7 @@ function syncBrks(){
   brks=brks.filter(b=>{if(b.dead)return false;if(Math.abs(b.x-player.x)>CH*3||Math.abs(b.y-player.y)>CH*3){brkMap.delete(b.bid);return false}return true});
 }
 function breakBrk(e){
-  run.brk++;e.dead=true;brkDead.add(e.bid);brkMap.delete(e.bid);const T=BTYPE[e.btype],mid=e.y-e.spr.h/3;SFX.play('kill');
+  run.brk++;e.dead=true;brkDead.add(e.bid);brkMap.delete(e.bid);const T=BTYPE[e.btype],mid=e.y-e.spr.h/3;SFX.play('brk',e.btype);
   for(let i=0;i<12;i++){const a=rand(0,TAU),sp=rand(15,60);addP(e.x,mid,Math.cos(a)*sp,Math.sin(a)*sp-14,rand(.3,.6),T.leaf[i%3],70,1)}
   dropGem(e.x,e.y,T.xp);
   if(Math.random()<T.pc*MM.luck)pickups.push({type:'coin',v:1,x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});
