@@ -225,6 +225,9 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 .card.evo .ic{border-color:#c49aff;box-shadow:inset 0 0 0 1px #06070d,0 0 14px #c49aff55}
 .card.evo .nm{color:#ecdcff}
 .card.evo:hover,.card.evo.sel{border-color:#d9b8ff;box-shadow:inset 0 0 0 1px #06070d,0 0 22px #c49aff55}
+.card.evo,.tile.can{overflow:hidden}
+.card.evo::after,.tile.can::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,246,207,.42) 50%,transparent 60%);transform:translateX(-130%);animation:shineSweep 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes shineSweep{to{transform:translateX(130%)}}
 .card.form{border-color:#e8b84a;background:linear-gradient(#3a2a10,#1a1408)}
 .card.form .ic{border-color:#ffd45a;box-shadow:inset 0 0 0 1px #06070d,0 0 16px #ffcf5a66}
 .card.form .nm{color:#ffe9a8}
