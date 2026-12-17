@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.375 | Publicado: 16/12/2026 - 23:29 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.375 | Publicado: 16/12/2026 - 23:33 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -5830,10 +5830,13 @@ function hurtPlayer(d,opt){
 }
 
 /* ---------- Bucle ---------- */
-// Guarda: en los niveles 1 a 3, quien no tiene arma de área aleja a los bichos que ya lo tocan. No hace daño.
+// Guarda (campo que aleja): solo ayuda temprana, por diff. No hace daño.
+// Fácil ≤ nv.2 · Media ≤ nv.1 · Difícil: nunca.
 const GUARD_AREA={pulse:1,orb:1,espada:1,pico:1,zarza:1};
+function guardMaxLevel(){return selectedDiff==='dificil'?0:selectedDiff==='media'?1:2}
 function guardTick(dt){
-  if(level>=4||!player){guardCd=0;return}
+  const maxLv=guardMaxLevel();
+  if(maxLv<=0||level>maxLv||!player){guardCd=0;return}
   for(const w of gear.w)if(GUARD_AREA[w.id]){guardCd=0;return}
   if(guardCd>0){guardCd-=dt;return}
   const hit=[];
