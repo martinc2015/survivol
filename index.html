@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.371 | Publicado: 16/12/2026 - 23:07 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.372 | Publicado: 16/12/2026 - 23:24 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -6750,6 +6750,20 @@ function renderAchTab(){
 }
 let diffMsg='',selectedAch='a_play',mapTab='maps';
 const wonKey=(m,d)=>m+':'+d,hasWon=(m,d)=>!!(meta.wins&&meta.wins[wonKey(m,d)]);
+const countWinsOn=did=>MAPS.reduce((n,m)=>n+(hasWon(m.id,did)?1:0),0);
+// Cuenta: Media/Difícil se ganan como logros (Fácil siempre abierta).
+function accountDiffOpen(did){
+  if(did==='normal')return true;
+  if(MAPS.some(m=>hasWon(m.id,did)))return true;
+  if(did==='media')return hasWon('bosque','normal')||(meta.bd[wonKey('bosque','normal')]|0)>=600||countWinsOn('normal')>=3;
+  if(did==='dificil')return MAPS.some(m=>hasWon(m.id,'media'))||countWinsOn('media')>=2;
+  return false;
+}
+function accountDiffHint(did){
+  if(did==='media')return t('diff.lockMedia');
+  if(did==='dificil')return t('diff.lockHard');
+  return '';
+}
 function renderMapCards(){
   evalAch();const c=$('mapCards');c.innerHTML='';applyMapBg();SFX.music.setTheme(selectedMap);
   $('tabMaps').classList.toggle('on',mapTab==='maps');$('tabItems').classList.toggle('on',mapTab==='items');$('tabAch').classList.toggle('on',mapTab==='ach');$('tabBes').classList.toggle('on',mapTab==='bes');
@@ -6777,8 +6791,8 @@ function renderMapCards(){
     '<div class="d-sec"><h4>'+t('mod.title')+'</h4><div class="dbtns" id="modRow"></div><div class="cds" id="modInfo" style="font:italic 13px Georgia;color:var(--mut);margin-top:6px"></div></div>'+
     '<div class="d-sec"><h4>'+t('dq.title')+'</h4><div style="font-size:13px;line-height:1.45">'+dqHtml()+'</div><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+t('dq.hint')+'</div></div>';
   dt.querySelector('.mprev').style.backgroundImage=sceneURL(m);
-  const r=$('diffRow'),showInfo=()=>{const d=curDiff();let msg=diffMsg;if(!msg){if(diffUnlocked(selectedMap,d.id))msg=d.info+' · '+d.rew;else if(lockNeedsMediaPlus(selectedMap))msg=mapLockHint(selectedMap);else msg=tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:d.name});msg+=' · '+t('map.diffGateNote')}$('diffInfo').textContent=msg;for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
-  for(const x of DIFFS){const b=document.createElement('button');b.type='button';const un=diffUnlocked(selectedMap,x.id);b.className='dbtn'+(un?'':' lock');b.dataset.d=x.id;b.innerHTML=(un?'':'🔒 ')+x.name+(hasWon(selectedMap,x.id)?'<span class="star" title="'+t('map.wonTitle')+'">★</span>':'');b.addEventListener('click',()=>{if(un){selectedDiff=x.id;diffMsg='';showInfo();$('mapNextBtn').disabled=false}else{diffMsg=lockNeedsMediaPlus(selectedMap)?mapLockHint(selectedMap):tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:x.name});showInfo()}});r.appendChild(b)}
+  const r=$('diffRow'),showInfo=()=>{const d=curDiff();let msg=diffMsg;if(!msg){if(!accountDiffOpen(d.id))msg=accountDiffHint(d.id);else if(diffUnlocked(selectedMap,d.id))msg=d.info+' · '+d.rew;else if(lockNeedsMediaPlus(selectedMap))msg=mapLockHint(selectedMap);else msg=tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:d.name});if(accountDiffOpen(d.id))msg+=' · '+t('map.diffGateNote')}$('diffInfo').textContent=msg;for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
+  for(const x of DIFFS){const b=document.createElement('button');b.type='button';const un=diffUnlocked(selectedMap,x.id);b.className='dbtn'+(un?'':' lock');b.dataset.d=x.id;b.innerHTML=(un?'':'🔒 ')+x.name+(hasWon(selectedMap,x.id)?'<span class="star" title="'+t('map.wonTitle')+'">★</span>':'');b.addEventListener('click',()=>{if(un){selectedDiff=x.id;diffMsg='';showInfo();$('mapNextBtn').disabled=false}else{diffMsg=!accountDiffOpen(x.id)?accountDiffHint(x.id):(lockNeedsMediaPlus(selectedMap)?mapLockHint(selectedMap):tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:x.name}));showInfo()}});r.appendChild(b)}
   showInfo();buildModRow();
   const mi=$('mapItems');
   for(const id of ALL_ITEMS().filter(i=>itemMap(i)===m.id)){const it=itemInfo(id),un=isUnlocked(id),b=document.createElement('button');b.type='button';b.className='crow mi';

@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 23:07 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 23:24 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -6704,6 +6704,20 @@ function renderAchTab(){
 }
 let diffMsg='',selectedAch='a_play',mapTab='maps';
 const wonKey=(m,d)=>m+':'+d,hasWon=(m,d)=>!!(meta.wins&&meta.wins[wonKey(m,d)]);
+const countWinsOn=did=>MAPS.reduce((n,m)=>n+(hasWon(m.id,did)?1:0),0);
+// Cuenta: Media/Difícil se ganan como logros (Fácil siempre abierta).
+function accountDiffOpen(did){/*TEST_DIFF*/if(true)return true;
+  if(did==='normal')return true;
+  if(MAPS.some(m=>hasWon(m.id,did)))return true;
+  if(did==='media')return hasWon('bosque','normal')||(meta.bd[wonKey('bosque','normal')]|0)>=600||countWinsOn('normal')>=3;
+  if(did==='dificil')return MAPS.some(m=>hasWon(m.id,'media'))||countWinsOn('media')>=2;
+  return false;
+}
+function accountDiffHint(did){
+  if(did==='media')return t('diff.lockMedia');
+  if(did==='dificil')return t('diff.lockHard');
+  return '';
+}
 function renderMapCards(){
   evalAch();const c=$('mapCards');c.innerHTML='';applyMapBg();SFX.music.setTheme(selectedMap);
   $('tabMaps').classList.toggle('on',mapTab==='maps');$('tabItems').classList.toggle('on',mapTab==='items');$('tabAch').classList.toggle('on',mapTab==='ach');$('tabBes').classList.toggle('on',mapTab==='bes');
