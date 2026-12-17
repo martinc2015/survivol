@@ -415,7 +415,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 22:37 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 22:54 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -489,7 +489,13 @@ const TR={
  // Mapas
  'map.eye.maps':['Elegí dónde luchar','Choose where to fight'],'map.eye.items':['Lo que descubriste','What you discovered'],'map.eye.ach':['Tus hazañas','Your feats'],
  'map.title.maps':['Mapas','Maps'],'map.title.items':['Ítems','Items'],'map.title.ach':['Logros','Achievements'],
- 'map.grpClassic':['Clásicos','Classic'],'map.grpNm':['Pesadillas · desbloquean personajes','Nightmares · unlock characters'],'char.unlockMap':['Se desbloquea al superar {map}','Unlocked by beating {map}'],'char.unlockMapLong':['Se desbloquea al superar {map} en cualquier dificultad.','Unlocked by beating {map} on any difficulty.'],'end.charUnlocked':['Personaje desbloqueado','Character unlocked'],
+ 'map.grpClassic':['Clásicos','Classic'],'map.grpNm':['Pesadillas · Media+ desbloquea personajes','Nightmares · Media+ unlocks characters'],'char.unlockMap':['Se desbloquea al superar {map} en Media o Difícil','Unlocked by beating {map} on Medium or Hard'],'char.unlockMapLong':['Se desbloquea al superar {map} en Media o Difícil (Difícil da ofrenda extra).','Unlocked by beating {map} on Medium or Hard (Hard grants an extra offering).'],'end.charUnlocked':['Personaje desbloqueado','Character unlocked'],
+ 'end.charNeedMedia':['Personaje bloqueado','Character locked'],'end.charNeedMediaD':['Pasá {map} en Media o Difícil para desbloquear a {name}.','Clear {map} on Medium or Hard to unlock {name}.'],
+ 'end.titleUnlocked':['Título ganado','Title earned'],
+ 'map.lockedMediaPlus':['Superá {prev} en Media o Difícil para desbloquearlo.','Beat {prev} on Medium or Hard to unlock it.'],
+ 'map.diffGateNote':['Mapas 4+ y pesadillas: requieren Media o Difícil en el anterior.','Maps 4+ and nightmares: require Medium or Hard on the previous one.'],
+ 'title.hard_prefix':['Ceniza de {map}','Ash of {map}'],'title.hard_classic':['Señor del claro','Lord of the Glade'],'title.hard_nightmare':['Pesadilla vencida','Nightmare Vanquisher'],
+ 'pause.titleTag':['Título','Title'],
  'map.lockedHint':['Superá {prev} para desbloquearlo.','Beat {prev} to unlock it.'],'map.mapOf':['Mapa {n} de {total}','Map {n} of {total}'],
  'map.breakTitle':['Se pueden romper','Can be broken'],'map.breakNone':['Este mapa no tiene objetos rompibles.','This map has no breakable objects.'],
  'map.breakSuffix':[' (dan experiencia al romperlos)',' (they give experience when broken)'],
@@ -688,9 +694,9 @@ const DATA_EN={
   frondoso:{name:'Leafy Forest',desc:'A dense green forest full of bushes and trees you can break.'}
  },
  diffs:{
-  normal:{name:'Easy',rew:'Rewards ×1 · easier evolutions',info:'Trash fusions×2. Facing 360°. Forms at lv 20/50/80 (guaranteed card). No clones or climax.'},
-  media:{name:'Medium',rew:'Coins +5% · Experience +10%',info:'Fusions×3. Facing ±95°. Forms at lv 20/40/60/80. No finals or post-boss climax.'},
-  dificil:{name:'Hard',rew:'Coins +10% · Experience +20%',info:'Fusions×4 + climax. Facing ±60°. Forms at lv 20/40/60/80/100 (5 tiers).'}
+  normal:{name:'Easy',rew:'Learn · maps 1–3 · base loot',info:'Facing 360°. Trash fusions×2. Forms 20/50/80. No clones or climax. Does not unlock Leafy+.'},
+  media:{name:'Medium',rew:'Coins +40% · XP +25% · unlocks maps 4+ and nightmares',info:'Facing ±95°. Fusions×3, clones, rings. Forms 20/40/60/80. Gate for Leafy+ and nightmare characters.'},
+  dificil:{name:'Hard',rew:'Coins +85% · XP +50% · 5th form · climax · titles · offerings',info:'Facing ±60°. Fusions×4 + climax. Forms to lv 100. Max loot and Hard titles.'}
  },
  chars:{
   farolera:{name:'The Lantern Girl',desc:'The original protagonist. Balanced and versatile.',lore:'Guardian of the last lantern in the forest. As long as her light stays on, the shadows do not dare come too close.',skill:'True lantern: +5% spark damage.'},
@@ -3137,9 +3143,9 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Recompensas ×1 · evoluciones más fáciles',info:'Fusión trash×2. Facing 360°. Formas en nv. 20/50/80 (carta garantizada). Sin clones ni climax.'},
- {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.05,xp:1.1,dark:.03,kw:{wisp:1.4},rew:'Monedas +5% · Experiencia +10%',info:'Fusión×3. Facing ±95°. Formas en nv. 20/40/60/80. Sin finales ni climax post-jefe.'},
- {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.1,xp:1.2,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +10% · Experiencia +20%',info:'Fusión×4 + climax. Facing ±60°. Formas en nv. 20/40/60/80/100 (5 tiers).'}
+ {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín base',info:'Facing 360°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
+ {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.4,xp:1.25,dark:.03,kw:{wisp:1.4},rew:'Monedas +40% · XP +25% · desbloquea mapas 4+ y pesadillas',info:'Facing ±95°. Fusiones×3, clones, anillos. Formas 20/40/60/80. Gate de Frondoso+ y personajes pesadilla.'},
+ {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.85,xp:1.5,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +85% · XP +50% · 5.ª forma · climax · títulos · ofrendas',info:'Facing ±60°. Fusiones×4 + climax. Formas hasta nv.100. Máximo botín y títulos de Difícil.'}
 ];
 // Reglas de sistemas por dificultad (flags + escalares). Fácil ≠ Difícil÷2: otra experiencia.
 // fuseRank: 1=trash · 2=élites/minis/jefes/clones · 3=finales/climax
@@ -3259,9 +3265,9 @@ const MDEF={
   // Sink endgame: coste alto, no cuenta en metaInvest; bonus suave de monedas/XP.
   ofrenda_farol:{cat:'ofr',name:'Ofrenda al farol',icon:'oil',max:40,base:3500,sink:1,desc:'Favor del bosque. +0,5% monedas y +0,5% XP por nivel (máx +20%). La noche te mira un poco más'}
 };
-const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
+const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
-try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
+try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.titles=m.titles&&typeof m.titles==='object'?m.titles:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
 // ===== MODO TEST: todo desbloqueado, monedas de sobra, progreso aparte =====
 for(const c of CHARS)meta.chars[c.id]=1;if(meta.bank<99999)meta.bank=99999;
@@ -3292,18 +3298,58 @@ const RUN_STIPEND=30; // monedas base por llegar hasta el jefe; se paga proporci
 const KILL_COIN=.55; // drip garantizado por kill (pasa por COIN_RATE)
 function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()*(FP.coin||1)*(FP.luck||1)+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
-let lastChar='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0,climaxLeft=0;
-function grantAch(a){meta.ach[a.id]=1;if(a.coins)meta.bank+=a.coins}
+let lastChar='',lastCharNeed='',lastTitle='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0,climaxLeft=0;
+function grantOfrenda(n){const id='ofrenda_farol';if(!MDEF[id]||!(n>0))return;meta.ups[id]=Math.min(MDEF[id].max,(meta.ups[id]|0)+n)}
+function grantTitle(id){if(!id)return;if(!meta.titles)meta.titles={};meta.titles[id]=1}
+function titleLabel(id){
+  if(!id)return '';
+  if(id==='hard_classic')return t('title.hard_classic');
+  if(id==='hard_nightmare')return t('title.hard_nightmare');
+  if(id.indexOf('hard_')===0){const mid=id.slice(5),m=MAPS.find(x=>x.id===mid);return m?tf('title.hard_prefix',{map:m.name}):id}
+  return id;
+}
+function bestTitleId(){
+  if(!meta.titles)return '';
+  if(meta.titles.hard_nightmare)return 'hard_nightmare';
+  if(meta.titles.hard_classic)return 'hard_classic';
+  for(let i=MAPS.length-1;i>=0;i--){const id='hard_'+MAPS[i].id;if(meta.titles[id])return id}
+  return '';
+}
+function grantAch(a){meta.ach[a.id]=1;if(a.coins)meta.bank+=a.coins;if(a.ofrenda)grantOfrenda(a.ofrenda)}
 function recordRun(won){
   if(runRec||!player)return;
   runRec=true;const prev=unlockedIds();
   meta.best[selectedMap]=Math.max(meta.best[selectedMap]|0,Math.floor(elapsed));
-  if(won){meta.wins[wonKey(selectedMap,selectedDiff)]=1;const mp=MAPS.find(x=>x.id===selectedMap);if(mp&&mp.unlock&&mp.unlock.char&&!meta.chars[mp.unlock.char]){meta.chars[mp.unlock.char]=1;lastChar=mp.unlock.char}}
+  lastChar='';lastCharNeed='';lastTitle='';
+  if(won){
+    meta.wins[wonKey(selectedMap,selectedDiff)]=1;
+    const mp=MAPS.find(x=>x.id===selectedMap);
+    if(selectedDiff==='dificil'){
+      const tid='hard_'+selectedMap;if(!meta.titles||!meta.titles[tid]){grantTitle(tid);lastTitle=tid}
+      const classics=MAPS.filter(m=>m.group!=='pesadilla');
+      if(classics.every(m=>hasWon(m.id,'dificil')))grantTitle('hard_classic');
+      const nms=MAPS.filter(m=>m.group==='pesadilla');
+      if(nms.length&&nms.every(m=>hasWon(m.id,'dificil')))grantTitle('hard_nightmare');
+    }
+    if(mp&&mp.unlock&&mp.unlock.char&&!meta.chars[mp.unlock.char]){
+      if(selectedDiff==='normal')lastCharNeed=mp.unlock.char;
+      else{
+        meta.chars[mp.unlock.char]=1;lastChar=mp.unlock.char;
+        if(selectedDiff==='dificil')grantOfrenda(1);
+      }
+    }
+  }
   meta.bd[wonKey(selectedMap,selectedDiff)]=Math.max(meta.bd[wonKey(selectedMap,selectedDiff)]|0,Math.floor(elapsed));
   const mst=meta.ms[selectedMap]||(meta.ms[selectedMap]={kills:0,boss:0});mst.kills+=kills;mst.boss+=run.boss;
   const st=meta.stats;st.games++;st.kills+=kills;st.boss+=run.boss;st.jefes=(st.jefes|0)+run.jefes;st.brk+=run.brk;st.coins+=coins;st.maxLv=Math.max(st.maxLv,level);
-  lastAch=[];for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id)}
-  lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);saveMeta();
+  lastAch=[];const achBankBefore=meta.bank,achGranted=[],upsBefore=JSON.stringify(meta.ups||{}),titlesBefore=JSON.stringify(meta.titles||{});
+  for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id);achGranted.push(a.id)}
+  lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);
+  if(!saveMeta()){
+    meta.bank=achBankBefore;meta.ups=JSON.parse(upsBefore);meta.titles=JSON.parse(titlesBefore);
+    for(const id of achGranted)delete meta.ach[id];
+    lastAch=lastAch.filter(id=>achGranted.indexOf(id)<0);lastTitle='';
+  }
 }
 function bankRun(){if(runBanked||!player)return 0;runBanked=true;const g=coins-bankedPart;meta.bank+=g;bankedPart=coins;saveMeta();return g}
 function settleRun(won){
@@ -6132,8 +6178,8 @@ function buildAchs(){
    ACHS.push(
     {id:m.id+'_res',map:m.id,name:N[0],desc:tf('achdesc.res',{map:m.name}),reward:RES_ITEM[i],time:1,cond:()=>(meta.bd[m.id+':normal']|0)>=600,prog:()=>[meta.bd[m.id+':normal']|0,600]},
     {id:m.id+'_win',map:m.id,name:N[1],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[0].name}),reward:WIN_ITEM[i],cond:()=>hasWon(m.id,'normal'),prog:()=>[hasWon(m.id,'normal')?1:0,1]},
-    {id:m.id+'_med',map:m.id,name:N[2],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[1].name}),cond:()=>hasWon(m.id,'media'),prog:()=>[hasWon(m.id,'media')?1:0,1]},
-    {id:m.id+'_hard',map:m.id,name:N[3],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[2].name}),cond:()=>hasWon(m.id,'dificil'),prog:()=>[hasWon(m.id,'dificil')?1:0,1]},
+    {id:m.id+'_med',map:m.id,name:N[2],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[1].name}),coins:m.group==='pesadilla'?160:100,cond:()=>hasWon(m.id,'media'),prog:()=>[hasWon(m.id,'media')?1:0,1]},
+    {id:m.id+'_hard',map:m.id,name:N[3],desc:tf('achdesc.win',{map:m.name,diff:DIFFS[2].name}),coins:m.group==='pesadilla'?320:200,ofrenda:1,cond:()=>hasWon(m.id,'dificil'),prog:()=>[hasWon(m.id,'dificil')?1:0,1]},
     {id:m.id+'_kills',map:m.id,name:N[4],desc:tf('achdesc.kills',{n:kg,map:m.name}),cond:()=>msv(m.id,'kills')>=kg,prog:()=>[msv(m.id,'kills'),kg]},
     {id:m.id+'_boss',map:m.id,name:N[5],desc:tf('achdesc.boss',{map:m.name}),coins:10,cond:()=>msv(m.id,'boss')>=1,prog:()=>[msv(m.id,'boss'),1]}
    );
@@ -6596,8 +6642,14 @@ function renderItemsTab(){
     (un&&WDEF[selectedItem]?'<div class="d-sec"><h4>'+t('items.evolution')+'</h4><div style="font-size:13px">'+tf('items.evoWith',{weapon:WDEF[selectedItem].evo.name,passive:PDEF[WDEF[selectedItem].evo.need].name})+(isUnlocked(WDEF[selectedItem].evo.need)?'':' <i>'+t('items.lockedTag')+'</i>')+'</div></div>':'')+
     '<div class="d-sec"><h4>'+t('items.appears')+'</h4><div style="font-size:13px">'+(un?t('items.appearsYes'):t('items.appearsNo'))+'</div></div>';
 }
-const diffUnlocked=(mid,did)=>true;
+const CLASSIC_IDS=MAPS.filter(m=>m.group!=='pesadilla').map(m=>m.id);
+const clearedMediaPlus=mid=>hasWon(mid,'media')||hasWon(mid,'dificil');
+const classicIndex=mid=>CLASSIC_IDS.indexOf(mid);
+const nightmareList=()=>MAPS.filter(m=>m.group==='pesadilla');
+const diffUnlocked=(mid,did)=>true; // [TEST] todo desbloqueado
 const mapUnlocked=mid=>DIFFS.some(d=>diffUnlocked(mid,d.id));
+const lockNeedsMediaPlus=mid=>{const mm=MAPS.find(x=>x.id===mid);if(!mm)return false;if(mm.group==='pesadilla')return true;return classicIndex(mid)>=3};
+const mapLockHint=mid=>{const prev=prevMapName(mid);return lockNeedsMediaPlus(mid)?tf('map.lockedMediaPlus',{prev}):tf('map.lockedHint',{prev})};
 const prevMapName=mid=>{const mm=MAPS.find(x=>x.id===mid);if(mm&&mm.group==='pesadilla')return MAPS.find(x=>x.id==='frondoso').name;const i=MAPS.findIndex(m=>m.id===mid);return i>0?MAPS[i-1].name:''};
 function fixSel(){if(!diffUnlocked(selectedMap,selectedDiff)){const d=DIFFS.find(x=>diffUnlocked(selectedMap,x.id));if(d)selectedDiff=d.id}}
 function evalAch(){let ch=false;for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);ch=true}if(ch)saveMeta()}
@@ -6606,7 +6658,7 @@ function renderAchTab(){
   const grp=(title,list)=>{const h=document.createElement('div');h.className='pg-cat';h.textContent=title+' · '+list.filter(a=>meta.ach[a.id]).length+'/'+list.length;c.appendChild(h);
     for(const a of list){const done=!!meta.ach[a.id],pr=a.prog(),b=document.createElement('button');b.type='button';b.className='crow mrow'+(a.id===selectedAch?' sel':'')+(done?'':' lockmap');
       const fmtv=v=>a.time?fmt(Math.min(v,pr[1])):loc(Math.min(v,pr[1]));
-      b.innerHTML='<span class="mic" style="display:grid;place-items:center;font-size:22px;background:#1a1626">'+(done?'🏆':'🔒')+'</span><span><span class="cnm" style="font-size:15px">'+a.name+(a.reward?' <span class="star" title="'+t('ach.gift')+'">🎁</span>':'')+(a.coins?' <span class="star" title="'+t('ach.coinGift')+'">+'+a.coins+'</span>':'')+'</span><br><span class="cds">'+a.desc+(done||pr[1]===1?'':' · '+fmtv(pr[0])+' / '+fmtv(pr[1]))+'</span></span>';
+      b.innerHTML='<span class="mic" style="display:grid;place-items:center;font-size:22px;background:#1a1626">'+(done?'🏆':'🔒')+'</span><span><span class="cnm" style="font-size:15px">'+a.name+(a.reward?' <span class="star" title="'+t('ach.gift')+'">🎁</span>':'')+(a.coins?' <span class="star" title="'+t('ach.coinGift')+'">+'+a.coins+'</span>':'')+(a.ofrenda?' <span class="star" title="Ofrenda">🕯'+a.ofrenda+'</span>':'')+'</span><br><span class="cds">'+a.desc+(done||pr[1]===1?'':' · '+fmtv(pr[0])+' / '+fmtv(pr[1]))+'</span></span>';
       b.addEventListener('click',()=>{selectedAch=a.id;SFX.play('move');renderAchTab()});c.appendChild(b)}};
   grp(t('ach.general'),ACHS.filter(a=>!a.map));
   for(const m of MAPS)grp(m.name+(mapUnlocked(m.id)?'':' 🔒'),ACHS.filter(a=>a.map===m.id));
@@ -6647,7 +6699,7 @@ function renderMapCards(){
     '<div class="d-sec"><h4>'+t('mod.title')+'</h4><div class="dbtns" id="modRow"></div><div class="cds" id="modInfo" style="font:italic 13px Georgia;color:var(--mut);margin-top:6px"></div></div>'+
     '<div class="d-sec"><h4>'+t('dq.title')+'</h4><div style="font-size:13px;line-height:1.45">'+dqHtml()+'</div><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+t('dq.hint')+'</div></div>';
   dt.querySelector('.mprev').style.backgroundImage=sceneURL(m);
-  const r=$('diffRow'),showInfo=()=>{const d=curDiff();$('diffInfo').textContent=diffMsg||(diffUnlocked(selectedMap,d.id)?d.info+' · '+d.rew:tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:d.name}));for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
+  const r=$('diffRow'),showInfo=()=>{const d=curDiff();let msg=diffMsg||(d.info+' · '+d.rew);msg+=' · '+t('map.diffGateNote');$('diffInfo').textContent=msg;for(const x of r.children)x.classList.toggle('sel',x.dataset.d===selectedDiff)};
   for(const x of DIFFS){const b=document.createElement('button');b.type='button';const un=diffUnlocked(selectedMap,x.id);b.className='dbtn'+(un?'':' lock');b.dataset.d=x.id;b.innerHTML=(un?'':'🔒 ')+x.name+(hasWon(selectedMap,x.id)?'<span class="star" title="'+t('map.wonTitle')+'">★</span>':'');b.addEventListener('click',()=>{if(un){selectedDiff=x.id;diffMsg='';showInfo();$('mapNextBtn').disabled=false}else{diffMsg=tf('map.lockedDiff',{prev:prevMapName(selectedMap),diff:x.name});showInfo()}});r.appendChild(b)}
   showInfo();buildModRow();
   const mi=$('mapItems');
@@ -6768,9 +6820,9 @@ function finish(won){endRecords();SFX.music.rewind();
   almostBonus=0;
   if(player&&!runRec){
     const f=won?1:Math.min(1,elapsed/curMap().bossT);
-    let add=Math.round(RUN_STIPEND*mapCoinMul()*f)+Math.floor(kills*.06);
-    // Stipend “casi”: morir al ≥90% del tiempo al jefe paga un consuelo extra.
-    if(!won&&elapsed>=curMap().bossT*.9){almostBonus=Math.round(RUN_STIPEND*mapCoinMul()*.5);add+=almostBonus}
+    const diffStip=selectedDiff==='dificil'?1.85:selectedDiff==='media'?1.4:1;
+    let add=Math.round(RUN_STIPEND*mapCoinMul()*f*diffStip)+Math.floor(kills*.06*diffStip);
+    if(!won&&elapsed>=curMap().bossT*.9){almostBonus=Math.round(RUN_STIPEND*mapCoinMul()*.5*diffStip);add+=almostBonus}
     coins+=add;
   }
   state=won?'won':'gameover';recordRun(won);bankRun();dqApplyRun(won);SFX.play(won?'win':'lose');
@@ -6785,7 +6837,7 @@ function renderEnd(won){
   const ws=gear.w.map(w=>{const D=WDEF[w.id];return gi(D.icon,w.evo?(D.evo.name||D.name):D.name,D.combo?t('card.union'):w.evo?t('card.evolution'):tf('levelShort',{n:w.lv}))}).join('');
   const ps=gear.p.map(q=>{const D=PDEF[q.id];return gi(D.icon,D.name,tf('levelShort',{n:q.lv}))}).join('');
   $('endLeft').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+(won?t('end.victory'):t('end.defeat'))+'</div><div class="pg-title">'+m.name+' · '+d.name+'</div></div></div>'+
-    '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(almostBonus?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.almostT')+'</h4><div style="font-size:14px">'+tf('dq.almostD',{n:almostBonus})+'</div></div>':'')+(lastDq.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.doneT')+'</h4><div style="font-size:14px"><b>'+lastDq.map(id=>t('dq.name.'+id)).join(', ')+'</b>'+(lastDqAll?' · '+t('dq.allBonus'):'')+'</div></div>':'')+(lastChar?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charUnlocked')+'</h4><div style="font-size:14px"><b>'+CHARS.find(c=>c.id===lastChar).name+'</b></div></div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
+    '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(almostBonus?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.almostT')+'</h4><div style="font-size:14px">'+tf('dq.almostD',{n:almostBonus})+'</div></div>':'')+(lastDq.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.doneT')+'</h4><div style="font-size:14px"><b>'+lastDq.map(id=>t('dq.name.'+id)).join(', ')+'</b>'+(lastDqAll?' · '+t('dq.allBonus'):'')+'</div></div>':'')+(lastChar?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charUnlocked')+'</h4><div style="font-size:14px"><b>'+CHARS.find(c=>c.id===lastChar).name+'</b></div></div>':'')+(lastCharNeed?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charNeedMedia')+'</h4><div style="font-size:14px">'+tf('end.charNeedMediaD',{map:m.name,name:CHARS.find(c=>c.id===lastCharNeed).name})+'</div></div>':'')+(lastTitle?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.titleUnlocked')+'</h4><div style="font-size:14px"><b>'+titleLabel(lastTitle)+'</b></div></div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
     '<p class="d-lore">'+(won?tf('end.loreWin',{name:FINALS[m.id].name}):t('end.loreLose'))+'</p>'+
     '<div class="end-hero"><span class="d-big"></span><div><div class="pg-eyebrow">'+t('end.yourChar')+'</div><h2 class="d-name">'+charDisplayName()+'</h2><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">'+tf('level',{n:level})+'</div></div></div>'+
     '<div class="end-sum"><div>'+t('end.survived')+'<b>'+fmt(elapsed)+'</b></div><div>'+t('end.enemies')+'<b>'+kills+'</b></div><div>'+t('end.coins')+'<b>'+coins+'</b></div><div>'+t('end.bank')+'<b>'+meta.bank+'</b></div></div>';
