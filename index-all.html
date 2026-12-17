@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 17/12/2026 - 00:39 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 17/12/2026 - 01:07 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -729,7 +729,7 @@ const DATA_EN={
   frondoso:{name:'Leafy Forest',desc:'A dense green forest full of bushes and trees you can break.'}
  },
  diffs:{
-  normal:{name:'Easy',rew:'Learn · maps 1–3 · learning loot',info:'Facing ±100°. Trash fusions×2. Forms 20/50/80. No clones or climax. Does not unlock Leafy+.'},
+  normal:{name:'Easy',rew:'Learn · maps 1–3 · learning loot',info:'Facing ±140°. Trash fusions×2. Forms 20/50/80. No clones or climax. Does not unlock Leafy+.'},
   media:{name:'Medium',rew:'Coins +15% · XP +25% · unlocks maps 4+ and nightmares',info:'Facing ±95°. Fusions×3, clones, rings. Forms 20/40/60/80. Gate for Leafy+ and nightmare characters.'},
   dificil:{name:'Hard',rew:'Coins +50% · XP +50% · 5th form · climax · titles · offerings',info:'Facing ±60°. Fusions×4 + climax. Forms to lv 100. Max loot and Hard titles.'}
  },
@@ -3191,7 +3191,7 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1.6,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín de aprendizaje',info:'Facing ±100°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
+ {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1.6,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín de aprendizaje',info:'Facing ±140°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
  {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.7,xp:1.25,dark:.03,kw:{wisp:1.4},rew:'Monedas +15% · XP +25% · desbloquea mapas 4+ y pesadillas',info:'Facing ±95°. Fusiones×3, clones, anillos. Formas 20/40/60/80. Gate de Frondoso+ y personajes pesadilla.'},
  {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:2.15,xp:1.5,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +50% · XP +50% · 5.ª forma · climax · títulos · ofrendas',info:'Facing ±60°. Fusiones×4 + climax. Formas hasta nv.100. Máximo botín y títulos de Difícil.'}
 ];
@@ -3199,8 +3199,8 @@ const DIFFS=[
 // fuseRank: 1=trash · 2=élites/minis/jefes/clones · 3=finales/climax
 const DIFF_RULES={
  // aimCone = mitad del cono (±rad). formLv = niveles donde aparece carta de forma.
- // aimCone Easy = Media: chispa/daga/arco/etc. apuntan al frente (reliquia Argos restaura 360°).
- normal:{fuse:2,fuseRank:1,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,formLv:[20,50,80],skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0,climax:0,aimCone:1.75},
+ // aimCone Easy más ancho (±140°); Media ±100°; Argos restaura 360°.
+ normal:{fuse:2,fuseRank:1,contact:0,clones:0,drought:0,formNeed:[7,13,20],formEvo:0,formLv:[20,50,80],skillKb:1,pulseKb:1,evoBias:1.4,adaptRings:0,tide:0,prey:0,shotMul:0,climax:0,aimCone:2.45},
  media:{fuse:3,fuseRank:2,contact:1.05,clones:1,drought:.55,formNeed:[9,17,28],formEvo:1,formLv:[20,40,60,80],skillKb:1,pulseKb:1,evoBias:1,adaptRings:1,tide:1,prey:1,shotMul:1,climax:0,aimCone:1.75},
  dificil:{fuse:4,fuseRank:3,contact:1.3,clones:1,drought:1,formNeed:[11,20,32],formEvo:1,formLv:[20,40,60,80,100],skillKb:.45,pulseKb:.4,evoBias:.8,adaptRings:1,tide:1,prey:1,shotMul:1.25,climax:1,aimCone:1.15}
 };
@@ -3364,8 +3364,15 @@ let MM=metaMods(),reviveLeft=0,shieldLeft=0,freeRerolls=0,coinFrac=0,runBanked=f
 const COIN_RATE=.24;
 const MAP_COIN_STEP=1.44; // cada mapa paga x1,44 más que el anterior (los enemigos suben x1,2 en vida y daño)
 const mapCoinMul=()=>Math.pow(MAP_COIN_STEP,tierIdx());
-const RUN_STIPEND=55;const RUN_FLOOR=36; // piso si sobrevivís ≥60 s; stipend base por llegar al jefe (pro-rata)
+const RUN_STIPEND=55;const RUN_FLOOR=36;const RUN_FLOOR_EASY=95; // piso muerte; Fácil más generoso
 const KILL_COIN=.85; // drip garantizado por kill (pasa por COIN_RATE)
+const EASY_TIME_COIN=2.4; // Fácil: +1 moneda de banco cada N s de supervivencia
+let timeCoinAcc=0;
+function easyTimeCoinTick(dt){
+  if(selectedDiff!=='normal'||!player)return;
+  timeCoinAcc+=dt;
+  while(timeCoinAcc>=EASY_TIME_COIN){timeCoinAcc-=EASY_TIME_COIN;coins++}
+}
 function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()*(FP.coin||1)*(FP.luck||1)+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
 let lastChar='',lastCharNeed='',lastTitle='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0,climaxLeft=0;
@@ -3493,7 +3500,7 @@ function resetGame(){
   pendLv=0;pendChest=0;rerollCost=2;choice=null;runLog=[];
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
-  MM=metaMods();{const B=ch.bonus||{};if(B.dmg)MM.dmg*=B.dmg;if(B.coin)MM.coin*=B.coin;if(B.xp)MM.xp*=B.xp;if(B.luck)MM.luck*=B.luck;if(B.armor)MM.armor*=B.armor;if(B.crit)MM.crit+=B.crit}buffs={dmg:0,regen:0,spd:0};reviveLeft=MM.revive|0;shieldLeft=mlv('escudo');freeRerolls=mlv('mano');xp=Math.floor(xpNeed*.2*mlv('semilla'));coinFrac=0;runBanked=false;
+  MM=metaMods();{const B=ch.bonus||{};if(B.dmg)MM.dmg*=B.dmg;if(B.coin)MM.coin*=B.coin;if(B.xp)MM.xp*=B.xp;if(B.luck)MM.luck*=B.luck;if(B.armor)MM.armor*=B.armor;if(B.crit)MM.crit+=B.crit}buffs={dmg:0,regen:0,spd:0};reviveLeft=MM.revive|0;shieldLeft=mlv('escudo');freeRerolls=mlv('mano');xp=Math.floor(xpNeed*.2*mlv('semilla'));coinFrac=0;timeCoinAcc=0;runBanked=false;
   const mhp=Math.max(8,Math.round((ch.hp+(ch.bonus.hp||0)+MM.hp)*(MM.hpMul||1)));
 player={x:0,y:0,r:5,hp:mhp,maxHp:mhp,inv:0,face:1,walk:0,moving:false,beam:0,sy:0,dx:0,dy:0,ax:1,ay:0,spr:ch.sprite[0],charSpeedMul:ch.speedMul*MM.spd,charFireRateMul:ch.fireRateMul*MM.rate,charRegen:(ch.bonus.regen||0)+MM.regen,charSparkMul:ch.bonus.sparkDmg||1};
 gear={w:[],p:[]};recalc();
@@ -5878,7 +5885,7 @@ function update(dt){
   if(!climaxPhase){spawnAcc+=dt*(1.0+elapsed/200)*curDiff().spawn*(curMap().spawn||1)*WX.spawn*MOD.spawn*spawnMul;while(spawnAcc>=1){spawnAcc-=1;if(enemies.length<target)spawnCluster()}}
   else spawnAcc=0;
   brkT-=dt;if(brkT<=0){brkT=.3;syncBrks()}for(const b of brks)b.flash-=dt;
-  updateEnemies(dt);updateEShots(dt);updateRemains(dt);updateAllies(dt);if(FP.mark){for(const e of enemies){if(e.markT>0)e.markT=Math.max(0,e.markT-dt)}}relicTick(dt);poiTick(dt);extraTick(dt);buildGrid();separate();fuseTick(dt);guardTick(dt);
+  updateEnemies(dt);updateEShots(dt);updateRemains(dt);updateAllies(dt);if(FP.mark){for(const e of enemies){if(e.markT>0)e.markT=Math.max(0,e.markT-dt)}}relicTick(dt);poiTick(dt);extraTick(dt);easyTimeCoinTick(dt);buildGrid();separate();fuseTick(dt);guardTick(dt);
   if(player.inv<=0){let hitE=null;query(player.x,player.y,player.r,e=>{if(e.brk)return;const dx=e.x-player.x,dy=e.y-player.y,rr=e.r+player.r-1;if(dx*dx+dy*dy<rr*rr){hitE=e;return true}});if(hitE){hurtPlayer(hitE.dmg,{contact:1});if(state!=='playing')return}}
   weapons(dt);
   enemies=compact(enemies,e=>!e.dead);brks=compact(brks,b=>!b.dead);
@@ -6985,7 +6992,7 @@ function finish(won){endRecords();SFX.music.rewind();
     let add=Math.round(RUN_STIPEND*mapCoinMul()*f*diffStip)+Math.floor(kills*.12*diffStip);
     if(!won&&elapsed>=curMap().bossT*.9){almostBonus=Math.round(RUN_STIPEND*mapCoinMul()*.5*diffStip);add+=almostBonus}
     // Floor: un intento serio (≥60 s) siempre deja algo para el libro.
-    if(elapsed>=60)add=Math.max(add,Math.round(RUN_FLOOR*mapCoinMul()*diffStip*(elapsed>=90?1:.7)));
+    if(elapsed>=60){const fl=selectedDiff==='normal'?RUN_FLOOR_EASY:RUN_FLOOR;add=Math.max(add,Math.round(fl*mapCoinMul()*diffStip*(elapsed>=90?1:.7)))}
     coins+=add;
   }
   state=won?'won':'gameover';recordRun(won);bankRun();dqApplyRun(won);SFX.play(won?'win':'lose');
