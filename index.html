@@ -188,6 +188,11 @@ h1{font:400 clamp(28px,5vw,42px)/1.05 Georgia,serif;color:var(--amber-hi);margin
 .card:disabled:hover{border-color:#3a3350;box-shadow:inset 0 0 0 1px #06070d;transform:none}
 #shopBank{position:relative;z-index:6;display:flex;justify-content:center;align-items:center;gap:6px;font:900 clamp(22px,5vw,30px)/1 'Trebuchet MS',Verdana,sans-serif;letter-spacing:.01em;color:#2a1606;background:linear-gradient(#ffd27a,#e08a35);border:2px solid #7a5420;box-shadow:0 0 12px #ff9b3d66;padding:5px 12px}
 #shopBank .coin-i{width:clamp(18px,4vw,26px);height:clamp(18px,4vw,26px);margin:0}
+.shop-chars{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.shop-char{font:700 11px/1.2 'Trebuchet MS',Verdana,sans-serif;padding:6px 9px;color:#fff3d6;background:linear-gradient(#34263f,#1a1224);border:1px solid #6b4c26;cursor:pointer}
+.shop-char.sel{border-color:#ffd45a;color:#ffe9a8;box-shadow:0 0 8px #ff9b3d66}
+.shop-char:hover{border-color:#d9a03a}
+.shop-scope{font:italic 12px Georgia,serif;color:var(--mut);margin:0 0 8px}
 .modal.wide{width:min(560px,100%);margin:auto}
 h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 /* Monedas grandes en la pantalla de mejoras (nivel/cofre/mercader), web y móvil. */
@@ -415,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 22:54 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.371 | Publicado: 16/12/2026 - 22:59 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -659,7 +664,8 @@ const TR={
  'achdesc.final':['Jefe final de {map}. Aparece a los {time}:00 y al derrotarlo termina la noche.','Final boss of {map}. Appears at {time}:00 and ends the night when defeated.'],
  // Claves de apoyo usadas por varios paneles
  'char.shopBtn':['Mejoras · {n} monedas','Upgrades · {n} coins'],'items.foundYield':['desbloqueado','unlocked'],
- 'shop.coinsWord':['monedas','coins'],'shop.levelBase':['Nivel','Level']
+ 'shop.coinsWord':['monedas','coins'],'shop.levelBase':['Nivel','Level'],
+ 'shop.forChar':['Libro de {name}','Book of {name}'],'shop.globalTag':['cuenta','account'],'shop.needUnlock':['Desbloqueá este personaje para comprar','Unlock this character to buy upgrades'],'shop.pickChar':['Elegí un personaje desbloqueado','Pick an unlocked character']
 };
 // t(key) devuelve el texto en el idioma activo; tf(key, vars) reemplaza los {marcadores}.
 function t(key){const e=TR[key];return e?(LANG==='en'?e[1]:e[0]):key}
@@ -3265,11 +3271,31 @@ const MDEF={
   // Sink endgame: coste alto, no cuenta en metaInvest; bonus suave de monedas/XP.
   ofrenda_farol:{cat:'ofr',name:'Ofrenda al farol',icon:'oil',max:40,base:3500,sink:1,desc:'Favor del bosque. +0,5% monedas y +0,5% XP por nivel (máx +20%). La noche te mira un poco más'}
 };
-const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
+const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},charUps:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
 try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.titles=m.titles&&typeof m.titles==='object'?m.titles:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
-const mlv=id=>Math.min((MDEF[id]&&MDEF[id].max)|0,meta.ups[id]|0);
+try{const _cm=JSON.parse(localStorage.getItem(META_KEY)||'null');if(_cm){if(_cm.charUps&&typeof _cm.charUps==='object')meta.charUps=_cm.charUps;if(_cm.charUpsMig)meta.charUpsMig=1}}catch(err){}
+if(!meta.charUps||typeof meta.charUps!=='object')meta.charUps={};
+// Híbrido: survival/ata/uti/eco/fin por personaje; arsenal+ofrendas globales (cuenta).
+function isGlobalUp(id){const d=MDEF[id];return !!(d&&(d.sink||d.cat==='ofr'||d.cat==='arc'))}
+function upsFor(cid){if(!meta.charUps)meta.charUps={};if(!meta.charUps[cid]||typeof meta.charUps[cid]!=='object')meta.charUps[cid]={};return meta.charUps[cid]}
+function migrateCharUps(){
+  if(meta.charUpsMig)return;
+  const old=meta.ups&&typeof meta.ups==='object'?meta.ups:{};
+  const global={},per={};
+  for(const id in old){if(!MDEF[id])continue;if(isGlobalUp(id))global[id]=old[id]|0;else per[id]=old[id]|0}
+  for(const cid in meta.chars){if(!meta.chars[cid])continue;const bag=upsFor(cid);for(const id in per)if(bag[id]==null)bag[id]=per[id]}
+  meta.ups=global;meta.charUpsMig=1;try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(err){}
+}
+migrateCharUps();
+let shopChar='farolera';
+function shopFocusChar(){if(meta.chars[shopChar])return shopChar;if(meta.chars[selectedChar])return selectedChar;for(const c of CHARS)if(meta.chars[c.id])return c.id;return 'farolera'}
+function activeUpChar(){const ov=$('shopOverlay');if(ov&&!ov.classList.contains('hidden'))return shopFocusChar();return selectedChar}
+const mlv=id=>{const d=MDEF[id];if(!d)return 0;const v=isGlobalUp(id)?(meta.ups[id]|0):(upsFor(activeUpChar())[id]|0);return Math.min(d.max|0,v)};
+function setUpLv(id,lv,cid){if(isGlobalUp(id)){if(lv)meta.ups[id]=lv;else delete meta.ups[id]}else{const bag=upsFor(cid||shopFocusChar());if(lv)bag[id]=lv;else delete bag[id]}}
+function getUpRaw(id,cid){if(isGlobalUp(id))return meta.ups[id]|0;return upsFor(cid||shopFocusChar())[id]|0}
+function totalBoughtUps(){let n=0;for(const id in meta.ups)n+=meta.ups[id]|0;if(meta.charUps)for(const cid in meta.charUps){const u=meta.charUps[cid];if(u)for(const id in u)n+=u[id]|0}return n}
 const mcost=(id,lv)=>{const d=MDEF[id],grow=d.cat==='ofr'?1.4:d.cat==='fin'?1.75:1.15;return Math.round(d.base*(1+lv*grow))};
 function metaMods(){
   const pacto=mlv('pacto_sombras'),corona=mlv('corona_noche'),sed=mlv('sed_eterna'),eco=mlv('eco_final'),reloj=mlv('reloj_bosque');
@@ -3358,11 +3384,11 @@ function recordRun(won){
   meta.bd[wonKey(selectedMap,selectedDiff)]=Math.max(meta.bd[wonKey(selectedMap,selectedDiff)]|0,Math.floor(elapsed));
   const mst=meta.ms[selectedMap]||(meta.ms[selectedMap]={kills:0,boss:0});mst.kills+=kills;mst.boss+=run.boss;
   const st=meta.stats;st.games++;st.kills+=kills;st.boss+=run.boss;st.jefes=(st.jefes|0)+run.jefes;st.brk+=run.brk;st.coins+=coins;st.maxLv=Math.max(st.maxLv,level);
-  lastAch=[];const achBankBefore=meta.bank,achGranted=[],upsBefore=JSON.stringify(meta.ups||{}),titlesBefore=JSON.stringify(meta.titles||{});
+  lastAch=[];const achBankBefore=meta.bank,achGranted=[],upsBefore=JSON.stringify(meta.ups||{}),charUpsBefore=JSON.stringify(meta.charUps||{}),titlesBefore=JSON.stringify(meta.titles||{});
   for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id);achGranted.push(a.id)}
   lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);
   if(!saveMeta()){
-    meta.bank=achBankBefore;meta.ups=JSON.parse(upsBefore);meta.titles=JSON.parse(titlesBefore);
+    meta.bank=achBankBefore;meta.ups=JSON.parse(upsBefore);meta.charUps=JSON.parse(charUpsBefore);meta.titles=JSON.parse(titlesBefore);
     for(const id of achGranted)delete meta.ach[id];
     lastAch=lastAch.filter(id=>achGranted.indexOf(id)<0);lastTitle='';
   }
@@ -7056,20 +7082,32 @@ const MEFF={
 let selectedUp='vida';
 const tpips=(lv,max)=>max>12?'':('<span class="tp">'+Array.from({length:max},(_,k)=>'<i class="'+(k<lv?(lv>=max?'max':'on'):'')+'"></i>').join('')+'</span>');
 function renderShop(){
+  shopChar=shopFocusChar();
   const sv=$('shopCards').parentNode.scrollTop;
   $('shopBank').innerHTML='<img class="coin-i" style="margin:0" alt="" src="'+iconURL('coin')+'"> '+meta.bank;
   const list=$('shopCards');list.innerHTML='';
+  const charRow=document.createElement('div');charRow.className='shop-chars';
+  for(const ch of CHARS){
+    if(!meta.chars[ch.id])continue;
+    const b=document.createElement('button');b.type='button';b.className='shop-char'+(ch.id===shopChar?' sel':'');
+    b.textContent=ch.name;
+    b.addEventListener('click',()=>{shopChar=ch.id;SFX.init();SFX.play('move');renderShop()});
+    charRow.appendChild(b);
+  }
+  list.appendChild(charRow);
+  const scope=document.createElement('div');scope.className='shop-scope';
+  const sch=CHARS.find(c=>c.id===shopChar);scope.textContent=tf('shop.forChar',{name:sch?sch.name:shopChar});list.appendChild(scope);
   // Categorías y mejoras ordenadas de menor a mayor precio (las mejoras al máximo van al final).
   const minCost=cat=>{let m=Infinity;for(const id in MDEF){const d=MDEF[id];if(d.cat!==cat||!masteryUnlocked(d))continue;const lv=mlv(id);if(lv>=d.max)continue;m=Math.min(m,mcost(id,lv))}return m};
   const cats=[...MCATS].sort((a,b)=>minCost(a[0])-minCost(b[0]));
   for(const [cid,cname] of cats){
     const ids=Object.keys(MDEF).filter(id=>MDEF[id].cat===cid&&masteryUnlocked(MDEF[id]));
     if(!ids.length)continue;
-    const h=document.createElement('div');h.className='pg-cat';h.textContent=cname;list.appendChild(h);
+    const hEl=document.createElement('div');hEl.className='pg-cat';hEl.textContent=cname+((cid==='arc'||cid==='ofr')?' · '+t('shop.globalTag'):'');list.appendChild(hEl);
     const g=document.createElement('div');g.className='tiles';list.appendChild(g);
     ids.sort((a,b)=>{const A=MDEF[a],B=MDEF[b],la=mlv(a),lb=mlv(b),ma=la>=A.max,mb=lb>=B.max;if(ma!==mb)return ma?1:-1;return mcost(a,la)-mcost(b,lb)});
     for(const id of ids){
-      const d=MDEF[id];const lv=mlv(id),maxed=lv>=d.max,can=!maxed&&meta.bank>=mcost(id,lv);
+      const d=MDEF[id];const lv=mlv(id),maxed=lv>=d.max,scopeOk=isGlobalUp(id)||!!meta.chars[shopChar],can=!maxed&&scopeOk&&meta.bank>=mcost(id,lv);
       const b=document.createElement('button');b.type='button';b.dataset.upg=id;b.className='tile'+(id===selectedUp?' sel':'')+(can?' can':'');
       b.innerHTML='<span class="tic"><img alt="" src="'+iconURL(d.icon)+'"></span><span class="tnm">'+d.name+'</span>'+tpips(lv,d.max)+(maxed?'<span class="bdg">★</span>':can?'<span class="bdg">●</span>':'');
       b.addEventListener('click',()=>{selectedUp=id;SFX.init();SFX.play('move');renderShop()});
@@ -7077,24 +7115,25 @@ function renderShop(){
     }
   }
   $('shopCards').parentNode.scrollTop=sv;
-  const d=MDEF[selectedUp],lv=mlv(selectedUp),maxed=lv>=d.max,cost=maxed?0:mcost(selectedUp,lv),can=!maxed&&meta.bank>=cost,E=MEFF[selectedUp];
+  const d=MDEF[selectedUp],lv=mlv(selectedUp),maxed=lv>=d.max,cost=maxed?0:mcost(selectedUp,lv),scopeOk=isGlobalUp(selectedUp)||!!meta.chars[shopChar],can=!maxed&&scopeOk&&meta.bank>=cost,E=MEFF[selectedUp];
   const dt=$('shopDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
   let rows='';
   if(!d.sink){for(let l=1;l<=d.max;l++)rows+='<tr class="'+(l<=lv?'own':l===lv+1?'nxt':'')+'"><td>'+tf('level',{n:l})+(l<=lv?' ✓':'')+'</td><td>'+E(l)+'</td><td>'+tf('shop.coins',{n:mcost(selectedUp,l-1)})+'</td></tr>'}
   else if(!maxed){rows='<tr class="nxt"><td>'+tf('level',{n:lv+1})+'</td><td>'+E(lv+1)+'</td><td>'+tf('shop.coins',{n:cost})+'</td></tr>'}
-  dt.innerHTML='<div class="d-top"><span class="d-ic"><img alt="" src="'+iconURL(d.icon)+'"></span><div><div class="pg-eyebrow">'+MCATS.find(c=>c[0]===d.cat)[1]+'</div><h2 class="d-name">'+d.name+'</h2></div></div>'+
+  const buyLabel=maxed?t('shop.maxStar'):!scopeOk?t('shop.needUnlock'):can?tf('shop.buy',{n:cost}):tf('shop.missing',{n:cost-meta.bank});
+  dt.innerHTML='<div class="d-top"><span class="d-ic"><img alt="" src="'+iconURL(d.icon)+'"></span><div><div class="pg-eyebrow">'+MCATS.find(c=>c[0]===d.cat)[1]+(isGlobalUp(selectedUp)?' · '+t('shop.globalTag'):'')+'</div><h2 class="d-name">'+d.name+'</h2></div></div>'+
     '<p class="d-desc">'+d.desc+'.</p>'+
     '<div class="d-lv">'+t('shop.levelBase')+' <b>'+lv+' / '+d.max+'</b>'+tpips(lv,d.max)+'</div>'+
     '<div class="d-eff"><div>'+t('shop.now')+'<b>'+(lv?E(lv):t('shop.notBought'))+'</b></div><div>'+t('shop.next')+'<b>'+(maxed?t('shop.max'):E(lv+1))+'</b></div></div>'+
     (rows?'<table class="d-tab">'+rows+'</table>':'')+
-    '<button class="buy" id="buyBtn" '+(can?'':'disabled')+'>'+(maxed?t('shop.maxStar'):can?tf('shop.buy',{n:cost}):tf('shop.missing',{n:cost-meta.bank}))+'</button>';
+    '<button class="buy" id="buyBtn" '+(can?'':'disabled')+'>'+buyLabel+'</button>';
   $('buyBtn').addEventListener('click',()=>{
     if(!can)return;
-    const prevBank=meta.bank,prevLv=meta.ups[selectedUp]||0;
-    meta.bank-=cost;meta.ups[selectedUp]=prevLv+1;
+    if(!isGlobalUp(selectedUp)&&!meta.chars[shopChar])return;
+    const prevBank=meta.bank,prevLv=getUpRaw(selectedUp,shopChar);
+    meta.bank-=cost;setUpLv(selectedUp,prevLv+1,shopChar);
     if(!saveMeta()){
-      meta.bank=prevBank;
-      if(prevLv)meta.ups[selectedUp]=prevLv; else delete meta.ups[selectedUp];
+      meta.bank=prevBank;setUpLv(selectedUp,prevLv,shopChar);
       renderShop();SFX.init();SFX.play('error');
       toast(t('toast.saveErr'),t('toast.saveErrDesc'));
       return;
@@ -7102,7 +7141,7 @@ function renderShop(){
     SFX.init();SFX.play('pick');renderShop();
   });
 }
-function showShop(from){shopFrom=from;hideOverlays();renderShop();$('shopOverlay').classList.remove('hidden');$('shopOverlay').scrollTop=0}
+function showShop(from){shopFrom=from;shopChar=meta.chars[selectedChar]?selectedChar:shopFocusChar();hideOverlays();$('shopOverlay').classList.remove('hidden');renderShop();$('shopOverlay').scrollTop=0}
 
 $('shopBtn').addEventListener('click',()=>showShop('char'));
 $('shopEndBtn').addEventListener('click',()=>showShop('end'));
@@ -7153,11 +7192,11 @@ function renderCfg(){
     row(t('cfg.skillKey'),'',' <span><span class="kbd">Espacio</span></span>')+'</div>'+
     '<div class="cfgh">'+t('cfg.progress')+'</div>'+
     row(t('cfg.bank'),'',' <b style="font:700 16px Georgia">'+meta.bank+'</b>')+
-    row(t('cfg.bought'),'',' <b style="font:700 16px Georgia">'+Object.values(meta.ups).reduce((a,b)=>a+(b||0),0)+'</b>')+
+    row(t('cfg.bought'),'',' <b style="font:700 16px Georgia">'+totalBoughtUps()+'</b>')+
     '<div class="cfgrow"><span>'+t('cfg.wipeUps')+'<small>'+t('cfg.wipeUpsDesc')+'</small></span><button type="button" class="tgl dng" id="cfgWipeUps">'+(cfgUpsReset?t('cfg.wipeConfirm'):t('cfg.wipeUpsBtn'))+'</button></div>'+
     '<div class="cfgrow"><span>'+t('cfg.wipe')+'<small>'+t('cfg.wipeDesc')+'</small></span><button type="button" class="tgl dng" id="cfgWipe">'+(cfgReset?t('cfg.wipeConfirm'):t('cfg.wipeBtn'))+'</button></div>'+
     '<div class="cfgh">'+t('cfg.settingsHead')+'</div><div class="cfgrow"><span>'+t('cfg.reset')+'<small>'+t('cfg.resetDesc')+'</small></span><button type="button" class="tgl" id="cfgDef">'+t('cfg.resetBtn')+'</button></div>';
-  $('cfgWipeUps').onclick=()=>{if(!cfgUpsReset){cfgUpsReset=true;renderCfg();setTimeout(()=>{if(cfgUpsReset){cfgUpsReset=false;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}},4000);return}cfgUpsReset=false;meta.ups={};saveMeta();SFX.play('pick');renderCfg()};
+  $('cfgWipeUps').onclick=()=>{if(!cfgUpsReset){cfgUpsReset=true;renderCfg();setTimeout(()=>{if(cfgUpsReset){cfgUpsReset=false;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}},4000);return}cfgUpsReset=false;meta.ups={};meta.charUps={};meta.charUpsMig=1;saveMeta();SFX.play('pick');renderCfg()};
   $('cfgWipe').onclick=()=>{if(!cfgReset){cfgReset=true;renderCfg();setTimeout(()=>{if(cfgReset){cfgReset=false;if(!$('cfgOverlay').classList.contains('hidden'))renderCfg()}},4000);return}cfgReset=false;Object.assign(meta,freshMeta());selectedChar='farolera';saveMeta();SFX.play('pick');renderCfg()};
   $('cfgDef').onclick=()=>{Object.assign(CFG,{lang:LANG,sfx:1,mus:1,bright:50,shake:true,nums:true,flash:true,pauseBlur:true});saveCfg();SFX.setVol(1,1);renderCfg()};
 }
