@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 17/12/2026 - 01:07 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 17/12/2026 - 17:22 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3255,7 +3255,8 @@ const CHARS=[
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
-let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0;
+let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0;
+function bumpHitStop(s){if(typeof CFG!=='undefined'&&CFG&&CFG.shake===false)return;hitStop=Math.max(hitStop,s||.05)}
 let keys=Object.create(null),joy=null,joyId=null,UIS=3;
 const COARSE=matchMedia('(pointer:coarse)').matches,JR=()=>COARSE?Math.max(16,Math.min(38,Math.round(54/UIS))):18; // radio del joystick (~54 px de pantalla en táctil)
 const grid=new Map();
@@ -3907,7 +3908,7 @@ function ascendChar(){
   // Seguridad: nunca saltar tiers aunque una carta llegue mal armada.
   const i=formMilestones().indexOf(choiceLevel());
   if(i>=0&&charForm!==i)return;
-  charForm++;formFlash=1.35;formBurst=1;lvlFlash=1;shake=Math.max(shake,7);
+  charForm++;formFlash=1.35;formBurst=1;lvlFlash=1;shake=Math.max(shake,7);bumpHitStop(.08);
   player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.85);
   // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
   const hpGain=Math.round(6+charForm*5);player.maxHp+=hpGain;
@@ -5165,7 +5166,7 @@ function damageEnemy(e,dmg,kx,ky,opt){
   if(FP.hex&&player&&Math.hypot(e.x-player.x,e.y-player.y)<72)dmg*=1+FP.hex;
   if(e.markT>0&&FP.mark)dmg*=1+FP.mark;
   const crit=opt.forceCrit||Math.random()<stats.crit;if(crit)dmg*=stats.critMul;if(e.tr==='armor')dmg*=.6;if(RX.furia&&player.hp<player.maxHp*.4)dmg*=1.4;dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
-  if(!e.brk)run.dmg+=Math.min(dmg,Math.max(0,e.hp));e.hp-=dmg;e.flash=.1;SFX.play('hit',crit);const kb=(e.boss?.08:e.kind==='stump'?.35:(e.K&&e.K.kb)||1)*(FP.kb||1);e.kx+=kx*kb;e.ky+=ky*kb;
+  if(!e.brk)run.dmg+=Math.min(dmg,Math.max(0,e.hp));e.hp-=dmg;e.flash=.1;SFX.play('hit',crit);if(crit)bumpHitStop(.05);const kb=(e.boss?.08:e.kind==='stump'?.35:(e.K&&e.K.kb)||1)*(FP.kb||1);e.kx+=kx*kb;e.ky+=ky*kb;
   addNum(e.x,e.y-e.r-4,dmg,crit?'crit':'dmg');
   if(!e.brk&&player&&(FP.lifesteal||FP.soul)){const steal=Math.max(0,Math.round(dmg*((FP.lifesteal||0)+(FP.soul||0))));if(steal>0)heal(Math.min(steal,3+charForm))}
   if(opt.mark&&FP.mark)e.markT=Math.max(e.markT||0,2.4+charForm*.3);
@@ -5174,7 +5175,7 @@ function damageEnemy(e,dmg,kx,ky,opt){
 function kill(e){
   if(e.brk){breakBrk(e);return}
   if(e.prey||e.id===preyId)preyReward(e);
-  e.dead=true;kills++;noteKillDrought();mqProg('kill');if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();dropRemain(e);if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;SFX.play(e.boss?'bossKill':'kill');
+  e.dead=true;kills++;noteKillDrought();mqProg('kill');if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();dropRemain(e);if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;if(e.boss||(K&&(K.jefe||K.final)))bumpHitStop(.08);SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(e.climax){
@@ -5767,7 +5768,7 @@ function applyChoice(o){
   else if(o.type==='p'){const p=getP(o.id);if(p)p.lv++;else{gear.p.push({id:o.id,lv:1});meta.found[o.id]=1;saveMeta()}recalc();if(o.id==='corazon'){player.maxHp+=20;heal(20)}}
   else if(o.type==='evo'){
     const w=getW(o.id);w.evo=true;w.p=wparams(w);toast(t('toast.evolution'),tf('toast.became',{from:WDEF[o.id].name,to:WDEF[o.id].evo.name}));
-    shake=Math.max(shake,4);lvlFlash=1;SFX.play('evolve');
+    shake=Math.max(shake,4);lvlFlash=1;SFX.play('evolve');bumpHitStop(.07);
     for(let i=0;i<40;i++){const a=rand(0,TAU),s=rand(30,110);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.8),i%2?'#c49aff':'#ffe2a8',0,1)}
   }
   else if(o.type==='combo'){
@@ -5775,7 +5776,7 @@ function applyChoice(o){
     for(const wid of C.need){const i=gear.w.findIndex(w=>w.id===wid);if(i>=0)gear.w.splice(i,1)}
     const w={id:o.id,lv:1,evo:true,cd:.2,a:0};w.p=wparams(w);gear.w.push(w);run.combo=1;
     toast(t('toast.union'),tf('toast.unionD',{a:na,b:nb,to:D.name}));
-    shake=Math.max(shake,5);lvlFlash=1;SFX.play('evolve');
+    shake=Math.max(shake,5);lvlFlash=1;SFX.play('evolve');bumpHitStop(.07);
     for(let i=0;i<48;i++){const a=rand(0,TAU),s=rand(35,120);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.85),i%2?'#ffcf5a':'#5ff0c8',0,1)}
   }
   else if(o.type==='relic')takeRelic(o.id);
@@ -5849,7 +5850,7 @@ function hurtPlayer(d,opt){
     invMul=1-p*.28; // i-frames más cortos: la horda no se "come" de a uno
   }
   if(FP.armor)d*=Math.max(.55,1-FP.armor);
-  d=Math.max(1,Math.round(d*armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*capPct)));player.hp-=d;safeStreakReset();relicHurt();applyWound();SFX.play('hurt');player.inv=(.75+MM.inv)*invMul;hurtFlash=.35;shake=Math.max(shake,opt.contact?3.5+contactPower()*2:3.5);
+  d=Math.max(1,Math.round(d*armor*RX.hurt));d=Math.min(d,Math.max(1,Math.ceil(player.maxHp*capPct)));player.hp-=d;safeStreakReset();relicHurt();applyWound();SFX.play('hurt');player.inv=(.75+MM.inv)*invMul;hurtFlash=.35;shake=Math.max(shake,opt.contact?3.5+contactPower()*2:3.5);bumpHitStop(.06);
   for(let i=0;i<8;i++)addP(player.x,player.y,rand(-60,60),rand(-70,10),rand(.25,.45),'#ff5b6a',90,1);
   if(player.hp<=0){
     if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast(t('toast.revive'),t('toast.reviveDesc'));
@@ -7086,9 +7087,10 @@ function renderEnd(won){
 }
 function loop(now){
   // Nunca negativo: al reanudar desde un clic, "last" puede quedar apenas por delante del sello del cuadro.
-  const raw=(now-last)/1000||0;const dt=clamp(raw,0,.066);last=now;clock+=dt;
+  const raw=(now-last)/1000||0;let dt=clamp(raw,0,.066);last=now;clock+=dt;
   noteFps(raw*1000);
-  if(state==='playing'){if(dt>.034){update(dt/2);if(state==='playing')update(dt/2)}else update(dt)}else if(state!=='paused'&&state!=='levelup')updateFx(dt);
+  if(hitStop>0&&state==='playing'){const eat=Math.min(hitStop,dt);hitStop-=eat;dt-=eat}
+  if(state==='playing'){if(dt>.034){update(dt/2);if(state==='playing')update(dt/2)}else if(dt>0)update(dt)}else if(state!=='paused'&&state!=='levelup')updateFx(dt);
   SFX.music.update(musicLevel(),state==='paused'?.35:state==='levelup'?.6:1,state==='paused'||state==='won'||state==='gameover');
   render();updateFpsHud();requestAnimationFrame(loop);
 }
