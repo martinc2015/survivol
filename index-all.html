@@ -3259,6 +3259,8 @@ let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,c
 function bumpHitStop(s){if(typeof CFG!=='undefined'&&CFG&&CFG.shake===false)return;hitStop=Math.max(hitStop,s||.05)}
 function showStreak(s){streakS=String(s||'');streakT=1.35}
 function boomFlash(x,y,r){booms.push({x,y,r:r||80,t:.18});if(booms.length>14)booms.shift()}
+const CONFETTI=['#ffcf5a','#ff5b6a','#7fe29a','#c49aff','#fff6cf','#62e4ff'];
+function confettiBurst(n){if(!player)return;n=n||26;for(let i=0;i<n;i++){const side=i&1?-1:1;addP(player.x+side*(W*.4),player.y-H*.32,side*-rand(18,90),rand(20,110),rand(.65,1.25),CONFETTI[i%6],90,i%3?1:2)}}
 function rollCoins(dt){
   if(coinVis===coins)return;
   const d=coins-coinVis,step=Math.max(1,Math.ceil(Math.abs(d)*Math.min(1,(dt||.016)/.4)));
@@ -3913,6 +3915,7 @@ function ascendChar(){
   for(let i=0;i<burst;i++)addP(player.x+rand(-4,4),player.y+2,rand(-14,14),rand(-220,-70),rand(.55,1.15),i%3?col:'#ffffff',-55,1);
   for(let i=0;i<18+charForm*4;i++){const yy=i*5;addP(player.x+rand(-2,2),player.y-yy,rand(-4,4),rand(-50,-18),rand(.35,.7),i%2?col:'#fff6cf',-20,1)}
   for(let i=0;i<24+charForm*6;i++){const a=i/(24+charForm*6)*TAU,sp=rand(30,90+charForm*12);addP(player.x,player.y,Math.cos(a)*sp,Math.sin(a)*sp-40,rand(.4,.85),i%2?col:'#ffffff',0,1)}
+  confettiBurst(18+charForm*4);
   rings.push({t:0,dur:.55+charForm*.06,R:95+charForm*14,dmg:0,kb:140*(DR().skillKb||1),hits:new Set(),color:charForm>=4?'amber':'mint',cur:0,x:player.x,y:player.y,follow:true});
   if(charForm>=3)rings.push({t:0,dur:.4,R:55+charForm*10,dmg:0,kb:0,hits:new Set(),color:'violet',cur:0,x:player.x,y:player.y,follow:false});
 }
@@ -5761,7 +5764,7 @@ function applyChoice(o){
   else if(o.type==='p'){const p=getP(o.id);if(p)p.lv++;else{gear.p.push({id:o.id,lv:1});meta.found[o.id]=1;saveMeta()}recalc();if(o.id==='corazon'){player.maxHp+=20;heal(20)}}
   else if(o.type==='evo'){
     const w=getW(o.id);w.evo=true;w.p=wparams(w);toast(t('toast.evolution'),tf('toast.became',{from:WDEF[o.id].name,to:WDEF[o.id].evo.name}));
-    shake=Math.max(shake,4);lvlFlash=1;SFX.play('evolve');bumpHitStop(.07);
+    shake=Math.max(shake,4);lvlFlash=1;SFX.play('evolve');bumpHitStop(.07);confettiBurst(22);
     for(let i=0;i<40;i++){const a=rand(0,TAU),s=rand(30,110);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.8),i%2?'#c49aff':'#ffe2a8',0,1)}
   }
   else if(o.type==='combo'){
@@ -5769,7 +5772,7 @@ function applyChoice(o){
     for(const wid of C.need){const i=gear.w.findIndex(w=>w.id===wid);if(i>=0)gear.w.splice(i,1)}
     const w={id:o.id,lv:1,evo:true,cd:.2,a:0};w.p=wparams(w);gear.w.push(w);run.combo=1;
     toast(t('toast.union'),tf('toast.unionD',{a:na,b:nb,to:D.name}));
-    shake=Math.max(shake,5);lvlFlash=1;SFX.play('evolve');bumpHitStop(.07);
+    shake=Math.max(shake,5);lvlFlash=1;SFX.play('evolve');bumpHitStop(.07);confettiBurst(28);
     for(let i=0;i<48;i++){const a=rand(0,TAU),s=rand(35,120);addP(player.x,player.y,Math.cos(a)*s,Math.sin(a)*s,rand(.4,.85),i%2?'#ffcf5a':'#5ff0c8',0,1)}
   }
   else if(o.type==='relic')takeRelic(o.id);
@@ -7006,6 +7009,7 @@ function renderCharCards(){
 function startGame(){fpsVis=new URLSearchParams(location.search).get('test')==='1';FPS_HUD.style.display=fpsVis?'block':'none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
 function pauseGame(){if(state==='playing'||state==='paused')SFX.play('pause');if(state==='playing'){state='paused';fillPauseBuild();UI.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';UI.pause.classList.add('hidden');last=performance.now()}}
 function finish(won){endRecords();SFX.music.rewind();
+  if(won)confettiBurst(36);
   almostBonus=0;
   if(player&&!runRec){
     const f=won?1:Math.min(1,elapsed/curMap().bossT);
