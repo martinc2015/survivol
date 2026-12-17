@@ -3255,12 +3255,13 @@ const CHARS=[
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
-let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0;
+let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,coinPop=0;
 function bumpHitStop(s){if(typeof CFG!=='undefined'&&CFG&&CFG.shake===false)return;hitStop=Math.max(hitStop,s||.05)}
 function rollCoins(dt){
   if(coinVis===coins)return;
   const d=coins-coinVis,step=Math.max(1,Math.ceil(Math.abs(d)*Math.min(1,(dt||.016)/.4)));
   coinVis+=Math.sign(d)*Math.min(Math.abs(d),step);
+  if(d>0)coinPop=Math.min(.34,coinPop+.08);
   const end=$('endCoins');if(end)end.textContent='+'+coinVis;
   if(state==='levelup'&&$('lvlCoins'))$('lvlCoins').textContent=String(coinVis);
 }
@@ -5815,7 +5816,7 @@ function updateFx(dt){
   numbers=compact(numbers,n=>n.life>0);
   for(const f of fireflies){f.t+=dt;f.fade=Math.min(1,f.fade+dt*.7);f.x+=Math.cos(f.t*.8+f.s*5)*7*dt;f.y+=Math.sin(f.t*1.1+f.s*3)*6*dt;if(Math.abs(f.x-player.x)>W/2+30||Math.abs(f.y-player.y)>H/2+30)Object.assign(f,newFly())}
   if(toastClock>0){toastClock-=dt;if(toastClock<=0)TOAST.classList.remove('show')}
-  rollCoins(dt);
+  rollCoins(dt);if(coinPop>0)coinPop=Math.max(0,coinPop-dt);
 }
 function hurtPlayer(d,opt){
   opt=opt||{};
@@ -6037,7 +6038,10 @@ function drawHUD(){
   // En pantallas angostas (celular vertical) los contadores bajan debajo de los botones para no pisar el reloj.
   const NARROW=W<260,rx=NARROW?W-6:(BTN.fps.on?BTN.fps.x:BTN.snd.x)-6,ky=NARROW?22:6,cy2=NARROW?32:16;
   const ks=String(kills);text(ks,rx,ky,F.hud,1);drawSpr(ICON.skull,rx-textW(ks,F.hud)-10,ky-1);
-  const cs=String(coinVis|0);text(cs,rx,cy2,F.gold,1);drawSpr(ICON.coin,rx-textW(cs,F.gold)-9,cy2-1);
+  const cs=String(coinVis|0),ic=ICON.coin,cpx=rx-textW(cs,F.gold)-9,cpy=cy2-1;
+  if(coinPop>0){const k=1+Math.sin(Math.min(1,coinPop/.18)*Math.PI)*.3;vc.save();vc.translate(cpx+ic.w/2,cpy+ic.h/2);vc.scale(k,k);vc.drawImage(ic.base,-ic.w/2,-ic.h/2);vc.restore()}
+  else drawSpr(ic,cpx,cpy);
+  text(cs,rx,cy2,F.gold,1);
   const bx0=22,by=H-8,bw=W-bx0-7;frame(bx0,by,bw,3);fillBar(bx0,by,bw,3,xp/xpNeed,'#c4fff2','#3fd3b4','#1b8a76','#0c1d1c',0);
   diamond(10,H-10,8,lvlFlash>0);text(String(level),10,H-12,F.hud,.5);
 }
