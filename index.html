@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 17/12/2026 - 00:00 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 17/12/2026 - 00:02 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -4153,7 +4153,7 @@ function fillPauseBuild(){
   const box=el.querySelector('#pauseHeroSpr');
   if(box){const cv=spriteCanvas(pauseSprite(),5);cv.style.maxWidth='100%';cv.style.maxHeight='100%';box.appendChild(cv)}
 }
-const freshRX=()=>({dmg:1,area:1,speed:1,magnet:1,cd:1,crit:0,critMul:0,noRegen:0,hurt:1,coin:1,xp:1,life:0,thorn:0,storm:0,aura:0,furia:0,omni:0,stT:3,auT:0,kc:0});
+const freshRX=()=>({dmg:1,area:1,speed:1,magnet:1,cd:1,crit:0,critMul:0,noRegen:0,hurt:1,coin:1,xp:1,life:0,thorn:0,storm:0,aura:0,furia:0,omni:0,guardT:0,stT:3,auT:0,kc:0});
 let RX=freshRX();
 function resetExtras(){poiState=new Map();poiList=[];poiScan=0;poiDw=0;poiAm=null;pendRelic=0;lastRelic=false;relics=[];runesGot=0;runeTaken=new Set();RX=freshRX()}
 // ---- Reliquias: cada una trae un beneficio y un costo ----
@@ -4174,7 +4174,9 @@ const RELICS=[
  {id:'furia',ic:'skull',n:['Máscara de furia','Fury mask'],d:['+40% de daño con menos del 40% de vida','+40% damage below 40% HP'],c:['Recibís +10% de daño','You take +10% damage'],fx(){RX.furia=1;RX.hurt*=1.1}},
  {id:'ceniza',ic:'fuego',n:['Anillo de ceniza','Ash ring'],d:['Aura que quema trash; elites y fusiones resisten','Aura burns trash; elites and fusions resist'],c:['−10% de área','−10% area'],fx(){RX.aura=1;RX.area*=.9}},
  // Omni caro opt-in: restaura cobertura 360° en armas facing a cambio de poder bruto.
- {id:'argos',ic:'eye',n:['Ojo de Argos','Eye of Argos'],d:['Tus armas facing vuelven a cubrir 360°','Facing weapons cover 360° again'],c:['−22% de daño y recibís +12% de daño','−22% damage and you take +12% damage'],fx(){RX.omni=1;RX.dmg*=.78;RX.hurt*=1.12}}
+ {id:'argos',ic:'eye',n:['Ojo de Argos','Eye of Argos'],d:['Tus armas facing vuelven a cubrir 360°','Facing weapons cover 360° again'],c:['−22% de daño y recibís +12% de daño','−22% damage and you take +12% damage'],fx(){RX.omni=1;RX.dmg*=.78;RX.hurt*=1.12}},
+ // Campo de fuerza opt-in (ya no viene gratis al empezar).
+ {id:'baluarte',ic:'prisma',n:['Baluarte de musgo','Moss bulwark'],d:['Campo de fuerza 12 s: aleja trash cercano','Force field 12 s: pushes nearby trash'],c:['−8% de daño','−8% damage'],fx(){RX.guardT=(RX.guardT||0)+12;RX.dmg*=.92}}
 ];
 const rl=a=>LANG==='en'?a[1]:a[0];
 function relicOptions(){const pool=RELICS.filter(r=>!relics.includes(r.id)).map(r=>({type:'relic',id:r.id}));const out=[];while(out.length<3&&pool.length)out.push(pool.splice((Math.random()*pool.length)|0,1)[0]);return out}
@@ -4691,6 +4693,7 @@ let merch=null;
 const SHOP=[
  {id:'pocion',ic:'berry',c:8,n:['Poción','Potion'],d:['Curás 60% de tu vida','Heal 60% of your HP'],can:()=>healAllowed(),fn(){heal(Math.round(player.maxHp*.6))}},
  {id:'escudo',ic:'mirror',c:10,n:['Escudo de feria','Fair shield'],d:['+1 carga de escudo','+1 shield charge'],fn(){shieldLeft++}},
+ {id:'campo',ic:'prisma',c:9,n:['Baluarte de feria','Fair bulwark'],d:['Campo de fuerza 8 s: aleja trash cercano','Force field 8 s: pushes nearby trash'],fn(){RX.guardT=(RX.guardT||0)+8}},
  {id:'vida',ic:'heart',c:12,n:['Corazón de cristal','Crystal heart'],d:['+15 de vida máxima','+15 max HP'],fn(){player.maxHp+=15;heal(15)}},
  {id:'barajas',ic:'chest',c:6,n:['Mazo marcado','Marked deck'],d:['+3 barajadas gratis','+3 free rerolls'],fn(){freeRerolls+=3}},
  {id:'mejora',ic:'oil',c:14,n:['Elixir de poder','Power elixir'],d:['Sube de nivel una mejora al azar','Upgrades a random item'],can:()=>elixirCan(),fn(){const lr=lastRelic,o=buildChoices(false).find(q=>q.type==='w'||q.type==='p');lastRelic=lr;if(!o)return false;applyChoice(o)}},
@@ -5847,13 +5850,11 @@ function hurtPlayer(d,opt){
 }
 
 /* ---------- Bucle ---------- */
-// Guarda (campo que aleja): solo ayuda temprana, por diff. No hace daño.
-// Fácil ≤ nv.2 · Media ≤ nv.1 · Difícil: nunca.
+// Campo de fuerza: solo con reliquia Baluarte / ítem de mercader (RX.guardT). No gratis al empezar.
 const GUARD_AREA={pulse:1,orb:1,espada:1,pico:1,zarza:1};
-function guardMaxLevel(){return selectedDiff==='dificil'?0:selectedDiff==='media'?1:2}
 function guardTick(dt){
-  const maxLv=guardMaxLevel();
-  if(maxLv<=0||level>maxLv||!player){guardCd=0;return}
+  if(!player||!(RX&&RX.guardT>0)){guardCd=0;return}
+  RX.guardT=Math.max(0,RX.guardT-dt);
   for(const w of gear.w)if(GUARD_AREA[w.id]){guardCd=0;return}
   if(guardCd>0){guardCd-=dt;return}
   const hit=[];
@@ -5863,7 +5864,7 @@ function guardTick(dt){
     if(dx*dx+dy*dy<rr*rr)hit.push(e);
   });
   if(!hit.length)return;
-  guardCd=2.2;
+  guardCd=1.1;
   rings.push({t:0,dur:.22,R:44,dmg:0,kb:0,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:false,guard:1});
   for(const e of hit){
     let dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);
