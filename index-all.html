@@ -665,6 +665,19 @@ const TR={
  // Claves de apoyo usadas por varios paneles
  'char.shopBtn':['Mejoras · {n} monedas','Upgrades · {n} coins'],'items.foundYield':['desbloqueado','unlocked'],
  'shop.coinsWord':['monedas','coins'],'shop.levelBase':['Nivel','Level'],
+ 'ms.ms_deaths_25':['25 muertes (veterano de ceniza)','25 deaths (ash veteran)'],
+ 'ms.ms_deaths_10':['10 muertes (la ceniza enseña)','10 deaths (ash teaches)'],
+ 'ms.ms_first_hard':['Primera victoria en Difícil','First Hard win'],
+ 'ms.ms_first_media':['Primera victoria en Media','First Medium win'],
+ 'ms.ms_maps_9':['9 mapas explorados','9 maps explored'],
+ 'ms.ms_maps_6':['6 mapas explorados','6 maps explored'],
+ 'ms.ms_maps_3':['3 mapas explorados','3 maps explored'],
+ 'ms.ms_chars_10':['10 campeones','10 champions'],
+ 'ms.ms_chars_8':['8 campeones','8 champions'],
+ 'ms.ms_chars_6':['6 campeones','6 champions'],
+ 'ms.ms_chars_4':['4 campeones','4 champions'],
+ 'ms.ms_chars_2':['2 campeones','2 champions'],
+ 'end.milestone':['Hito de colección','Collection milestone'],
  'shop.forChar':['Libro de {name}','Book of {name}'],'shop.globalTag':['cuenta','account'],'shop.needUnlock':['Desbloqueá este personaje para comprar','Unlock this character to buy upgrades'],'shop.pickChar':['Elegí un personaje desbloqueado','Pick an unlocked character']
 };
 // t(key) devuelve el texto en el idioma activo; tf(key, vars) reemplaza los {marcadores}.
@@ -3271,7 +3284,7 @@ const MDEF={
   // Sink endgame: coste alto, no cuenta en metaInvest; bonus suave de monedas/XP.
   ofrenda_farol:{cat:'ofr',name:'Ofrenda al farol',icon:'oil',max:40,base:3500,sink:1,desc:'Favor del bosque. +0,5% monedas y +0,5% XP por nivel (máx +20%). La noche te mira un poco más'}
 };
-const freshMeta=()=>({chars:{farolera:1},bank:0,ups:{},charUps:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
+const freshMeta=()=>({chars:{farolera:1},bank:0,ups:{},charUps:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0,deaths:0},msReward:{}});
 let meta=freshMeta();
 try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.titles=m.titles&&typeof m.titles==='object'?m.titles:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
@@ -3342,6 +3355,46 @@ function bestTitleId(){
   return '';
 }
 function grantAch(a){meta.ach[a.id]=1;if(a.coins)meta.bank+=a.coins;if(a.ofrenda)grantOfrenda(a.ofrenda)}
+const META_MILESTONES=[
+  {id:'ms_chars_2',kind:'chars',n:2,coins:40},
+  {id:'ms_chars_4',kind:'chars',n:4,coins:80,ofrenda:1},
+  {id:'ms_chars_6',kind:'chars',n:6,coins:120},
+  {id:'ms_chars_8',kind:'chars',n:8,coins:160,ofrenda:1},
+  {id:'ms_chars_10',kind:'chars',n:10,coins:220},
+  {id:'ms_maps_3',kind:'maps',n:3,coins:50},
+  {id:'ms_maps_6',kind:'maps',n:6,coins:100},
+  {id:'ms_maps_9',kind:'maps',n:9,coins:150,ofrenda:1},
+  {id:'ms_first_media',kind:'firstMedia',coins:100,ofrenda:1},
+  {id:'ms_first_hard',kind:'firstHard',coins:150,ofrenda:2},
+  {id:'ms_deaths_10',kind:'deaths',n:10,coins:30},
+  {id:'ms_deaths_25',kind:'deaths',n:25,coins:60}
+];
+let lastMilestones=[];
+function milestoneMet(ms){
+  if(ms.kind==='chars')return unlockedCharCount()>=ms.n;
+  if(ms.kind==='maps')return mapsTouchedCount()>=ms.n;
+  if(ms.kind==='firstMedia')return countWinsOn('media')+countWinsOn('dificil')>=1;
+  if(ms.kind==='firstHard')return countWinsOn('dificil')>=1;
+  if(ms.kind==='deaths')return (meta.stats.deaths|0)>=ms.n;
+  return false;
+}
+function evalMilestones(){
+  if(!meta.msReward)meta.msReward={};
+  lastMilestones=[];
+  const bank0=meta.bank,ofr0=meta.ups.ofrenda_farol|0;
+  for(const ms of META_MILESTONES){
+    if(meta.msReward[ms.id]||!milestoneMet(ms))continue;
+    meta.msReward[ms.id]=1;
+    if(ms.coins)meta.bank+=ms.coins;
+    if(ms.ofrenda)grantOfrenda(ms.ofrenda);
+    lastMilestones.push(ms.id);
+  }
+  if(lastMilestones.length&&!saveMeta()){
+    meta.bank=bank0;meta.ups.ofrenda_farol=ofr0;
+    for(const id of lastMilestones)delete meta.msReward[id];
+    lastMilestones=[];
+  }
+}
 function recordRun(won){
   if(runRec||!player)return;
   runRec=true;const prev=unlockedIds();
@@ -3367,7 +3420,7 @@ function recordRun(won){
   }
   meta.bd[wonKey(selectedMap,selectedDiff)]=Math.max(meta.bd[wonKey(selectedMap,selectedDiff)]|0,Math.floor(elapsed));
   const mst=meta.ms[selectedMap]||(meta.ms[selectedMap]={kills:0,boss:0});mst.kills+=kills;mst.boss+=run.boss;
-  const st=meta.stats;st.games++;st.kills+=kills;st.boss+=run.boss;st.jefes=(st.jefes|0)+run.jefes;st.brk+=run.brk;st.coins+=coins;st.maxLv=Math.max(st.maxLv,level);
+  const st=meta.stats;st.games++;st.kills+=kills;st.boss+=run.boss;st.jefes=(st.jefes|0)+run.jefes;st.brk+=run.brk;st.coins+=coins;st.maxLv=Math.max(st.maxLv,level);if(!won)st.deaths=(st.deaths|0)+1;
   lastAch=[];const achBankBefore=meta.bank,achGranted=[],upsBefore=JSON.stringify(meta.ups||{}),charUpsBefore=JSON.stringify(meta.charUps||{}),titlesBefore=JSON.stringify(meta.titles||{});
   for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id);achGranted.push(a.id)}
   lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);
@@ -6880,7 +6933,7 @@ function renderCharCards(){
       toast(t('toast.saveErr'),t('toast.saveErrDesc'));
       return;
     }
-    SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards();
+    evalMilestones();SFX.init();SFX.play('win');$('shopBtn').textContent=tf('char.shopBtn',{n:meta.bank});renderCharCards();
   };
 }
 function startGame(){fpsVis=new URLSearchParams(location.search).get('test')==='1';FPS_HUD.style.display=fpsVis?'block':'none';fpsWin.length=0;fpsCur=60;fpsAvg=60;fpsMaxMs=0;fpsDrops=0;settleRun(false);resetGame();applyMods();SFX.music.rewind();SFX.music.setTheme(selectedMap);state='playing';hideOverlays();if(SFX.music.on()&&!musicPlaying){SFX.music.start();musicPlaying=true;}for(let i=0;i<5;i++)spawnCluster();last=performance.now()}
