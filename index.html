@@ -415,7 +415,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 22:05 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 22:37 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -4898,7 +4898,7 @@ function separate(){
     e.x-=dx*push*we;e.y-=dy*push*we;o.x+=dx*push*(1-we);o.y+=dy*push*(1-we);
   })}
 }
-// ---- Fusión: suma atributos + tamaño. Quién puede fusionar = fuseRank por dificultad ----
+// ---- Fusión: suma HP/daño + tamaño; velocidad NO se suma (principiante ~+10%, PRO más). ----
 let fuseCd=0,fuseToastCd=0;
 function fuseKey(e){return e.clone&&e.cloneChar?('c:'+e.cloneChar):e.kind}
 function fuseRankOf(e){
@@ -4914,17 +4914,25 @@ function canFuse(e){
   return rank<=(DR().fuseRank||1);
 }
 function fuseLabel(tier){return tier>=4?'fuse.horror':tier>=3?'fuse.titan':tier>=2?'fuse.abom':'fuse.mass'}
+// Velocidad post-fusión: max de ambos × (1.10 + presión). Fresco ~+10%; libro/build/adapt suben hasta ~+45%.
+function fuseSpeedMul(){
+  const meta=typeof metaPressure==='function'?metaPressure():0;
+  const build=typeof buildPressure==='function'?Math.max(0,buildPressure()-1)/.9:0;
+  const ad=typeof adaptThreat==='function'?Math.max(0,adaptThreat()-.45)/.55:0;
+  const press=clamp(meta*.5+build*.35+ad*.25,0,1);
+  return 1.1+press*.35;
+}
 function fusePair(a,b){
   const keep=a.hp>=b.hp?a:b,eat=keep===a?b:a;
   const cap=Math.max(0,DR().fuse|0);if(cap<=0)return;
   const tier=Math.min(cap,Math.max(keep.fuseTier|0,eat.fuseTier|0)+1);
   keep.x=(keep.x+eat.x)*.5;keep.y=(keep.y+eat.y)*.5;
   keep.fuseTier=tier;
-  // Suma de atributos de ambos + tamaño (hitbox y escala visual).
+  // HP y daño se acumulan; velocidad = el más rápido × mul responsive (no suma).
   keep.maxHp=Math.max(1,Math.round((keep.maxHp||0)+(eat.maxHp||0)));
   keep.hp=Math.min(keep.maxHp,Math.round((keep.hp||0)+(eat.hp||0)));
   keep.dmg=(keep.dmg||0)+(eat.dmg||0);
-  keep.sp=(keep.sp||0)+(eat.sp||0);
+  keep.sp=Math.max(keep.sp||0,eat.sp||0)*fuseSpeedMul();
   keep.r=Math.min(30,(keep.r||0)+(eat.r||0));
   keep.fuseScale=Math.min(4.5,(keep.fuseScale||1)+(eat.fuseScale||1)*.85);
   keep.fuseXp=(keep.fuseXp||1)+(eat.fuseXp||1);
