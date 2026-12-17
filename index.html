@@ -415,7 +415,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 21:44 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 22:05 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -633,6 +633,8 @@ const TR={
   'meff.sed_eterna':['+{n}% imán · +{a}% bayas','+{n}% magnet · +{a}% berries'],
   'meff.eco_final':['+{n}% monedas','+{n}% coins'],
   'meff.pacto_sombras':['+{n}% daño · −{a}% vida máx','+{n}% dmg · −{a}% max HP'],
+  'meff.ofrenda_farol':['+{n}% monedas y XP · favor {f}','+{n}% coins and XP · favor {f}'],
+ 'sink.ofrLine':['Ofrendas al farol · {n}/{max}','Lantern offerings · {n}/{max}'],
  // Logros (textos generados)
  'achname.a_play':['Primeros pasos','First Steps'],'achdesc.a_play':['Jugá tu primera partida.','Play your first run.'],
  'achname.a_brk100':['Podador','Pruner'],'achdesc.a_brk100':['Rompé 100 objetos en total.','Break 100 objects in total.'],
@@ -703,7 +705,7 @@ const DATA_EN={
   alquimista:{name:'Paracelsus, the Alchemist',desc:'Explosive flasks and toxic puddles.',lore:'Paracelsus mixes what should never be mixed. Sometimes it blows up in his face, but almost always in everyone else\'s.',skill:'Unstable mix: his flasks leave poison.'},
   sepulcraria:{name:'Morwen, the Sepulcher',desc:'Premium · Raises the dead to fight for her.',lore:'Morwen does not throw skulls: she opens graves. Where a foe falls she plants a remain; where she plants, an ally rises and bites for her.',skill:'Sepulchral cortege: kill remains rise as allies (Premium native weapon).'}
  },
- mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy',arc:'Arsenal',fin:'Relics'},
+ mcats:{sup:'Survival',ata:'Offense',uti:'Utility',eco:'Economy',arc:'Arsenal',fin:'Relics',ofr:'Offerings'},
  mdef:{
   vida:{name:'Vitality',desc:'+12 max health per level'},
   savia:{name:'Ancestral Sap',desc:'+2 regeneration per level (health restored every 10 s)'},
@@ -742,7 +744,8 @@ const DATA_EN={
   reloj_bosque:{name:'Forest Clock',desc:'−8% skill cooldown per level'},
   sed_eterna:{name:'Eternal Thirst',desc:'+8% magnet and +10% berries per level'},
   eco_final:{name:'Final Echo',desc:'+12% coins per level'},
-  pacto_sombras:{name:'Shadow Pact',desc:'+10% damage and −5% max health per level'}
+  pacto_sombras:{name:'Shadow Pact',desc:'+10% damage and −5% max health per level'},
+  ofrenda_farol:{name:'Lantern Offering',desc:'Forest favor. +0.5% coins and +0.5% XP per level (max +20%). The night watches you a little more'}
  },
  pdef:{
   aceite:{name:'Lantern Oil',desc:'+10% damage on all your weapons'},
@@ -3207,7 +3210,7 @@ function addLight(x,y,r,i){const n=gLights.length;let a=gLPool[n];if(!a)a=gLPool
 function compact(arr,keep){let w=0;for(let i=0;i<arr.length;i++){if(keep(arr[i]))arr[w++]=arr[i]}arr.length=w;return arr}
 /* ================= Mejoras permanentes (se compran en la tienda con las monedas de las partidas) ================= */
 const META_KEY='sombras-meta-v1';
-const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía'],['arc','Arsenal'],['fin','Reliquias']];
+const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía'],['arc','Arsenal'],['fin','Reliquias'],['ofr','Ofrendas']];
 const MDEF={
   // Supervivencia (más niveles y más efecto; costos base más altos → grind largo pero se siente)
   vida:{cat:'sup',name:'Vitalidad',icon:'heartwood',max:8,base:70,desc:'+12 de vida máxima por nivel'},
@@ -3252,29 +3255,32 @@ const MDEF={
   reloj_bosque:{cat:'fin',name:'Reloj del bosque',icon:'wick',max:3,base:1000,desc:'−8% de enfriamiento de la habilidad por nivel'},
   sed_eterna:{cat:'fin',name:'Sed eterna',icon:'magnet',max:2,base:900,desc:'+8% de imán y +10% de bayas por nivel'},
   eco_final:{cat:'fin',name:'Eco final',icon:'coin',max:2,base:1100,desc:'+12% de monedas por nivel'},
-  pacto_sombras:{cat:'fin',name:'Pacto de sombras',icon:'oil',max:2,base:1800,desc:'+10% de daño y −5% de vida máxima por nivel'}
+  pacto_sombras:{cat:'fin',name:'Pacto de sombras',icon:'oil',max:2,base:1800,desc:'+10% de daño y −5% de vida máxima por nivel'},
+  // Sink endgame: coste alto, no cuenta en metaInvest; bonus suave de monedas/XP.
+  ofrenda_farol:{cat:'ofr',name:'Ofrenda al farol',icon:'oil',max:40,base:3500,sink:1,desc:'Favor del bosque. +0,5% monedas y +0,5% XP por nivel (máx +20%). La noche te mira un poco más'}
 };
 const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
 try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
 const mlv=id=>Math.min((MDEF[id]&&MDEF[id].max)|0,meta.ups[id]|0);
-const mcost=(id,lv)=>{const d=MDEF[id],grow=d.cat==='fin'?1.75:1.15;return Math.round(d.base*(1+lv*grow))};
+const mcost=(id,lv)=>{const d=MDEF[id],grow=d.cat==='ofr'?1.4:d.cat==='fin'?1.75:1.15;return Math.round(d.base*(1+lv*grow))};
 function metaMods(){
   const pacto=mlv('pacto_sombras'),corona=mlv('corona_noche'),sed=mlv('sed_eterna'),eco=mlv('eco_final'),reloj=mlv('reloj_bosque');
-  const armLv=mlv('armadura'),resLv=mlv('resist'),savLv=mlv('savia');
+  const armLv=mlv('armadura'),resLv=mlv('resist'),savLv=mlv('savia'),ofr=mlv('ofrenda_farol');
   // Softcap PRO: libro full no apila defensa lineal hasta la inmortalidad.
   const armorRaw=(1-.04*armLv)*(1-.04*corona);
   const invSoft=.12*Math.min(2,resLv)+.04*Math.max(0,resLv-2);
   const regenSoft=.2*Math.min(2,savLv)+.06*Math.max(0,savLv-2);
+  const favor=1+Math.min(.2,ofr*.005); // ofrenda: +0.5%/nv monedas y XP (tope +20%)
   return{hp:12*mlv('vida'),hpMul:1-.05*pacto,spd:1+.04*mlv('paso'),
     dmg:(1+.05*mlv('poder'))*(1+.08*corona)*(1+.1*pacto),rate:1+.04*mlv('ritmo'),
-    mag:(1+.12*mlv('iman'))*(1+.08*sed),xp:1+.07*mlv('sabio'),coin:(1+.1*mlv('avaricia'))*(1+.12*eco),
+    mag:(1+.12*mlv('iman'))*(1+.08*sed),xp:(1+.07*mlv('sabio'))*favor,coin:(1+.1*mlv('avaricia'))*(1+.12*eco)*favor,
     regen:regenSoft,revive:mlv('revive')+mlv('segundo_aliento'),
     armor:Math.max(.70,armorRaw),inv:invSoft,healAmt:1+.2*mlv('jugosas'),
     berry:(1+.15*mlv('sedbayas'))*(1+.1*sed),crit:.025*mlv('crit'),critMul:.1*mlv('letal'),
     area:1+.05*mlv('area'),pspd:1+.05*mlv('pspd'),luck:1+.1*mlv('fortuna'),skip:.25+.1*mlv('skip'),
-    skillCd:Math.max(.7,1-.08*reloj)}
+    skillCd:Math.max(.7,1-.08*reloj),ofrenda:ofr,favor}
 }
 let MM=metaMods(),reviveLeft=0,shieldLeft=0,freeRerolls=0,coinFrac=0,runBanked=false,buffs={dmg:0,regen:0,spd:0};
 
@@ -3544,8 +3550,9 @@ const OFF_RELIC=new Set(['colmillo','reloj','trebol','espinas','tormenta','furia
 // Score del build: evoluciones y espejo pesan más → enemigos más duros/rápidos y pagan más.
 function powerScore(){if(!gear)return 0;let s=0;for(const w of gear.w)s+=(w.lv|0)+(w.evo?8:0)+(WDEF[w.id]&&WDEF[w.id].combo?6:0);for(const p of gear.p)s+=(p.lv|0)*(p.id==='espejo'?3:1);for(const id of relics)if(OFF_RELIC.has(id))s+=3;s+=(charForm|0)*2;return s}
 function charThreat(){const c=CHARS.find(q=>q.id===selectedChar);return (c&&c.threat)||1}
-function metaInvest(){let got=0,cap=0;for(const id in MDEF){cap+=MDEF[id].max;got+=mlv(id)}return cap?got/cap:0}
-function metaPressure(){return metaInvest()} // 0..1 según libro meta comprado
+function metaInvest(){let got=0,cap=0;for(const id in MDEF){if(MDEF[id].sink)continue;cap+=MDEF[id].max;got+=mlv(id)}return cap?got/cap:0}
+function ofrendaPressure(){return Math.min(.2,(mlv('ofrenda_farol')||0)*.005)} // sink: la noche responde al favor
+function metaPressure(){return clamp(metaInvest()+ofrendaPressure(),0,1)} // libro + ofrendas
 function buildPressure(){return 1+Math.min(.9,powerScore()/60)}
 function speedPressure(){return 1+Math.min(.45,(buildPressure()-1)*.5)*(1+metaPressure()*.2)}
 function rewardPressure(K){if(!K||K.final||K.boss)return 1;let m=charThreat()*buildPressure();if(K.elite)m*=1+.35*K.elite;return m}
@@ -3924,8 +3931,11 @@ function ledgerRows(){
   return rows;
 }
 function metaUpsLine(){
-  const bits=[];for(const id in MDEF){const lv=mlv(id);if(lv>0)bits.push(MDEF[id].name+' '+lv)}
-  return bits.length?(LANG==='en'?'Shop: ':'Tienda: ')+bits.join(' · '):'';
+  const pct=Math.round(metaInvest()*100),ofr=mlv('ofrenda_farol')|0;
+  const bits=[];
+  if(pct>0)bits.push(tf('pause.metaBook',{pct}));
+  if(ofr>0)bits.push(tf('sink.ofrLine',{n:ofr,max:MDEF.ofrenda_farol.max}));
+  return bits.join(' · ');
 }
 function ledgerHTML(){
   const rows=ledgerRows(),metaLine=metaUpsLine();
@@ -3972,6 +3982,7 @@ function fillPauseBuild(){
     html+='<div class="pause-ledger">';
     for(const r of rows)html+='<div><b>'+r.name+'</b> — '+r.desc+'</div>';
     if(metaPct>0)html+='<div>'+tf('pause.metaBook',{pct:metaPct})+'</div>';
+    const ofr=mlv('ofrenda_farol')|0;if(ofr>0)html+='<div>'+tf('sink.ofrLine',{n:ofr,max:MDEF.ofrenda_farol.max})+'</div>';
     html+='</div>';
   }
   html+='</div>';
@@ -6958,10 +6969,11 @@ const MEFF={
   reloj_bosque:l=>tf('meff.reloj_bosque',{n:8*l}),
   sed_eterna:l=>tf('meff.sed_eterna',{n:8*l,a:10*l}),
   eco_final:l=>tf('meff.eco_final',{n:12*l}),
-  pacto_sombras:l=>tf('meff.pacto_sombras',{n:10*l,a:5*l})
+  pacto_sombras:l=>tf('meff.pacto_sombras',{n:10*l,a:5*l}),
+  ofrenda_farol:l=>tf('meff.ofrenda_farol',{n:String((Math.min(.2,l*.005)*100).toFixed(1)).replace('.',LANG==='en'?'.':','),f:l})
 };
 let selectedUp='vida';
-const tpips=(lv,max)=>'<span class="tp">'+Array.from({length:max},(_,k)=>'<i class="'+(k<lv?(lv>=max?'max':'on'):'')+'"></i>').join('')+'</span>';
+const tpips=(lv,max)=>max>12?'':('<span class="tp">'+Array.from({length:max},(_,k)=>'<i class="'+(k<lv?(lv>=max?'max':'on'):'')+'"></i>').join('')+'</span>');
 function renderShop(){
   const sv=$('shopCards').parentNode.scrollTop;
   $('shopBank').innerHTML='<img class="coin-i" style="margin:0" alt="" src="'+iconURL('coin')+'"> '+meta.bank;
@@ -6986,12 +6998,14 @@ function renderShop(){
   $('shopCards').parentNode.scrollTop=sv;
   const d=MDEF[selectedUp],lv=mlv(selectedUp),maxed=lv>=d.max,cost=maxed?0:mcost(selectedUp,lv),can=!maxed&&meta.bank>=cost,E=MEFF[selectedUp];
   const dt=$('shopDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
-  let rows='';for(let l=1;l<=d.max;l++)rows+='<tr class="'+(l<=lv?'own':l===lv+1?'nxt':'')+'"><td>'+tf('level',{n:l})+(l<=lv?' ✓':'')+'</td><td>'+E(l)+'</td><td>'+tf('shop.coins',{n:mcost(selectedUp,l-1)})+'</td></tr>';
+  let rows='';
+  if(!d.sink){for(let l=1;l<=d.max;l++)rows+='<tr class="'+(l<=lv?'own':l===lv+1?'nxt':'')+'"><td>'+tf('level',{n:l})+(l<=lv?' ✓':'')+'</td><td>'+E(l)+'</td><td>'+tf('shop.coins',{n:mcost(selectedUp,l-1)})+'</td></tr>'}
+  else if(!maxed){rows='<tr class="nxt"><td>'+tf('level',{n:lv+1})+'</td><td>'+E(lv+1)+'</td><td>'+tf('shop.coins',{n:cost})+'</td></tr>'}
   dt.innerHTML='<div class="d-top"><span class="d-ic"><img alt="" src="'+iconURL(d.icon)+'"></span><div><div class="pg-eyebrow">'+MCATS.find(c=>c[0]===d.cat)[1]+'</div><h2 class="d-name">'+d.name+'</h2></div></div>'+
     '<p class="d-desc">'+d.desc+'.</p>'+
     '<div class="d-lv">'+t('shop.levelBase')+' <b>'+lv+' / '+d.max+'</b>'+tpips(lv,d.max)+'</div>'+
     '<div class="d-eff"><div>'+t('shop.now')+'<b>'+(lv?E(lv):t('shop.notBought'))+'</b></div><div>'+t('shop.next')+'<b>'+(maxed?t('shop.max'):E(lv+1))+'</b></div></div>'+
-    '<table class="d-tab">'+rows+'</table>'+
+    (rows?'<table class="d-tab">'+rows+'</table>':'')+
     '<button class="buy" id="buyBtn" '+(can?'':'disabled')+'>'+(maxed?t('shop.maxStar'):can?tf('shop.buy',{n:cost}):tf('shop.missing',{n:cost-meta.bank}))+'</button>';
   $('buyBtn').addEventListener('click',()=>{
     if(!can)return;
