@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.372 | Publicado: 16/12/2026 - 23:24 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.375 | Publicado: 16/12/2026 - 23:26 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -678,6 +678,22 @@ const TR={
  'ms.ms_chars_4':['4 campeones','4 champions'],
  'ms.ms_chars_2':['2 campeones','2 champions'],
  'end.milestone':['Hito de colección','Collection milestone'],
+ 'diff.lockMedia':['Media se desbloquea al ganar Bosque en Fácil, sobrevivir 10:00 en Bosque Fácil, o ganar 3 noches en Fácil.','Medium unlocks by beating Quiet Meadow on Easy, surviving 10:00 there on Easy, or winning 3 Easy nights.'],
+ 'diff.lockHard':['Difícil se desbloquea al ganar cualquier mapa en Media (o 2 victorias en Media).','Hard unlocks by beating any map on Medium (or 2 Medium wins).'],
+ 'char.needWin':['Ganá {map} en {diff} para poder comprarlo','Beat {map} on {diff} to unlock the purchase'],
+ 'char.needTime':['Sobreviví {t} en {map} (Fácil) para poder comprarlo','Survive {t} in {map} (Easy) to unlock the purchase'],
+ 'char.needWins':['Ganá {n} noches en {diff} para poder comprarlo','Win {n} nights on {diff} to unlock the purchase'],
+ 'char.needChars':['Desbloqueá {n} campeones para poder comprarlo','Unlock {n} champions to unlock the purchase'],
+ 'char.needFirst':['Cumplí el requisito primero','Meet the requirement first'],
+ 'end.nextGoal':['Próximo objetivo','Next objective'],
+ 'goal.media':['Desbloqueá Media: ganá Bosque en Fácil (o 10:00 / 3 wins Fácil).','Unlock Medium: beat Quiet Meadow on Easy (or 10:00 / 3 Easy wins).'],
+ 'goal.hard':['Desbloqueá Difícil: ganá un mapa en Media.','Unlock Hard: beat a map on Medium.'],
+ 'goal.charMap':['Desbloqueá a {name}: superá {map} en Media o Difícil.','Unlock {name}: clear {map} on Medium or Hard.'],
+ 'goal.charNeed':['{name}: {need}','{name}: {need}'],
+ 'goal.charBuy':['Comprá a {name} · {n} monedas.','Buy {name} · {n} coins.'],
+ 'goal.map':['Mapa: {map}. {hint}','Map: {map}. {hint}'],
+ 'goal.milestone':['Hito: {name}','Milestone: {name}'],
+ 'goal.done':['El bosque ya no guarda secretos fáciles. Buscá ofrendas y títulos.','The forest keeps no easy secrets. Chase offerings and titles.'],
  'shop.forChar':['Libro de {name}','Book of {name}'],'shop.globalTag':['cuenta','account'],'shop.needUnlock':['Desbloqueá este personaje para comprar','Unlock this character to buy upgrades'],'shop.pickChar':['Elegí un personaje desbloqueado','Pick an unlocked character']
 };
 // t(key) devuelve el texto en el idioma activo; tf(key, vars) reemplaza los {marcadores}.
@@ -3162,7 +3178,7 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín base',info:'Facing 360°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
+ {id:'normal',name:'Fácil',hp:1.12,dmg:.95,spawn:1.0,coin:1,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín base',info:'Facing 360°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
  {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.4,xp:1.25,dark:.03,kw:{wisp:1.4},rew:'Monedas +40% · XP +25% · desbloquea mapas 4+ y pesadillas',info:'Facing ±95°. Fusiones×3, clones, anillos. Formas 20/40/60/80. Gate de Frondoso+ y personajes pesadilla.'},
  {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.85,xp:1.5,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +85% · XP +50% · 5.ª forma · climax · títulos · ofrendas',info:'Facing ±60°. Fusiones×4 + climax. Formas hasta nv.100. Máximo botín y títulos de Difícil.'}
 ];
@@ -3286,7 +3302,7 @@ const MDEF={
 };
 const freshMeta=()=>({chars:{farolera:1},bank:0,ups:{},charUps:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0,deaths:0},msReward:{}});
 let meta=freshMeta();
-try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.titles=m.titles&&typeof m.titles==='object'?m.titles:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
+try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.titles=m.titles&&typeof m.titles==='object'?m.titles:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars);if(m.msReward&&typeof m.msReward==='object')meta.msReward=m.msReward}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
 try{const _cm=JSON.parse(localStorage.getItem(META_KEY)||'null');if(_cm){if(_cm.charUps&&typeof _cm.charUps==='object')meta.charUps=_cm.charUps;if(_cm.charUpsMig)meta.charUpsMig=1}}catch(err){}
 if(!meta.charUps||typeof meta.charUps!=='object')meta.charUps={};
@@ -3349,7 +3365,7 @@ function depositarMonedasPendientes(){
 const COIN_RATE=.35; // economía: matar tiene que pagar (antes .1 dejaba runs de 8 monedas)
 const MAP_COIN_STEP=1.44; // cada mapa paga x1,44 más que el anterior (los enemigos suben x1,2 en vida y daño)
 const mapCoinMul=()=>Math.pow(MAP_COIN_STEP,tierIdx());
-const RUN_STIPEND=30; // monedas base por llegar hasta el jefe; se paga proporcional al tiempo sobrevivido
+const RUN_STIPEND=30;const RUN_FLOOR=8; // mínimo de monedas si sobrevivís ≥90 s (morir también paga) // monedas base por llegar hasta el jefe; se paga proporcional al tiempo sobrevivido
 const KILL_COIN=.55; // drip garantizado por kill (pasa por COIN_RATE)
 function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()*(FP.coin||1)*(FP.luck||1)+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n;actualizarContadorMonedas();depositarMonedasPendientes()}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
@@ -3437,13 +3453,14 @@ function recordRun(won){
   meta.bd[wonKey(selectedMap,selectedDiff)]=Math.max(meta.bd[wonKey(selectedMap,selectedDiff)]|0,Math.floor(elapsed));
   const mst=meta.ms[selectedMap]||(meta.ms[selectedMap]={kills:0,boss:0});mst.kills+=kills;mst.boss+=run.boss;
   const st=meta.stats;st.games++;st.kills+=kills;st.boss+=run.boss;st.jefes=(st.jefes|0)+run.jefes;st.brk+=run.brk;st.coins+=coins;st.maxLv=Math.max(st.maxLv,level);if(!won)st.deaths=(st.deaths|0)+1;
-  lastAch=[];const achBankBefore=meta.bank,achGranted=[],upsBefore=JSON.stringify(meta.ups||{}),charUpsBefore=JSON.stringify(meta.charUps||{}),titlesBefore=JSON.stringify(meta.titles||{});
+  lastAch=[];lastMilestones=[];const achBankBefore=meta.bank,achGranted=[],upsBefore=JSON.stringify(meta.ups||{}),charUpsBefore=JSON.stringify(meta.charUps||{}),titlesBefore=JSON.stringify(meta.titles||{}),msBefore=JSON.stringify(meta.msReward||{});
   for(const a of ACHS)if(!meta.ach[a.id]&&a.cond()){grantAch(a);lastAch.push(a.id);achGranted.push(a.id)}
+  evalMilestones();
   lastNew=unlockedIds().filter(id=>prev.indexOf(id)<0);
   if(!saveMeta()){
-    meta.bank=achBankBefore;meta.ups=JSON.parse(upsBefore);meta.charUps=JSON.parse(charUpsBefore);meta.titles=JSON.parse(titlesBefore);
+    meta.bank=achBankBefore;meta.ups=JSON.parse(upsBefore);meta.charUps=JSON.parse(charUpsBefore);meta.titles=JSON.parse(titlesBefore);meta.msReward=JSON.parse(msBefore);
     for(const id of achGranted)delete meta.ach[id];
-    lastAch=lastAch.filter(id=>achGranted.indexOf(id)<0);lastTitle='';
+    lastAch=lastAch.filter(id=>achGranted.indexOf(id)<0);lastTitle='';lastMilestones=[];
   }
 }
 function bankRun(){if(runBanked||!player)return;const deposited=depositarMonedasPendientes();if(deposited)runBanked=true}
@@ -6993,12 +7010,29 @@ function finish(won){endRecords();SFX.music.rewind();
     let add=Math.round(RUN_STIPEND*mapCoinMul()*f*diffStip)+Math.floor(kills*.06*diffStip);
     // Stipend “casi”: morir al ≥90% del tiempo al jefe paga un consuelo extra.
     if(!won&&elapsed>=curMap().bossT*.9){almostBonus=Math.round(RUN_STIPEND*mapCoinMul()*.5*diffStip);add+=almostBonus}
+    // Floor: un intento serio (≥90 s) siempre deja algo para el libro.
+    if(elapsed>=90)add=Math.max(add,Math.round(RUN_FLOOR*mapCoinMul()*diffStip));
     coins+=add;
   }
   state=won?'won':'gameover';recordRun(won);bankRun();dqApplyRun(won);SFX.play(won?'win':'lose');
   renderEnd(won);UI.end.classList.remove('hidden');$('endOverlay').scrollTop=0;
 }
 // Etiqueta del botón de Mejoras al morir: muestra el saldo del banco para invitar a gastarlo.
+function nextProgressGoal(){
+  if(!accountDiffOpen('media'))return {text:t('goal.media')};
+  if(!accountDiffOpen('dificil'))return {text:t('goal.hard')};
+  for(const ch of CHARS){
+    if(meta.chars[ch.id])continue;
+    if(ch.unlockMap&&!clearedMediaPlus(ch.unlockMap))return {text:tf('goal.charMap',{name:ch.name,map:mapName(ch.unlockMap)})};
+    if(ch.need&&!charNeedMet(ch))return {text:tf('goal.charNeed',{name:ch.name,need:charNeedHint(ch)})};
+    if(ch.price)return {text:tf('goal.charBuy',{name:ch.name,n:ch.price})};
+  }
+  for(const m of MAPS){if(!mapUnlocked(m.id))return {text:tf('goal.map',{map:m.name,hint:mapLockHint(m.id)})}}
+  for(const ms of META_MILESTONES){if(!(meta.msReward&&meta.msReward[ms.id])&&!milestoneMet(ms)){
+    return {text:tf('goal.milestone',{name:t('ms.'+ms.id)})};
+  }}
+  return {text:t('goal.done')};
+}
 function endShopLabel(){return t('book.end.shop')+'<span class="end-coin-n"><img alt="" src="'+iconURL('coin')+'">'+(meta.bank|0)+'</span>'}
 function renderEnd(won){
   const ch=CHARS.find(c=>c.id===selectedChar)||CHARS[0],m=curMap(),d=curDiff();
@@ -7010,6 +7044,7 @@ function renderEnd(won){
     '<div class="end-big '+(won?'win':'lose')+'">'+(won?t('end.winTitle'):t('end.loseTitle'))+'</div>'+(won?'<div class="cds" style="font:italic 14px Georgia;color:var(--mut)"><span class="star">★</span> '+tf('end.diffCleared',{map:m.name,diff:d.name})+'</div>':'')+(almostBonus?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.almostT')+'</h4><div style="font-size:14px">'+tf('dq.almostD',{n:almostBonus})+'</div></div>':'')+(lastDq.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('dq.doneT')+'</h4><div style="font-size:14px"><b>'+lastDq.map(id=>t('dq.name.'+id)).join(', ')+'</b>'+(lastDqAll?' · '+t('dq.allBonus'):'')+'</div></div>':'')+(lastChar?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charUnlocked')+'</h4><div style="font-size:14px"><b>'+CHARS.find(c=>c.id===lastChar).name+'</b></div></div>':'')+(lastCharNeed?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.charNeedMedia')+'</h4><div style="font-size:14px">'+tf('end.charNeedMediaD',{map:m.name,name:CHARS.find(c=>c.id===lastCharNeed).name})+'</div></div>':'')+(lastTitle?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.titleUnlocked')+'</h4><div style="font-size:14px"><b>'+titleLabel(lastTitle)+'</b></div></div>':'')+(lastAch.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.achDone')+'</h4><div style="font-size:14px"><b>'+lastAch.map(achName).join(', ')+'</b></div></div>':'')+(lastNew.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.itemUnlocked')+'</h4><div style="font-size:14px"><b>'+lastNew.map(id=>itemInfo(id).name).join(', ')+'</b>'+t('end.itemSuffix')+'</div></div>':'')+
     '<p class="d-lore">'+(won?tf('end.loreWin',{name:FINALS[m.id].name}):t('end.loreLose'))+'</p>'+
     '<div class="end-hero"><span class="d-big"></span><div><div class="pg-eyebrow">'+t('end.yourChar')+'</div><h2 class="d-name">'+charDisplayName()+'</h2><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">'+tf('level',{n:level})+'</div></div></div>'+
+    (lastMilestones&&lastMilestones.length?'<div class="d-sec" style="margin-top:6px"><h4>'+t('end.milestone')+'</h4><div style="font-size:14px"><b>'+lastMilestones.map(id=>t('ms.'+id)).join(', ')+'</b></div></div>':'')+(function(){const g=nextProgressGoal();return g&&g.text?'<div class="d-sec" style="margin-top:8px"><h4>'+t('end.nextGoal')+'</h4><div style="font-size:14px">'+g.text+'</div></div>':''})()+
     '<div class="end-sum"><div>'+t('end.survived')+'<b>'+fmt(elapsed)+'</b></div><div>'+t('end.enemies')+'<b>'+kills+'</b></div><div>'+t('end.coins')+'<b>'+coins+'</b></div><div>'+t('end.bank')+'<b>'+meta.bank+'</b></div></div>';
   $('endLeft').querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
   $('endRight').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+t('end.summary')+'</div><div class="pg-title">'+t('end.stats')+'</div></div></div>'+
