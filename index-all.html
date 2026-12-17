@@ -2202,10 +2202,11 @@ const SFX=(()=>{
     },
     // --- Combate ---
     hit(crit){
-      if(!ok('hit',.032))return;noise(.045,{ft:'bandpass',f:rand(1400,2600),q:1.4,v:.045});
-      if(crit&&ok('crit',.08))tone(N(96),.06,{v:.05,to:N(84)});
+      if(!ok('hit',.032))return;const pick=(Math.random()*4)|0,f=[980,1500,2100,2800][pick];
+      noise(.04+pick*.008,{ft:'bandpass',f,q:1.2+pick*.15,v:.04});
+      if(crit&&ok('crit',.08))tone(N(92+pick*2),.06,{v:.05,to:N(80)});
     },
-    kill(){if(!ok('kill',.045))return;tone(rand(520,680),.08,{v:.035,to:120})},
+    kill(){if(!ok('kill',.045))return;const b=[430,560,710,880][(Math.random()*4)|0];tone(b,.08,{v:.035,to:110+Math.random()*40})},
     bossKill(){noise(.9,{f:1600,to:60,v:.35});tone(150,.8,{type:'sawtooth',v:.12,to:35});arp([72,79,84,91],.09,.3,{type:'triangle',v:.09,at:.35})},
     hurt(){if(!ok('hurt',.15))return;tone(320,.2,{type:'sawtooth',v:.11,to:80});noise(.14,{f:1400,to:200,v:.12})},
     spark(){if(!ok('spark',.075))return;tone(rand(1150,1300),.05,{v:.04,to:650})},
