@@ -228,6 +228,9 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 .card.evo,.tile.can{overflow:hidden}
 .card.evo::after,.tile.can::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,246,207,.42) 50%,transparent 60%);transform:translateX(-130%);animation:shineSweep 2.8s ease-in-out infinite;pointer-events:none}
 @keyframes shineSweep{to{transform:translateX(130%)}}
+@keyframes popIn{0%{transform:scale(.88);opacity:.35}64%{transform:scale(1.035)}100%{transform:scale(1);opacity:1}}
+#lvlOverlay:not(.hidden) .modal,#endOverlay:not(.hidden) .book{animation:popIn .32s cubic-bezier(.18,.9,.22,1)}
+@media(prefers-reduced-motion:reduce){#lvlOverlay .modal,#endOverlay .book,.card.evo::after,.tile.can::after{animation:none}}
 @keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 .nope{animation:nope .36s ease}
 .price-short{color:#c44832!important;font-weight:700}
