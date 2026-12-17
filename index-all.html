@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 17/12/2026 - 00:22 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 17/12/2026 - 00:39 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3191,7 +3191,7 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1.45,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín de aprendizaje',info:'Facing ±100°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
+ {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1.6,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín de aprendizaje',info:'Facing ±100°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
  {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.7,xp:1.25,dark:.03,kw:{wisp:1.4},rew:'Monedas +15% · XP +25% · desbloquea mapas 4+ y pesadillas',info:'Facing ±95°. Fusiones×3, clones, anillos. Formas 20/40/60/80. Gate de Frondoso+ y personajes pesadilla.'},
  {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:2.15,xp:1.5,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +50% · XP +50% · 5.ª forma · climax · títulos · ofrendas',info:'Facing ±60°. Fusiones×4 + climax. Formas hasta nv.100. Máximo botín y títulos de Difícil.'}
 ];
@@ -3361,11 +3361,11 @@ function metaMods(){
 }
 let MM=metaMods(),reviveLeft=0,shieldLeft=0,freeRerolls=0,coinFrac=0,runBanked=false,buffs={dmg:0,regen:0,spd:0};
 // Objetivo: Fácil ~3′ / ~800 kills ≈ 400–500 monedas (sin meta). Un clear largo no debería rozar 2800.
-const COIN_RATE=.22;
+const COIN_RATE=.24;
 const MAP_COIN_STEP=1.44; // cada mapa paga x1,44 más que el anterior (los enemigos suben x1,2 en vida y daño)
 const mapCoinMul=()=>Math.pow(MAP_COIN_STEP,tierIdx());
-const RUN_STIPEND=50;const RUN_FLOOR=32; // piso si sobrevivís ≥60 s; stipend base por llegar al jefe (pro-rata)
-const KILL_COIN=.8; // drip garantizado por kill (pasa por COIN_RATE)
+const RUN_STIPEND=55;const RUN_FLOOR=36; // piso si sobrevivís ≥60 s; stipend base por llegar al jefe (pro-rata)
+const KILL_COIN=.85; // drip garantizado por kill (pasa por COIN_RATE)
 function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()*(FP.coin||1)*(FP.luck||1)+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
 let lastChar='',lastCharNeed='',lastTitle='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0,climaxLeft=0;
@@ -6981,7 +6981,7 @@ function finish(won){endRecords();SFX.music.rewind();
   almostBonus=0;
   if(player&&!runRec){
     const f=won?1:Math.min(1,elapsed/curMap().bossT);
-    const diffStip=selectedDiff==='dificil'?1.85:selectedDiff==='media'?1.45:1.25;
+    const diffStip=selectedDiff==='dificil'?1.85:selectedDiff==='media'?1.45:1.35;
     let add=Math.round(RUN_STIPEND*mapCoinMul()*f*diffStip)+Math.floor(kills*.12*diffStip);
     if(!won&&elapsed>=curMap().bossT*.9){almostBonus=Math.round(RUN_STIPEND*mapCoinMul()*.5*diffStip);add+=almostBonus}
     // Floor: un intento serio (≥60 s) siempre deja algo para el libro.
