@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 23:33 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.370 | Publicado: 16/12/2026 - 23:46 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3178,7 +3178,7 @@ const MAPS=[
   ground:{base:'#1f4a28',hi:'#25562f',lo:'#183d21',sp:['#4a9a4a','#34763a','#2a5e30','#143018'],tuft:['#2f7a35','#7ac84a'],fl:['#ffe27a','#ffffff','#ff9ab0'],stick:['#4a3426','#6a4a30'],blobA:'#17381e',blobB:'#2d6a36',blade:'#3e8a3e',bladeHi:'#9be060'}}
 ];
 const DIFFS=[
- {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:1,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín base',info:'Facing 360°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
+ {id:'normal',name:'Fácil',hp:1.05,dmg:.9,spawn:.95,coin:.55,xp:1,dark:0,kw:{},rew:'Aprender · mapas 1–3 · botín base',info:'Facing 360°. Fusiones trash×2. Formas 20/50/80. Sin clones ni climax. No desbloquea Frondoso+.'},
  {id:'media',name:'Media',hp:1.3,dmg:1.05,spawn:1.08,coin:1.4,xp:1.25,dark:.03,kw:{wisp:1.4},rew:'Monedas +40% · XP +25% · desbloquea mapas 4+ y pesadillas',info:'Facing ±95°. Fusiones×3, clones, anillos. Formas 20/40/60/80. Gate de Frondoso+ y personajes pesadilla.'},
  {id:'dificil',name:'Difícil',hp:1.6,dmg:1.25,spawn:1.15,coin:1.85,xp:1.5,dark:.06,kw:{stump:1.5,root:1.3},rew:'Monedas +85% · XP +50% · 5.ª forma · climax · títulos · ofrendas',info:'Facing ±60°. Fusiones×4 + climax. Formas hasta nv.100. Máximo botín y títulos de Difícil.'}
 ];
@@ -3254,51 +3254,51 @@ const META_KEY='sombras-meta-TEST';
 const MCATS=[['sup','Supervivencia'],['ata','Ofensiva'],['uti','Utilidad'],['eco','Economía'],['arc','Arsenal'],['fin','Reliquias'],['ofr','Ofrendas']];
 const MDEF={
   // Supervivencia (más niveles y más efecto; costos base más altos → grind largo pero se siente)
-  vida:{cat:'sup',name:'Vitalidad',icon:'heartwood',max:8,base:70,desc:'+12 de vida máxima por nivel'},
-  savia:{cat:'sup',name:'Savia ancestral',icon:'sap',max:5,base:90,desc:'+2 de regeneración por nivel (vida recuperada cada 10 s)'},
-  armadura:{cat:'sup',name:'Piel de corteza',icon:'mirror',max:8,base:85,desc:'-4% de daño recibido por nivel'},
-  resist:{cat:'sup',name:'Reflejos de luna',icon:'moon',max:6,base:75,desc:'+0,12 s de invulnerabilidad tras un golpe por nivel'},
-  escudo:{cat:'sup',name:'Escudo de luz',icon:'prisma',max:3,base:220,desc:'Empezás cada partida con un escudo que absorbe 1 golpe por nivel'},
-  jugosas:{cat:'sup',name:'Bayas jugosas',icon:'heart',max:5,base:90,desc:'+20% de curación recibida por nivel'},
-  sedbayas:{cat:'sup',name:'Olfato de bayas',icon:'berry',max:5,base:70,desc:'+15% de probabilidad de que caigan bayas curativas por nivel'},
-  revive:{cat:'sup',name:'Chispa de vida',icon:'spark',max:2,base:500,desc:'+1 resurrección por partida con 50% de vida (por nivel)'},
+  vida:{cat:'sup',name:'Vitalidad',icon:'heartwood',max:8,base:175,desc:'+12 de vida máxima por nivel'},
+  savia:{cat:'sup',name:'Savia ancestral',icon:'sap',max:5,base:225,desc:'+2 de regeneración por nivel (vida recuperada cada 10 s)'},
+  armadura:{cat:'sup',name:'Piel de corteza',icon:'mirror',max:8,base:210,desc:'-4% de daño recibido por nivel'},
+  resist:{cat:'sup',name:'Reflejos de luna',icon:'moon',max:6,base:190,desc:'+0,12 s de invulnerabilidad tras un golpe por nivel'},
+  escudo:{cat:'sup',name:'Escudo de luz',icon:'prisma',max:3,base:550,desc:'Empezás cada partida con un escudo que absorbe 1 golpe por nivel'},
+  jugosas:{cat:'sup',name:'Bayas jugosas',icon:'heart',max:5,base:225,desc:'+20% de curación recibida por nivel'},
+  sedbayas:{cat:'sup',name:'Olfato de bayas',icon:'berry',max:5,base:175,desc:'+15% de probabilidad de que caigan bayas curativas por nivel'},
+  revive:{cat:'sup',name:'Chispa de vida',icon:'spark',max:2,base:1250,desc:'+1 resurrección por partida con 50% de vida (por nivel)'},
   // Ofensiva
-  poder:{cat:'ata',name:'Farol brillante',icon:'oil',max:8,base:70,desc:'+5% de daño por nivel'},
-  ritmo:{cat:'ata',name:'Pulso firme',icon:'wick',max:8,base:70,desc:'+4% de velocidad de ataque por nivel'},
-  crit:{cat:'ata',name:'Ojo certero',icon:'rayo',max:8,base:80,desc:'+2,5% de probabilidad de crítico por nivel'},
-  letal:{cat:'ata',name:'Filo letal',icon:'dagger',max:8,base:85,desc:'+10% de daño crítico por nivel'},
-  area:{cat:'ata',name:'Resplandor amplio',icon:'lens',max:8,base:75,desc:'+5% de área de ataque por nivel'},
-  pspd:{cat:'ata',name:'Alas de búho',icon:'feather',max:8,base:65,desc:'+5% de velocidad de proyectiles por nivel'},
+  poder:{cat:'ata',name:'Farol brillante',icon:'oil',max:8,base:175,desc:'+5% de daño por nivel'},
+  ritmo:{cat:'ata',name:'Pulso firme',icon:'wick',max:8,base:175,desc:'+4% de velocidad de ataque por nivel'},
+  crit:{cat:'ata',name:'Ojo certero',icon:'rayo',max:8,base:200,desc:'+2,5% de probabilidad de crítico por nivel'},
+  letal:{cat:'ata',name:'Filo letal',icon:'dagger',max:8,base:210,desc:'+10% de daño crítico por nivel'},
+  area:{cat:'ata',name:'Resplandor amplio',icon:'lens',max:8,base:190,desc:'+5% de área de ataque por nivel'},
+  pspd:{cat:'ata',name:'Alas de búho',icon:'feather',max:8,base:160,desc:'+5% de velocidad de proyectiles por nivel'},
   // Utilidad
-  paso:{cat:'uti',name:'Pies ligeros',icon:'boots',max:8,base:55,desc:'+4% de velocidad de movimiento por nivel'},
-  iman:{cat:'uti',name:'Imán de almas',icon:'magnet',max:5,base:50,desc:'+12% de alcance para recoger por nivel'},
-  sabio:{cat:'uti',name:'Sabiduría',icon:'eye',max:8,base:65,desc:'+7% de experiencia por nivel'},
-  semilla:{cat:'uti',name:'Semilla de experiencia',icon:'moth',max:4,base:100,desc:'Empezás con 20% de la barra de experiencia por nivel'},
-  skip:{cat:'uti',name:'Saltar con provecho',icon:'pulse',max:4,base:70,desc:'Saltar una mejora da +10% más de experiencia por nivel'},
-  mano:{cat:'uti',name:'Mano ligera',icon:'chest',max:4,base:120,desc:'+1 barajada gratis por partida por nivel'},
+  paso:{cat:'uti',name:'Pies ligeros',icon:'boots',max:8,base:140,desc:'+4% de velocidad de movimiento por nivel'},
+  iman:{cat:'uti',name:'Imán de almas',icon:'magnet',max:5,base:125,desc:'+12% de alcance para recoger por nivel'},
+  sabio:{cat:'uti',name:'Sabiduría',icon:'eye',max:8,base:160,desc:'+7% de experiencia por nivel'},
+  semilla:{cat:'uti',name:'Semilla de experiencia',icon:'moth',max:4,base:250,desc:'Empezás con 20% de la barra de experiencia por nivel'},
+  skip:{cat:'uti',name:'Saltar con provecho',icon:'pulse',max:4,base:175,desc:'Saltar una mejora da +10% más de experiencia por nivel'},
+  mano:{cat:'uti',name:'Mano ligera',icon:'chest',max:4,base:300,desc:'+1 barajada gratis por partida por nivel'},
   // Economía
-  avaricia:{cat:'eco',name:'Bolsillos hondos',icon:'coin',max:8,base:80,desc:'+10% de monedas por nivel'},
-  fortuna:{cat:'eco',name:'Buena fortuna',icon:'pouch',max:8,base:85,desc:'+10% de probabilidad de que los bichos suelten monedas por nivel'},
+  avaricia:{cat:'eco',name:'Bolsillos hondos',icon:'coin',max:8,base:200,desc:'+10% de monedas por nivel'},
+  fortuna:{cat:'eco',name:'Buena fortuna',icon:'pouch',max:8,base:210,desc:'+10% de probabilidad de que los bichos suelten monedas por nivel'},
   // Arsenal: maestría por arma (solo aplica si esa arma está en la run)
-  mluz:{cat:'arc',name:'Liturgia del rayo',icon:'luz',max:5,base:180,weapon:'luz',desc:'+8% daño, +1 pierce y −3% CD del rayo por nivel'},
-  mspark:{cat:'arc',name:'Tormenta de chispas',icon:'spark',max:5,base:160,weapon:'spark',desc:'+8% daño y +1 pierce de chispas por nivel'},
-  mdagger:{cat:'arc',name:'Lluvia de dagas',icon:'dagger',max:5,base:160,weapon:'dagger',desc:'+8% daño y −3% recarga de dagas por nivel'},
-  mfuego:{cat:'arc',name:'Brasa eterna',icon:'fuego',max:5,base:170,weapon:'fuego',desc:'+10% daño y +8% área de bolas de fuego por nivel'},
-  mpulse:{cat:'arc',name:'Latido del farol',icon:'pulse',max:5,base:200,weapon:'pulse',desc:'+8% daño, +5% radio y −3% CD del pulso por nivel'},
-  mespada:{cat:'arc',name:'Filo jurado',icon:'espada',max:5,base:200,weapon:'espada',desc:'+10% daño y +6% alcance de la espada por nivel'},
-  mzarza:{cat:'arc',name:'Espinas eternas',icon:'zarza',max:5,base:190,weapon:'zarza',desc:'+8% daño y zarzas más duraderas por nivel'},
-  morb:{cat:'arc',name:'Órbita viva',icon:'moth',max:5,base:190,weapon:'orb',desc:'+8% daño y +6% radio de las polillas por nivel'},
-  marco:{cat:'arc',name:'Cuerda de milenio',icon:'arco',max:5,base:190,weapon:'arco',desc:'+8% daño, más flechas y −3% CD del arco por nivel'},
-  mrito:{cat:'arc',name:'Liturgia de fosas',icon:'rito',max:5,base:220,weapon:'rito',desc:'+8% daño de aliados, +HP y −3% CD del rito por nivel'},
+  mluz:{cat:'arc',name:'Liturgia del rayo',icon:'luz',max:5,base:360,weapon:'luz',desc:'+8% daño, +1 pierce y −3% CD del rayo por nivel'},
+  mspark:{cat:'arc',name:'Tormenta de chispas',icon:'spark',max:5,base:320,weapon:'spark',desc:'+8% daño y +1 pierce de chispas por nivel'},
+  mdagger:{cat:'arc',name:'Lluvia de dagas',icon:'dagger',max:5,base:320,weapon:'dagger',desc:'+8% daño y −3% recarga de dagas por nivel'},
+  mfuego:{cat:'arc',name:'Brasa eterna',icon:'fuego',max:5,base:340,weapon:'fuego',desc:'+10% daño y +8% área de bolas de fuego por nivel'},
+  mpulse:{cat:'arc',name:'Latido del farol',icon:'pulse',max:5,base:400,weapon:'pulse',desc:'+8% daño, +5% radio y −3% CD del pulso por nivel'},
+  mespada:{cat:'arc',name:'Filo jurado',icon:'espada',max:5,base:400,weapon:'espada',desc:'+10% daño y +6% alcance de la espada por nivel'},
+  mzarza:{cat:'arc',name:'Espinas eternas',icon:'zarza',max:5,base:380,weapon:'zarza',desc:'+8% daño y zarzas más duraderas por nivel'},
+  morb:{cat:'arc',name:'Órbita viva',icon:'moth',max:5,base:380,weapon:'orb',desc:'+8% daño y +6% radio de las polillas por nivel'},
+  marco:{cat:'arc',name:'Cuerda de milenio',icon:'arco',max:5,base:380,weapon:'arco',desc:'+8% daño, más flechas y −3% CD del arco por nivel'},
+  mrito:{cat:'arc',name:'Liturgia de fosas',icon:'rito',max:5,base:440,weapon:'rito',desc:'+8% daño de aliados, +HP y −3% CD del rito por nivel'},
   // Reliquias: sinks carísimos (endgame). No afectan el progreso del principiante.
-  segundo_aliento:{cat:'fin',name:'Segundo aliento',icon:'spark',max:1,base:1200,desc:'+1 resurrección extra por partida (se suma a Chispa de vida)'},
-  corona_noche:{cat:'fin',name:'Corona de la noche',icon:'moon',max:2,base:1500,desc:'+8% de daño y −4% de daño recibido por nivel'},
-  reloj_bosque:{cat:'fin',name:'Reloj del bosque',icon:'wick',max:3,base:1000,desc:'−8% de enfriamiento de la habilidad por nivel'},
-  sed_eterna:{cat:'fin',name:'Sed eterna',icon:'magnet',max:2,base:900,desc:'+8% de imán y +10% de bayas por nivel'},
-  eco_final:{cat:'fin',name:'Eco final',icon:'coin',max:2,base:1100,desc:'+12% de monedas por nivel'},
-  pacto_sombras:{cat:'fin',name:'Pacto de sombras',icon:'oil',max:2,base:1800,desc:'+10% de daño y −5% de vida máxima por nivel'},
+  segundo_aliento:{cat:'fin',name:'Segundo aliento',icon:'spark',max:1,base:2200,desc:'+1 resurrección extra por partida (se suma a Chispa de vida)'},
+  corona_noche:{cat:'fin',name:'Corona de la noche',icon:'moon',max:2,base:2700,desc:'+8% de daño y −4% de daño recibido por nivel'},
+  reloj_bosque:{cat:'fin',name:'Reloj del bosque',icon:'wick',max:3,base:1800,desc:'−8% de enfriamiento de la habilidad por nivel'},
+  sed_eterna:{cat:'fin',name:'Sed eterna',icon:'magnet',max:2,base:1600,desc:'+8% de imán y +10% de bayas por nivel'},
+  eco_final:{cat:'fin',name:'Eco final',icon:'coin',max:2,base:2000,desc:'+12% de monedas por nivel'},
+  pacto_sombras:{cat:'fin',name:'Pacto de sombras',icon:'oil',max:2,base:3200,desc:'+10% de daño y −5% de vida máxima por nivel'},
   // Sink endgame: coste alto, no cuenta en metaInvest; bonus suave de monedas/XP.
-  ofrenda_farol:{cat:'ofr',name:'Ofrenda al farol',icon:'oil',max:40,base:3500,sink:1,desc:'Favor del bosque. +0,5% monedas y +0,5% XP por nivel (máx +20%). La noche te mira un poco más'}
+  ofrenda_farol:{cat:'ofr',name:'Ofrenda al farol',icon:'oil',max:40,base:5200,sink:1,desc:'Favor del bosque. +0,5% monedas y +0,5% XP por nivel (máx +20%). La noche te mira un poco más'}
 };
 const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},charUps:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0,deaths:0},msReward:{}});
 let meta=freshMeta();
@@ -3346,11 +3346,11 @@ function metaMods(){
     skillCd:Math.max(.7,1-.08*reloj),ofrenda:ofr,favor}
 }
 let MM=metaMods(),reviveLeft=0,shieldLeft=0,freeRerolls=0,coinFrac=0,runBanked=false,buffs={dmg:0,regen:0,spd:0};
-const COIN_RATE=.35; // economía: matar tiene que pagar (antes .1 dejaba runs de 8 monedas)
+const COIN_RATE=.12; // economía: matar tiene que pagar (antes .1 dejaba runs de 8 monedas)
 const MAP_COIN_STEP=1.44; // cada mapa paga x1,44 más que el anterior (los enemigos suben x1,2 en vida y daño)
 const mapCoinMul=()=>Math.pow(MAP_COIN_STEP,tierIdx());
 const RUN_STIPEND=30;const RUN_FLOOR=8; // mínimo de monedas si sobrevivís ≥90 s (morir también paga) // monedas base por llegar hasta el jefe; se paga proporcional al tiempo sobrevivido
-const KILL_COIN=.55; // drip garantizado por kill (pasa por COIN_RATE)
+const KILL_COIN=.4; // drip garantizado por kill (pasa por COIN_RATE)
 function addCoins(v){const t=v*COIN_RATE*MM.coin*RX.coin*MOD.mul*(1+(comboMul()-1)*.5)*curDiff().coin*WX.coin*mapCoinMul()*(FP.coin||1)*(FP.luck||1)+coinFrac,n=Math.floor(t+1e-9);coinFrac=t-n;coins+=n}
 // Al terminar (o abandonar) la partida, las monedas que te quedan pasan al banco de la tienda.
 let lastChar='',lastCharNeed='',lastTitle='',runRec=false,lastNew=[],lastAch=[],bankedPart=0,finalBoss=null,winT=0,climaxLeft=0;
@@ -4252,6 +4252,7 @@ const MODS=[
  {id:'diario',n:['Desafío del día','Daily challenge'],d:['Dos modificadores del día; +15 monedas la primera vez que resistís 5 minutos','Two daily modifiers; +15 coins the first time you last 5 minutes'],b:.15}];
 let MOD={spd:1,heal:1,spawn:1,hp:1,mul:1,cristal:0};
 const healAllowed=()=>MOD.heal>0;
+function berryDropMul(){return selectedDiff==='dificil'?1/50:selectedDiff==='media'?1/30:1/20}
 function dropBerry(x,y,jit){if(!healAllowed())return;pickups.push({type:'heal',x:x+(jit?rand(-jit,jit):0),y:y+(jit?rand(-jit,jit):0),t:jit?rand(0,9):0,pull:false,sp:0})}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dailyIds(){let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const ids=['veloz','rocosos','horda','sincura','cristal'],a=h%5;return[ids[a],ids[(a+1+((h>>3)%4))%5]]}
@@ -5141,9 +5142,9 @@ function kill(e){
     if(modOn('sinfin')||selectedDiff!=='dificil'||!DR().climax){winT=2.4;player.inv=Math.max(player.inv,4)}
     else spawnFinalClimax();
   }
-  else if(e.boss){dropGem(e.x,e.y,K.xp*1.6,1);dropGem(e.x+6,e.y,K.xp,1);for(let i=0;i<16;i++)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});if(Math.random()<.18)dropBerry(e.x,e.y,10);if(Math.random()<Math.max(.35,K.pouch||0))pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
-  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+4,e.y,K.xp,1);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});if(Math.random()<.22)dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
-  else{dropGem(e.x,e.y,(e.kid?K.xp*.4:K.xp)*rewardPressure(K)*(e.fuseXp||1));addCoins(e.kid?KILL_COIN*.4:KILL_COIN*(e.fuseTier?1+.2*e.fuseTier:1));if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<Math.min(.55,K.coin[0]*1.15*MM.luck))pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.004*MM.berry)dropBerry(e.x,e.y)}
+  else if(e.boss){dropGem(e.x,e.y,K.xp*1.6,1);dropGem(e.x+6,e.y,K.xp,1);for(let i=0;i<16;i++)pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-16,16),y:e.y+rand(-16,16),t:rand(0,9),pull:false,sp:0});if(Math.random()<.18*berryDropMul())dropBerry(e.x,e.y,10);if(Math.random()<Math.max(.35,K.pouch||0))pickups.push({type:'pouch',x:e.x+rand(-12,12),y:e.y+rand(-12,12),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,6);toast(t('toast.guardianDown'),t('toast.guardianChest'))}
+  else if(K.jefe){meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+4,e.y,K.xp,1);for(let i=0;i<10;i++)pickups.push({type:'coin',v:coinWorth(Math.max(2,Math.round(K.dmg/2)),K),x:e.x+rand(-14,14),y:e.y+rand(-14,14),t:rand(0,9),pull:false,sp:0});if(Math.random()<.22*berryDropMul())dropBerry(e.x,e.y);if(Math.random()<.35)pickups.push({type:'pouch',x:e.x+rand(-8,8),y:e.y+rand(-8,8),t:rand(0,9),pull:false,sp:0});shake=Math.max(shake,4);toast(t('toast.bossDown'),tf('toast.coinRain',{name:K.name}))}
+  else{dropGem(e.x,e.y,(e.kid?K.xp*.4:K.xp)*rewardPressure(K)*(e.fuseXp||1));addCoins(e.kid?KILL_COIN*.4:KILL_COIN*(e.fuseTier?1+.2*e.fuseTier:1));if(K.pouch&&Math.random()<K.pouch)pickups.push({type:'pouch',x:e.x+rand(-6,6),y:e.y+rand(-6,6),t:rand(0,9),pull:false,sp:0});if(Math.random()<Math.min(.55,K.coin[0]*1.15*MM.luck))pickups.push({type:'coin',v:coinWorth(K.coin[1],K),x:e.x+rand(-4,4),y:e.y+rand(-4,4),t:rand(0,9),pull:false,sp:0});if(Math.random()<.004*MM.berry*berryDropMul())dropBerry(e.x,e.y)}
 }
 
 
