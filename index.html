@@ -3255,8 +3255,15 @@ const CHARS=[
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
-let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0;
+let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0;
 function bumpHitStop(s){if(typeof CFG!=='undefined'&&CFG&&CFG.shake===false)return;hitStop=Math.max(hitStop,s||.05)}
+function rollCoins(dt){
+  if(coinVis===coins)return;
+  const d=coins-coinVis,step=Math.max(1,Math.ceil(Math.abs(d)*Math.min(1,(dt||.016)/.4)));
+  coinVis+=Math.sign(d)*Math.min(Math.abs(d),step);
+  const end=$('endCoins');if(end)end.textContent='+'+coinVis;
+  if(state==='levelup'&&$('lvlCoins'))$('lvlCoins').textContent=String(coinVis);
+}
 let keys=Object.create(null),joy=null,joyId=null,UIS=3;
 const COARSE=matchMedia('(pointer:coarse)').matches,JR=()=>COARSE?Math.max(16,Math.min(38,Math.round(54/UIS))):18; // radio del joystick (~54 px de pantalla en táctil)
 const grid=new Map();
@@ -3514,7 +3521,7 @@ function resize(){
 function makeVig(rgb,a){const VW=W+1,VH=H+1,c=mk(VW,VH),g=c.getContext('2d'),r=Math.hypot(VW,VH)/2,gr=g.createRadialGradient(VW/2,VH/2,r*.35,VW/2,VH/2,r);gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(1,`rgba(${rgb},${a})`);g.fillStyle=gr;g.fillRect(0,0,VW,VH);return c}
 
 function resetGame(){
-  run={dmg:0,boss:0,jefes:0,brk:0,combo:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;climaxLeft=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
+  run={dmg:0,boss:0,jefes:0,brk:0,combo:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;climaxLeft=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;coinVis=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
   pendLv=0;pendChest=0;rerollCost=2;choice=null;runLog=[];
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
@@ -5834,6 +5841,7 @@ function updateFx(dt){
   numbers=compact(numbers,n=>n.life>0);
   for(const f of fireflies){f.t+=dt;f.fade=Math.min(1,f.fade+dt*.7);f.x+=Math.cos(f.t*.8+f.s*5)*7*dt;f.y+=Math.sin(f.t*1.1+f.s*3)*6*dt;if(Math.abs(f.x-player.x)>W/2+30||Math.abs(f.y-player.y)>H/2+30)Object.assign(f,newFly())}
   if(toastClock>0){toastClock-=dt;if(toastClock<=0)TOAST.classList.remove('show')}
+  rollCoins(dt);
 }
 function hurtPlayer(d,opt){
   opt=opt||{};
@@ -6055,7 +6063,7 @@ function drawHUD(){
   // En pantallas angostas (celular vertical) los contadores bajan debajo de los botones para no pisar el reloj.
   const NARROW=W<260,rx=NARROW?W-6:(BTN.fps.on?BTN.fps.x:BTN.snd.x)-6,ky=NARROW?22:6,cy2=NARROW?32:16;
   const ks=String(kills);text(ks,rx,ky,F.hud,1);drawSpr(ICON.skull,rx-textW(ks,F.hud)-10,ky-1);
-  const cs=String(coins);text(cs,rx,cy2,F.gold,1);drawSpr(ICON.coin,rx-textW(cs,F.gold)-9,cy2-1);
+  const cs=String(coinVis|0);text(cs,rx,cy2,F.gold,1);drawSpr(ICON.coin,rx-textW(cs,F.gold)-9,cy2-1);
   const bx0=22,by=H-8,bw=W-bx0-7;frame(bx0,by,bw,3);fillBar(bx0,by,bw,3,xp/xpNeed,'#c4fff2','#3fd3b4','#1b8a76','#0c1d1c',0);
   diamond(10,H-10,8,lvlFlash>0);text(String(level),10,H-12,F.hud,.5);
 }
@@ -7078,7 +7086,7 @@ function renderEnd(won){
     '<div class="end-sum"><div>'+t('end.survived')+'<b>'+fmt(elapsed)+'</b></div><div>'+t('end.enemies')+'<b>'+kills+'</b></div><div>'+t('end.coins')+'<b>'+coins+'</b></div><div>'+t('end.bank')+'<b>'+meta.bank+'</b></div></div>';
   $('endLeft').querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
   $('endRight').innerHTML='<div class="pg-h"><div><div class="pg-eyebrow">'+t('end.summary')+'</div><div class="pg-title">'+t('end.stats')+'</div></div></div>'+
-    row(t('end.time'),fmt(elapsed))+row(t('end.enemies'),kills)+row(t('end.guardians'),run.boss)+row(t('end.bosses'),run.jefes)+row(t('end.objects'),run.brk)+row(t('end.damage'),loc(Math.round(run.dmg)))+row(t('end.levelReached'),level)+row(t('end.coins'),'+'+coins)+
+    row(t('end.time'),fmt(elapsed))+row(t('end.enemies'),kills)+row(t('end.guardians'),run.boss)+row(t('end.bosses'),run.jefes)+row(t('end.objects'),run.brk)+row(t('end.damage'),loc(Math.round(run.dmg)))+row(t('end.levelReached'),level)+row(t('end.coins'),'<span id="endCoins">+'+coinVis+'</span>')+
     '<div class="d-sec"><h4>'+t('end.weapons')+'</h4><div class="gearrow">'+(ws||t('end.none'))+'</div></div>'+
     (ps?'<div class="d-sec"><h4>'+t('end.runUpgrades')+'</h4><div class="gearrow">'+ps+'</div></div>':'')+
     (ledgerHTML()?'<div class="d-sec"><h4>'+(LANG==='en'?'This run':'Esta partida')+'</h4>'+ledgerHTML()+'</div>':'');
