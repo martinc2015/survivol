@@ -228,6 +228,9 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 .card.evo,.tile.can{overflow:hidden}
 .card.evo::after,.tile.can::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,246,207,.42) 50%,transparent 60%);transform:translateX(-130%);animation:shineSweep 2.8s ease-in-out infinite;pointer-events:none}
 @keyframes shineSweep{to{transform:translateX(130%)}}
+@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.nope{animation:nope .36s ease}
+.price-short{color:#c44832!important;font-weight:700}
 .card.form{border-color:#e8b84a;background:linear-gradient(#3a2a10,#1a1408)}
 .card.form .ic{border-color:#ffd45a;box-shadow:inset 0 0 0 1px #06070d,0 0 16px #ffcf5a66}
 .card.form .nm{color:#ffe9a8}
@@ -4768,9 +4771,10 @@ function openShop(){
   opts.sort((a,b)=>a.cost-b.cost);
   choice={shop:true,chest:false,relic:false,opts};showChoice();SFX.play('chest');
 }
+function shakeNo(el){el=el||document.querySelector('.overlay:not(.hidden) .modal');if(!el)return;el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope')}
 function shopBuy(i,o){
   if(!shopCan(o.id)){toast(t('shop.merchTitle'),t('shop.noEffect'));SFX.play('skip');showChoice();return}
-  if(coins<o.cost){toast(t('shop.merchTitle'),t('shop.noCoins'));SFX.play('skip');return}
+  if(coins<o.cost){shakeNo();toast(t('shop.merchTitle'),t('shop.noCoins'));SFX.play('skip');return}
   // Se cobra solo si la compra se completó (fn devuelve false cuando no pudo aplicar nada).
   if(SHOP.find(q=>q.id===o.id).fn()===false){toast(t('shop.merchTitle'),t('shop.noEffect'));SFX.play('skip');showChoice();return}
   coins-=o.cost;if(o.id!=='pocion'&&o.id!=='reliquia')rememberRun('shop',o.id);SFX.play('pick');choice.opts.splice(i,1);
@@ -7042,11 +7046,11 @@ function renderCharCards(){
     '<div class="d-sec"><h4>'+t('char.startWeapon')+'</h4><div class="d-wp"><span class="d-ic"><img alt="" src="'+iconURL(W0.icon)+'"></span><div><b>'+W0.name+'</b><br><span class="cds" style="font:italic 12.5px Georgia;color:var(--mut)">'+W0.tag+'</span></div></div>'+
     '<div style="font-size:12.5px;margin-top:5px">'+tf('char.evolvesTo',{evo:'<b>'+W0.evo.name+'</b>',passive:'<b>'+P0.name+'</b>',lv:WMAX})+'</div></div>'+
     '<div class="d-sec"><h4>'+t('char.skill')+'</h4><div style="font-size:13.5px">'+ch.skill+'</div></div>'+
-    (ch.unlockMap&&!meta.chars[ch.id]?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+tf('char.unlockMapLong',{map:mapName(ch.unlockMap)})+'</div></div>':'')+(ch.need&&!meta.chars[ch.id]&&!charNeedMet(ch)?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+charNeedHint(ch)+'</div></div>':'')+(ch.price&&!meta.chars[ch.id]?'<div class="d-sec"><button type="button" class="primary" id="buyCharBtn" style="width:100%"'+(canBuyChar(ch)?'':' disabled')+'>'+(charNeedMet(ch)?tf('char.buy',{n:ch.price}):t('char.needFirst'))+'</button><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+tf('char.have',{n:meta.bank})+(charNeedMet(ch)&&(meta.bank<ch.price)?tf('char.missing',{n:ch.price-meta.bank}):'')+'</div></div>':'');
+    (ch.unlockMap&&!meta.chars[ch.id]?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+tf('char.unlockMapLong',{map:mapName(ch.unlockMap)})+'</div></div>':'')+(ch.need&&!meta.chars[ch.id]&&!charNeedMet(ch)?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+charNeedHint(ch)+'</div></div>':'')+(ch.price&&!meta.chars[ch.id]?'<div class="d-sec"><button type="button" class="primary" id="buyCharBtn" style="width:100%"'+(charNeedMet(ch)?'':' disabled')+'>'+(charNeedMet(ch)?tf('char.buy',{n:ch.price}):t('char.needFirst'))+'</button><div class="cds" style="font:italic 12.5px Georgia;color:'+(charNeedMet(ch)&&meta.bank<ch.price?'#c44832':'var(--mut)')+';margin-top:4px">'+tf('char.have',{n:meta.bank})+(charNeedMet(ch)&&(meta.bank<ch.price)?tf('char.missing',{n:ch.price-meta.bank}):'')+'</div></div>':'');
   dt.querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
   const sb=$('startCharBtn');sb.disabled=!meta.chars[ch.id];
   const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{
-    if(!canBuyChar(ch))return;
+    if(!canBuyChar(ch)){if(charNeedMet(ch)&&meta.bank<ch.price){shakeNo($('charOverlay').querySelector('.book')||$('charDetail'));SFX.play('skip')}return}
     const prevBank=meta.bank;
     meta.bank-=ch.price;meta.chars[ch.id]=1;
     if(!saveMeta()){
@@ -7312,7 +7316,7 @@ function renderShop(){
   const d=MDEF[selectedUp],lv=mlv(selectedUp),maxed=lv>=d.max,cost=maxed?0:mcost(selectedUp,lv),scopeOk=isGlobalUp(selectedUp)||!!meta.chars[shopChar],can=!maxed&&scopeOk&&meta.bank>=cost,E=MEFF[selectedUp];
   const dt=$('shopDetail');dt.style.animation='none';void dt.offsetWidth;dt.style.animation='';
   let rows='';
-  if(!d.sink){for(let l=1;l<=d.max;l++)rows+='<tr class="'+(l<=lv?'own':l===lv+1?'nxt':'')+'"><td>'+tf('level',{n:l})+(l<=lv?' ✓':'')+'</td><td>'+E(l)+'</td><td>'+tf('shop.coins',{n:mcost(selectedUp,l-1)})+'</td></tr>'}
+  if(!d.sink){for(let l=1;l<=d.max;l++){const cst=mcost(selectedUp,l-1),short=l===lv+1&&meta.bank<cst;rows+='<tr class="'+(l<=lv?'own':l===lv+1?'nxt':'')+'"><td>'+tf('level',{n:l})+(l<=lv?' ✓':'')+'</td><td>'+E(l)+'</td><td'+(short?' class="price-short"':'')+'>'+tf('shop.coins',{n:cst})+'</td></tr>'}}
   else if(!maxed){rows='<tr class="nxt"><td>'+tf('level',{n:lv+1})+'</td><td>'+E(lv+1)+'</td><td>'+tf('shop.coins',{n:cost})+'</td></tr>'}
   const buyLabel=maxed?t('shop.maxStar'):!scopeOk?t('shop.needUnlock'):can?tf('shop.buy',{n:cost}):tf('shop.missing',{n:cost-meta.bank});
   dt.innerHTML='<div class="d-top"><span class="d-ic"><img alt="" src="'+iconURL(d.icon)+'"></span><div><div class="pg-eyebrow">'+MCATS.find(c=>c[0]===d.cat)[1]+(isGlobalUp(selectedUp)?' · '+t('shop.globalTag'):'')+'</div><h2 class="d-name">'+d.name+'</h2></div></div>'+
@@ -7320,9 +7324,9 @@ function renderShop(){
     '<div class="d-lv">'+t('shop.levelBase')+' <b>'+lv+' / '+d.max+'</b>'+tpips(lv,d.max)+'</div>'+
     '<div class="d-eff"><div>'+t('shop.now')+'<b>'+(lv?E(lv):t('shop.notBought'))+'</b></div><div>'+t('shop.next')+'<b>'+(maxed?t('shop.max'):E(lv+1))+'</b></div></div>'+
     (rows?'<table class="d-tab">'+rows+'</table>':'')+
-    '<button class="buy" id="buyBtn" '+(can?'':'disabled')+'>'+buyLabel+'</button>';
+    '<button class="buy" id="buyBtn" '+((can||(!maxed&&scopeOk))?'':'disabled')+'>'+buyLabel+'</button>';
   $('buyBtn').addEventListener('click',()=>{
-    if(!can)return;
+    if(!can){if(!maxed&&scopeOk){shakeNo($('shopOverlay').querySelector('.book')||$('shopDetail'));SFX.play('skip');toast(t('shop.merchTitle')||t('book.shop.title'),t('shop.noCoins'))}return}
     if(!isGlobalUp(selectedUp)&&!meta.chars[shopChar])return;
     const prevBank=meta.bank,prevLv=getUpRaw(selectedUp,shopChar);
     meta.bank-=cost;setUpLv(selectedUp,prevLv+1,shopChar);
