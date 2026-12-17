@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 16/12/2026 - 23:46 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 16/12/2026 - 23:53 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -966,6 +966,19 @@ function sprite(rows,pal,emitAll){
 function mapSprite(s,fn){return{base:fn(s.base),em:s.em?fn(s.em):null,white:fn(s.white),w:0,h:0}}
 function flipSprite(s){const o=mapSprite(s,c=>{const n=mk(c.width,c.height),g=n.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return n});o.w=s.w;o.h=s.h;return o}
 function scaleSprite(s,k){const o=mapSprite(s,c=>{const n=mk(c.width*k,c.height*k),g=n.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,n.width,n.height);return n});o.w=s.w*k;o.h=s.h*k;return o}
+// Cache nearest-neighbor por factor entero (fusiones / redibujo).
+function scaleSpriteCached(s,k){k=k|0;if(k<=1)return s;if(!s._sc)s._sc={};return s._sc[k]||(s._sc[k]=scaleSprite(s,k))}
+// Redibujo de fusión: arte a resolución entera desde el sprite base (sin estirar blur).
+function rebuildFuseArt(e){
+  if(!e||!e.frames)return;
+  if(!e.baseFrames){e.baseFrames=e.frames;if(e.cloneL)e.baseCloneL=e.cloneL}
+  const px=Math.max(1,Math.round(e.fuseScale||1));
+  if(e.fuseArtPx===px&&e.frames===e._fuseFrames)return;
+  e.fuseArtPx=px;
+  e.frames=e._fuseFrames=e.baseFrames.map(f=>scaleSpriteCached(f,px));
+  if(e.baseCloneL)e.cloneL=e.baseCloneL.map(f=>scaleSpriteCached(f,px));
+}
+function fuseDrawScale(e){const px=e.fuseArtPx||1;return (e.fuseScale||1)/px}
 function tintSprite(s,col,a){const o=mapSprite(s,c=>{const n=mk(c.width,c.height),g=n.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a==null?.5:a;g.fillStyle=col;g.fillRect(0,0,n.width,n.height);g.globalCompositeOperation='source-over';g.globalAlpha=1;return n});o.w=s.w;o.h=s.h;return o}
 const sp=(rows,o,all)=>sprite(rows,o?Object.assign({},PAL,o):PAL,!!all);
 function drawSpr(s,x,y,v){v=v||1;if(v>1){const w=s.w*v,h=s.h*v;vc.drawImage(s.base,x-w/2,y-h/2,w,h);if(s.em)vc.drawImage(s.em,x-w/2,y-h/2,w,h)}else{vc.drawImage(s.base,x,y);if(s.em)vc.drawImage(s.em,x,y)}}
@@ -5084,8 +5097,10 @@ function fusePair(a,b){
   keep.dmg=(keep.dmg||0)+(eat.dmg||0);
   keep.sp=Math.max(keep.sp||0,eat.sp||0)*fuseSpeedMul();
   keep.r=Math.min(30,(keep.r||0)+(eat.r||0));
-  keep.fuseScale=Math.min(4.5,(keep.fuseScale||1)+(eat.fuseScale||1)*.85);
+  // Sin tope de escala: el arte se redibuja a píxeles enteros (rebuildFuseArt).
+  keep.fuseScale=(keep.fuseScale||1)+(eat.fuseScale||1)*.85;
   keep.fuseXp=(keep.fuseXp||1)+(eat.fuseXp||1);
+  rebuildFuseArt(keep);
   if(eat.boss||keep.boss)keep.boss=true;
   if(eat.climax||keep.climax)keep.climax=1;
   if(eat===finalBoss||keep===finalBoss)finalBoss=keep;
@@ -6085,13 +6100,13 @@ function render(){
   for(const e of enemies){
     let fr=e.frames[((e.t*e.K.anim)|0)&1];
     if(e.clone&&e.cloneL&&player&&e.x<player.x)fr=e.cloneL[((e.t*e.K.anim)|0)&1]||fr;
-    const m=e.K.mode;let bob;const fsc=e.fuseScale||1;
+    const m=e.K.mode;let bob;const fsc=fuseDrawScale(e),vis=e.fuseScale||1;
     if(m==='hop')bob=-Math.abs(Math.sin(e.t*7))*3;else if(m==='fly')bob=Math.sin(e.t*6)*1.5-4;else if(m==='float')bob=Math.sin(e.t*3)*1.5-3;else bob=(((e.t*e.K.anim)|0)&1)?-1:0;
     const x=Math.round(e.x-ox-fr.w*fsc/2),y=Math.round(e.y-oy-fr.h*fsc/2+bob);
     e.vis=!(x>W||y>H||x+fr.w*fsc<0||y+fr.h*fsc<0);if(!e.vis)continue;
     e.fr=fr;e.dx=x;e.dy=y;e.sy=e.y+fr.h*fsc/2;gList.push(e);
     const sh=e.boss||(e.fuseTier|0)>=2?SH.xl:e.r>=9||(e.fuseTier|0)>=1?SH.l:SH.m,air=m==='fly'||m==='float'?3:0;
-    const sw=sh.width*vs*Math.min(1.4,fsc),shh=sh.height*vs*Math.min(1.4,fsc);vc.drawImage(sh,Math.round(e.x-ox-sw/2),Math.round(e.y-oy+fr.h*fsc/2-shh+1+air),sw,shh);
+    const sw=sh.width*vs*Math.min(2.2,vis),shh=sh.height*vs*Math.min(2.2,vis);vc.drawImage(sh,Math.round(e.x-ox-sw/2),Math.round(e.y-oy+fr.h*fsc/2-shh+1+air),sw,shh);
   }
   for(const p of gProps){p.sy=p.sk!=null?p.sk:p.y;gList.push(p);if(p.ptype==='wall')continue;const sh=p.sh?SH[p.sh]:p.ptype==='pine'?SH.p:SH.m;vc.drawImage(sh,Math.round(p.x-ox-sh.width/2),Math.round(p.y-oy-sh.height+2))}
   const spr2=CHARS.find(c=>c.id===selectedChar);const hs=spr2.sprite[0];vc.drawImage(SH.m,Math.round(player.x-ox-SH.m.width/2),Math.round(player.y-oy+hs.h/2-SH.m.height+1));
@@ -6103,9 +6118,9 @@ function render(){
     if(o===player)drawPlayer(ox,oy);
     else if(o.ptype){const s=o.spr;o.dx=Math.round(o.x-ox-s.w/2);o.dy=Math.round(o.y-oy-s.h+1);vc.drawImage(s.base,o.dx,o.dy)}
     else if(o.brk)vc.drawImage(o.flash>0?o.spr.white:o.spr.base,o.dx+(o.flash>0?(Math.random()*3|0)-1:0),o.dy);
-    else{const fsc=o.fuseScale||1,fw=o.fr.w*vs*fsc,fh=o.fr.h*vs*fsc,dx=Math.round(o.x-ox-fw/2),dy=o.dy;if(o.K&&(o.K.elite||o.K.jefe||o.fuseTier)){vc.fillStyle=o.fuseTier>=2?'#ff5a3a':o.K.jefe?'#ff5a3a':o.fuseTier?'#c49aff':'#ffd45a';vc.fillRect(dx-1,dy-3,fw+2,2)}if(o.prey){vc.fillStyle='#ff9a3a';vc.fillRect(dx+(fw>>1)-2,dy-6,4,4);vc.fillRect(dx-1,dy-3,fw+2,2)}
+    else{const fsc=fuseDrawScale(o),fw=o.fr.w*vs*fsc,fh=o.fr.h*vs*fsc,dx=Math.round(o.x-ox-fw/2),dy=o.dy;if(o.K&&(o.K.elite||o.K.jefe||o.fuseTier)){vc.fillStyle=o.fuseTier>=2?'#ff5a3a':o.K.jefe?'#ff5a3a':o.fuseTier?'#c49aff':'#ffd45a';vc.fillRect(dx-1,dy-3,fw+2,2)}if(o.prey){vc.fillStyle='#ff9a3a';vc.fillRect(dx+(fw>>1)-2,dy-6,4,4);vc.fillRect(dx-1,dy-3,fw+2,2)}
       if((o.fuseAcc||0)>.18||(o.fuseFlash||0)>0){const cx=Math.round(o.x-ox),cy=Math.round(o.y-oy),pulse=o.fuseFlash>0?Math.min(1,o.fuseFlash):Math.min(1,o.fuseAcc),R=Math.round(10+fw*.32+(o.fuseFlash>0?18*pulse:o.fuseAcc*14));vc.globalAlpha=.2+pulse*.45;vc.fillStyle=o.fuseFlash>0?'#fff6cf':'#c49aff';for(let i=0;i<22;i++){const a=i/22*TAU+clock*5;vc.fillRect(Math.round(cx+Math.cos(a)*R),Math.round(cy+Math.sin(a)*R*.72),2,2)}vc.globalAlpha=1}
-      vc.drawImage((o.flash>0||o.fuseFlash>0)?o.fr.white:o.fr.base,dx,dy,fw,fh)}
+      vc.imageSmoothingEnabled=false;vc.drawImage((o.flash>0||o.fuseFlash>0)?o.fr.white:o.fr.base,dx,dy,fw,fh)}
   }
   for(const q of eshots){const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x<-4||x>W+4||y<-4||y>H+4)continue;vc.fillStyle=q.col;vc.fillRect(x-1,y-1,3,3);vc.fillStyle='#fff';vc.fillRect(x,y,1,1)}
   drawFog(ox,oy);
