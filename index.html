@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 17/12/2026 - 17:22 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 17/12/2026 - 17:23 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3255,8 +3255,9 @@ const CHARS=[
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
-let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,coinPop=0;
+let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,coinPop=0,streakT=0,streakS='';
 function bumpHitStop(s){if(typeof CFG!=='undefined'&&CFG&&CFG.shake===false)return;hitStop=Math.max(hitStop,s||.05)}
+function showStreak(s){streakS=String(s||'');streakT=1.35}
 function rollCoins(dt){
   if(coinVis===coins)return;
   const d=coins-coinVis,step=Math.max(1,Math.ceil(Math.abs(d)*Math.min(1,(dt||.016)/.4)));
@@ -4451,13 +4452,14 @@ const comboMul=()=>1+Math.min(.35,combo*.005);
 function startFever(sec){
   if(sec<=0||state!=='playing'||!player)return;
   const was=feverT>0;feverT=Math.max(feverT,sec);
-  if(!was){toast(t('flow.feverT'),t('flow.feverD'));SFX.play('levelup')}
+  if(!was){toast(t('flow.feverT'),t('flow.feverD'));SFX.play('levelup');showStreak(t('flow.feverT'))}
   for(let i=0;i<12;i++){const a=i/12*TAU;addP(player.x,player.y,Math.cos(a)*95,Math.sin(a)*95,.3,i%2?'#ffcf5a':'#5ff0c8',0,1)}
 }
 function comboKill(){
   combo++;comboT=4;if(combo>comboBest)comboBest=combo;
   const mile=combo===10||combo===25||combo===50||combo===75||combo===100||(combo>100&&combo%25===0);
   if(!mile)return;
+  showStreak(String(combo));
   toast(t('combo.name'),tf('combo.up',{n:combo,p:Math.round((comboMul()-1)*100)}));SFX.play('pick');
   if(combo===10||combo===50||combo===100||combo%50===0){addCoins(5+Math.min(10,combo>>2));startFever(combo>=100?12:8)}
 }
@@ -5842,7 +5844,7 @@ function updateFx(dt){
   numbers=compact(numbers,n=>n.life>0);
   for(const f of fireflies){f.t+=dt;f.fade=Math.min(1,f.fade+dt*.7);f.x+=Math.cos(f.t*.8+f.s*5)*7*dt;f.y+=Math.sin(f.t*1.1+f.s*3)*6*dt;if(Math.abs(f.x-player.x)>W/2+30||Math.abs(f.y-player.y)>H/2+30)Object.assign(f,newFly())}
   if(toastClock>0){toastClock-=dt;if(toastClock<=0)TOAST.classList.remove('show')}
-  rollCoins(dt);if(coinPop>0)coinPop=Math.max(0,coinPop-dt);
+  rollCoins(dt);if(coinPop>0)coinPop=Math.max(0,coinPop-dt);if(streakT>0)streakT=Math.max(0,streakT-dt);
 }
 function hurtPlayer(d,opt){
   opt=opt||{};
@@ -6070,6 +6072,9 @@ function drawHUD(){
   text(cs,rx,cy2,F.gold,1);
   const bx0=22,by=H-8,bw=W-bx0-7;frame(bx0,by,bw,3);fillBar(bx0,by,bw,3,xp/xpNeed,'#c4fff2','#3fd3b4','#1b8a76','#0c1d1c',0);
   diamond(10,H-10,8,lvlFlash>0);text(String(level),10,H-12,F.hud,.5);
+  if(streakT>0&&streakS){const letters=streakS.split(''),a=streakT/1.35,cx=W/2,cy=Math.round(H*.38);vc.globalAlpha=Math.min(1,a*2.2);const sets=[F.crit,F.heal,F.gold,F.big];
+    for(let i=0;i<letters.length;i++){const u=i-(letters.length-1)/2;text(letters[i],cx+u*7,cy-Math.abs(u)*1.4,a<.38?F.gold:sets[i%4],.5)}
+    vc.globalAlpha=1}
 }
 /* ===== Diagnóstico temporal de rendimiento: panel FPS/frame/entidades (toggle con botón FPS) ===== */
 const FPS_HUD=$('fpsHud');
