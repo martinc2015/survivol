@@ -3255,7 +3255,7 @@ const CHARS=[
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
-let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,coinPop=0,streakT=0,streakS='',booms=[];
+let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,coinPop=0,streakT=0,streakS='',booms=[],slowMo=0,doomT=0;
 function bumpHitStop(s){if(typeof CFG!=='undefined'&&CFG&&CFG.shake===false)return;hitStop=Math.max(hitStop,s||.05)}
 function showStreak(s){streakS=String(s||'');streakT=1.35}
 function boomFlash(x,y,r){booms.push({x,y,r:r||80,t:.18});if(booms.length>14)booms.shift()}
@@ -3526,7 +3526,7 @@ function resize(){
 function makeVig(rgb,a){const VW=W+1,VH=H+1,c=mk(VW,VH),g=c.getContext('2d'),r=Math.hypot(VW,VH)/2,gr=g.createRadialGradient(VW/2,VH/2,r*.35,VW/2,VH/2,r);gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(1,`rgba(${rgb},${a})`);g.fillStyle=gr;g.fillRect(0,0,VW,VH);return c}
 
 function resetGame(){
-  run={dmg:0,boss:0,jefes:0,brk:0,combo:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;climaxLeft=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;coinVis=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;
+  run={dmg:0,boss:0,jefes:0,brk:0,combo:0};runRec=false;bankedPart=0;finalBoss=null;winT=0;climaxLeft=0;wx=null;wxNext=rand(60,90);wxLast='';wxNeutral();lastNew=[];lastAch=[];lastChar='';elapsed=0;kills=0;coins=0;coinVis=0;level=1;xp=0;xpNeed=xpFor(1);spawnAcc=0;shake=0;hurtFlash=0;lvlFlash=0;hitStop=0;slowMo=0;doomT=0;
   pendLv=0;pendChest=0;rerollCost=2;choice=null;runLog=[];
   const ch=CHARS.find(c=>c.id===selectedChar);
   eshots=[];resetExtras();resetExtras2();pickRoster();chunks.clear();BKC.clear();SPC.clear();PWM.clear();brks=[];brkMap=new Map();brkDead=new Set();brkT=0;
@@ -5197,7 +5197,7 @@ function kill(e){
     climaxLeft=Math.max(0,climaxLeft-1);
     if(climaxLeft<=0&&winT<=0){const bonus=Math.max(8,Math.round(40*COIN_RATE*mapCoinMul()));coins+=bonus;actualizarContadorMonedas();depositarMonedasPendientes();toast(t('wave.lastWin'),t('wave.lastWinD')+' · +'+bonus);winT=2.4;player.inv=Math.max(player.inv,4);SFX.play('win')}
   }else if(K.final){
-    meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+5,e.y,K.xp,1);dropGem(e.x-5,e.y,K.xp,1);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));player.inv=Math.max(player.inv,8);
+    meta.bk[e.kind]=(meta.bk[e.kind]|0)+1;run.jefes++;dropGem(e.x,e.y,K.xp,1);dropGem(e.x+5,e.y,K.xp,1);dropGem(e.x-5,e.y,K.xp,1);const bn=Math.max(1,Math.round(K.bonus*COIN_RATE*MM.luck*mapCoinMul()));coins+=bn;actualizarContadorMonedas();depositarMonedasPendientes();shake=Math.max(shake,10);slowMo=Math.max(slowMo,.8);toast(t('toast.finalKilled'),tf('toast.finalCoins',{name:K.name,n:bn}));player.inv=Math.max(player.inv,8);
     for(const o of enemies)if(o!==e&&!o.dead&&!o.brk){o.dead=true;for(let i=0;i<4;i++)addP(o.x,o.y,rand(-30,30),rand(-34,-4),.5,o.K.col[0],40,1)}
     if(modOn('sinfin')||selectedDiff!=='dificil'||!DR().climax){winT=2.4;player.inv=Math.max(player.inv,4)}
     else spawnFinalClimax();
@@ -5871,7 +5871,7 @@ function hurtPlayer(d,opt){
   if(player.hp<=0){
     if(reviveLeft>0){reviveLeft--;player.hp=Math.ceil(player.maxHp*.5);player.inv=2.5;hurtFlash=0;SFX.play('heal');toast(t('toast.revive'),t('toast.reviveDesc'));
       rings.push({t:0,dur:.5,R:90,dmg:0,kb:160,hits:new Set(),color:'mint',cur:0,x:player.x,y:player.y,follow:true});return}
-    player.hp=0;finish(false)}
+    player.hp=0;slowMo=.7;doomT=.55;player.inv=Math.max(player.inv,1.4);return}
 }
 
 /* ---------- Bucle ---------- */
@@ -7114,6 +7114,8 @@ function loop(now){
   // Nunca negativo: al reanudar desde un clic, "last" puede quedar apenas por delante del sello del cuadro.
   const raw=(now-last)/1000||0;let dt=clamp(raw,0,.066);last=now;clock+=dt;
   noteFps(raw*1000);
+  if(doomT>0){doomT-=dt;if(doomT<=0&&state==='playing'){doomT=0;finish(false)}}
+  if(slowMo>0){slowMo=Math.max(0,slowMo-dt);if(state==='playing')dt*=.5}
   if(hitStop>0&&state==='playing'){const eat=Math.min(hitStop,dt);hitStop-=eat;dt-=eat}
   if(state==='playing'){if(dt>.034){update(dt/2);if(state==='playing')update(dt/2)}else if(dt>0)update(dt)}else if(state!=='paused'&&state!=='levelup')updateFx(dt);
   SFX.music.update(musicLevel(),state==='paused'?.35:state==='levelup'?.6:1,state==='paused'||state==='won'||state==='gameover');
