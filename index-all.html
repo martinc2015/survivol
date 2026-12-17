@@ -3255,9 +3255,10 @@ const CHARS=[
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
-let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,coinPop=0,streakT=0,streakS='';
+let spawnAcc=0,shake=0,hurtFlash=0,lvlFlash=0,toastClock=0,hitStop=0,coinVis=0,coinPop=0,streakT=0,streakS='',booms=[];
 function bumpHitStop(s){if(typeof CFG!=='undefined'&&CFG&&CFG.shake===false)return;hitStop=Math.max(hitStop,s||.05)}
 function showStreak(s){streakS=String(s||'');streakT=1.35}
+function boomFlash(x,y,r){booms.push({x,y,r:r||80,t:.18});if(booms.length>14)booms.shift()}
 function rollCoins(dt){
   if(coinVis===coins)return;
   const d=coins-coinVis,step=Math.max(1,Math.ceil(Math.abs(d)*Math.min(1,(dt||.016)/.4)));
@@ -5167,7 +5168,7 @@ function damageEnemy(e,dmg,kx,ky,opt){
 function kill(e){
   if(e.brk){breakBrk(e);return}
   if(e.prey||e.id===preyId)preyReward(e);
-  e.dead=true;kills++;noteKillDrought();mqProg('kill');if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();dropRemain(e);if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;if(e.boss||(K&&(K.jefe||K.final)))bumpHitStop(.08);SFX.play(e.boss?'bossKill':'kill');
+  e.dead=true;kills++;noteKillDrought();mqProg('kill');if(e.kind==='guardian')run.boss++;const K=e.K,n=e.boss?40:7;deathTrait(e);relicKill();dropRemain(e);if(!e.kid)meta.seen[e.kind]=(meta.seen[e.kind]|0)+1;if(e.boss||(K&&(K.jefe||K.final))){bumpHitStop(.08);boomFlash(e.x,e.y,e.boss?130:90)}SFX.play(e.boss?'bossKill':'kill');
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(20,70);addP(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s-12,rand(.25,.5),K.col[i%3],60,e.boss?2:1)}
   for(let i=0;i<(e.boss?14:2);i++)addP(e.x+rand(-3,3),e.y+rand(-3,3),rand(-6,6),rand(-30,-14),rand(.4,.8),'#b9fff0',-10,1);
   if(e.climax){
@@ -5463,7 +5464,7 @@ function strike(x,y,rad,dmg){
   query(x,y,rad,e=>{const dx=e.x-x,dy=e.y-y,rr=rad+e.r;if(dx*dx+dy*dy<rr*rr)damageEnemy(e,dmg*stats.dmg,0,0)});
   const pts=[],px=x+rand(-14,14),py=player.y-H/2-10,steps=Math.max(4,Math.round((y-py)/9));pts.push(px,py);
   for(let i=1;i<steps;i++){const k=i/steps;pts.push(px+(x-px)*k+rand(-5,5),py+(y-py)*k)}pts.push(x,y);
-  bolts.push({x,y,t:0,dur:.24,pts,rad});SFX.play('thunder');
+  bolts.push({x,y,t:0,dur:.24,pts,rad});SFX.play('thunder');boomFlash(x,y,rad*2.2);
   for(let i=0;i<8;i++)addP(x,y,rand(-50,50),rand(-60,10),rand(.2,.4),i%2?'#62e4ff':'#d4fbff',60,1);
 }
 function explode(x,y,rad,dmg,color){
@@ -5471,7 +5472,7 @@ function explode(x,y,rad,dmg,color){
   if(FP.fireRad&&color==='fire')rad*=FP.fireRad;
   if(FP.burnMul&&color==='fire')dmg*=FP.burnMul;
   if(FP.boomHeal&&player&&Math.hypot(player.x-x,player.y-y)<rad+40)heal(Math.max(1,Math.round(player.maxHp*FP.boomHeal)));
-  rings.push({t:0,dur:.25,R:rad,dmg,kb:40,hits:new Set(),color:color||'violet',cur:0,x,y,follow:false});SFX.play('boom');
+  rings.push({t:0,dur:.25,R:rad,dmg,kb:40,hits:new Set(),color:color||'violet',cur:0,x,y,follow:false});SFX.play('boom');boomFlash(x,y,rad*1.6);
   for(let i=0;i<6;i++)addP(x,y,rand(-50,50),rand(-50,50),rand(.2,.35),i%2?'#c49aff':'#f1ddff',0,1);
 }
 const FIRE={
@@ -5819,6 +5820,7 @@ function updateFx(dt){
   for(const f of fireflies){f.t+=dt;f.fade=Math.min(1,f.fade+dt*.7);f.x+=Math.cos(f.t*.8+f.s*5)*7*dt;f.y+=Math.sin(f.t*1.1+f.s*3)*6*dt;if(Math.abs(f.x-player.x)>W/2+30||Math.abs(f.y-player.y)>H/2+30)Object.assign(f,newFly())}
   if(toastClock>0){toastClock-=dt;if(toastClock<=0)TOAST.classList.remove('show')}
   rollCoins(dt);if(coinPop>0)coinPop=Math.max(0,coinPop-dt);if(streakT>0)streakT=Math.max(0,streakT-dt);
+  if(booms.length){for(const b of booms)b.t-=dt;booms=booms.filter(b=>b.t>0)}
 }
 function hurtPlayer(d,opt){
   opt=opt||{};
@@ -6129,6 +6131,7 @@ function render(){
   {const MP=curMap();if(MP.tintA){vc.globalAlpha=MP.tintA;vc.fillStyle=MP.tint;vc.fillRect(0,0,W+1,H+1);vc.globalAlpha=1}}
   // Luces que atraviesan la noche
   const flick=1+Math.sin(clock*11)*.035+Math.sin(clock*6.1)*.03,lx=player.x+5*player.face-ox,ly=player.y+3-oy;gLights.length=0;addLight(lx,ly,(140+charForm*18+formBurst*90+(FP.lightR||0))*flick*WX.light,1+(formBurst>.2?.4:0));
+  for(const b of booms)addLight(b.x-ox,b.y-oy,b.r*(.35+b.t/.18),1.35);
   for(const p of gProps)if(p.light)addLight(p.x+p.lx-ox,p.y+p.ly-oy,p.light*(p.ptype==='shrine'?flick:1),p.li);
   for(const q of gGlows)addLight(q.x-ox,q.y-oy,20,.4);
   {let sc=0;for(const q of eshots){if(sc++>30)break;addLight(q.x-ox,q.y-oy,12,.5)}}
