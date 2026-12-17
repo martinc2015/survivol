@@ -420,7 +420,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.371 | Publicado: 16/12/2026 - 22:59 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.371 | Publicado: 16/12/2026 - 23:07 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3792,10 +3792,13 @@ function formNameAt(tier,id){
 function charDisplayName(){return formNameAt(charForm)}
 function choiceLevel(){return Math.max(1,level-(pendLv|0)+1)}
 function canOfferForm(chest){
+  // Evos en cadena: el hito i solo ofrece la forma i+1 si ya tenés exactamente i.
+  // Si te salteás la 1ª en el lv 20, en el 40 no aparece la 2ª (ni se “recupera” la 1ª).
   if(chest||!player||charForm>=formCap())return false;
   const lv=choiceLevel();
   if(formSeenLv.has(lv))return false;
-  return formMilestones().indexOf(lv)>=0;
+  const i=formMilestones().indexOf(lv);
+  return i>=0&&charForm===i;
 }
 function markFormMilestone(){
   if(!choice||choice.chest)return;
@@ -3809,6 +3812,9 @@ function buildFormSprites(){
 }
 function ascendChar(){
   if(!player||charForm>=formCap())return;
+  // Seguridad: nunca saltar tiers aunque una carta llegue mal armada.
+  const i=formMilestones().indexOf(choiceLevel());
+  if(i>=0&&charForm!==i)return;
   charForm++;formFlash=1.35;formBurst=1;lvlFlash=1;shake=Math.max(shake,7);
   player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.85);
   // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
