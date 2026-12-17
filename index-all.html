@@ -3199,16 +3199,16 @@ let musicPlaying=false;
 let selectedChar='farolera';
 const CHARS=[
  {id:'farolera',name:'La Farolera',sprite:NEWCH.farolera.f,spritel:NEWCH.farolera.l,hp:17,speedMul:1.0,fireRateMul:0.92,weapon:'spark',bonus:{sparkDmg:1.05},desc:'La protagonista original. Equilibrada y versátil.',lore:'Guardiana del último farol del bosque. Mientras su luz siga encendida, las sombras no se atreven a acercarse demasiado.',skill:'Farol certero: +5% de daño de las chispas.',threat:1},
- {id:'rastreador',name:'Garrick, el Rastreador',sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.06,fireRateMul:0.95,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
- {id:'guardian',name:'Conde Valerian, el Vampiro',sprite:NEWCH.guardian.f,spritel:NEWCH.guardian.l,hp:20,speedMul:1.08,fireRateMul:0.82,weapon:'pulse',bonus:{hp:5,regen:.25},desc:'Cazador veloz. Rápido pero dispara menos.',lore:'Un noble nocturno que pactó con la noche. Se mueve ligero y su pulso de luz hiere a los enemigos y se alimenta de ellos.',skill:'Sed de sangre: +5 HP máx y +2,5 de regeneración.',threat:1},
- {id:'elfa',name:'Elowen, la Arquera',price:100,sprite:NEWCH.elfa.f,spritel:NEWCH.elfa.l,hp:14,speedMul:1.12,fireRateMul:1.0,weapon:'arco',bonus:{},desc:'Arquera ágil. Dispara abanicos de flechas.',lore:'Criada entre los árboles más antiguos, Elowen no falla un tiro. Sus flechas cantan al cruzar el aire y rara vez se detienen en el primer enemigo.',skill:'Ojo de halcón: se mueve un 12% más rápido.',threat:1.05},
- {id:'maga',name:'Morgana, la Hechicera',price:150,sprite:NEWCH.maga.f,spritel:NEWCH.maga.l,hp:14,speedMul:.95,fireRateMul:.9,weapon:'fuego',bonus:{},desc:'Frágil pero explosiva. Bolas de fuego en área.',lore:'Morgana aprendió que la luz no siempre alcanza: a veces hay que prender fuego a la oscuridad. Sus conjuros arrasan zonas enteras.',skill:'Pirómana: sus explosiones queman en área.',threat:1.05},
- {id:'caballero',name:'Sir Percival, el Caballero',price:200,sprite:NEWCH.caballero.f,spritel:NEWCH.caballero.l,hp:34,speedMul:.88,fireRateMul:1.0,weapon:'espada',bonus:{},desc:'Resistente. Pelea cuerpo a cuerpo en área.',lore:'Un caballero que juró proteger el último camino del bosque. Su armadura es pesada, pero cada tajo de su espada limpia a quien se le acerque.',skill:'Armadura pesada: vida muy alta, pero más lento.',threat:1.14},
- {id:'druida',name:'Rowan, la Druida',price:250,sprite:NEWCH.druida.f,spritel:NEWCH.druida.l,hp:24,speedMul:1.0,fireRateMul:1.0,weapon:'zarza',bonus:{regen:.6},desc:'Controla el terreno con zarzas espinosas.',lore:'Rowan habla con las raíces y las raíces responden. Donde ella señala, la tierra se cubre de espinas hambrientas.',skill:'Savia viva: +6 de regeneración.',threat:1.1},
- {id:'clerica',name:'Hermana Serafina, la Clériga',price:300,sprite:NEWCH.clerica.f,spritel:NEWCH.clerica.l,hp:18,speedMul:.95,fireRateMul:1.0,weapon:'luz',bonus:{regen:.2},desc:'Haces de luz sagrada que atraviesan todo.',lore:'Hermana Serafina cree que la luz es una promesa. Sus rayos perforan las sombras en línea recta y sin piedad.',skill:'Bendición: +2 de regeneración.',threat:1.02},
- {id:'nigromante',name:'Malakar, el Nigromante',price:400,sprite:NEWCH.nigromante.f,spritel:NEWCH.nigromante.l,hp:16,speedMul:.95,fireRateMul:1.0,weapon:'craneo',bonus:{},desc:'Cráneos que persiguen a sus presas.',lore:'Malakar le devolvió el aliento a las calaveras del bosque. Ahora lo siguen, y cazan por él.',skill:'Pacto de huesos: sus cráneos persiguen enemigos.',threat:1.04},
- {id:'alquimista',name:'Paracelso, el Alquimista',price:500,sprite:NEWCH.alquimista.f,spritel:NEWCH.alquimista.l,hp:15,speedMul:1.0,fireRateMul:1.0,weapon:'frasco',bonus:{},desc:'Frascos explosivos y charcos tóxicos.',lore:'Paracelso mezcla lo que no debe mezclarse. A veces explota en su cara, pero casi siempre en la de los demás.',skill:'Mezcla inestable: sus frascos dejan veneno.',threat:1.04},
- {id:'sepulcraria',name:'Morwen, la Sepulcraria',price:650,sprite:NEWCH.sepulcraria.f,spritel:NEWCH.sepulcraria.l,hp:15,speedMul:1.02,fireRateMul:1.0,weapon:'rito',bonus:{},desc:'Premium · Revive muertos que pelean por ella.',lore:'Morwen no lanza cráneos: abre fosas. Donde cae un enemigo, ella siembra un resto; donde siembra, nace un aliado que muerde por ella.',skill:'Cortejo sepulcral: restos de kills se levantan como aliados (arma nativa Premium).',threat:1.06,premium:1}
+ {id:'rastreador',name:'Garrick, el Rastreador',price:50,need:{type:'time',map:'bosque',diff:'normal',sec:180},sprite:NEWCH.rastreador.f,spritel:NEWCH.rastreador.l,hp:20,speedMul:1.06,fireRateMul:0.95,weapon:'dagger',bonus:{},desc:'Ágil en corto. Dagas y un esquive para abrir hueco.',lore:'Cazador solitario que conoce cada sendero del bosque. Sus dagas de luz nunca pierden a su presa.',skill:'Paso entre sombras: esquive corto para escapar del rodeo.',threat:1.02},
+ {id:'guardian',name:'Conde Valerian, el Vampiro',price:80,need:{type:'time',map:'bosque',diff:'normal',sec:300},sprite:NEWCH.guardian.f,spritel:NEWCH.guardian.l,hp:20,speedMul:1.08,fireRateMul:0.82,weapon:'pulse',bonus:{hp:5,regen:.25},desc:'Cazador veloz. Rápido pero dispara menos.',lore:'Un noble nocturno que pactó con la noche. Se mueve ligero y su pulso de luz hiere a los enemigos y se alimenta de ellos.',skill:'Sed de sangre: +5 HP máx y +2,5 de regeneración.',threat:1},
+ {id:'elfa',name:'Elowen, la Arquera',price:100,need:{type:'time',map:'bosque',diff:'normal',sec:300},sprite:NEWCH.elfa.f,spritel:NEWCH.elfa.l,hp:14,speedMul:1.12,fireRateMul:1.0,weapon:'arco',bonus:{},desc:'Arquera ágil. Dispara abanicos de flechas.',lore:'Criada entre los árboles más antiguos, Elowen no falla un tiro. Sus flechas cantan al cruzar el aire y rara vez se detienen en el primer enemigo.',skill:'Ojo de halcón: se mueve un 12% más rápido.',threat:1.05},
+ {id:'maga',name:'Morgana, la Hechicera',price:150,need:{type:'win',map:'bosque',diff:'normal'},sprite:NEWCH.maga.f,spritel:NEWCH.maga.l,hp:14,speedMul:.95,fireRateMul:.9,weapon:'fuego',bonus:{},desc:'Frágil pero explosiva. Bolas de fuego en área.',lore:'Morgana aprendió que la luz no siempre alcanza: a veces hay que prender fuego a la oscuridad. Sus conjuros arrasan zonas enteras.',skill:'Pirómana: sus explosiones queman en área.',threat:1.05},
+ {id:'caballero',name:'Sir Percival, el Caballero',price:200,need:{type:'win',map:'desierto',diff:'normal'},sprite:NEWCH.caballero.f,spritel:NEWCH.caballero.l,hp:34,speedMul:.88,fireRateMul:1.0,weapon:'espada',bonus:{},desc:'Resistente. Pelea cuerpo a cuerpo en área.',lore:'Un caballero que juró proteger el último camino del bosque. Su armadura es pesada, pero cada tajo de su espada limpia a quien se le acerque.',skill:'Armadura pesada: vida muy alta, pero más lento.',threat:1.14},
+ {id:'druida',name:'Rowan, la Druida',price:250,need:{type:'win',map:'selva',diff:'normal'},sprite:NEWCH.druida.f,spritel:NEWCH.druida.l,hp:24,speedMul:1.0,fireRateMul:1.0,weapon:'zarza',bonus:{regen:.6},desc:'Controla el terreno con zarzas espinosas.',lore:'Rowan habla con las raíces y las raíces responden. Donde ella señala, la tierra se cubre de espinas hambrientas.',skill:'Savia viva: +6 de regeneración.',threat:1.1},
+ {id:'clerica',name:'Hermana Serafina, la Clériga',price:300,need:{type:'chars',n:4},sprite:NEWCH.clerica.f,spritel:NEWCH.clerica.l,hp:18,speedMul:.95,fireRateMul:1.0,weapon:'luz',bonus:{regen:.2},desc:'Haces de luz sagrada que atraviesan todo.',lore:'Hermana Serafina cree que la luz es una promesa. Sus rayos perforan las sombras en línea recta y sin piedad.',skill:'Bendición: +2 de regeneración.',threat:1.02},
+ {id:'nigromante',name:'Malakar, el Nigromante',price:400,need:{type:'win',map:'frondoso',diff:'media'},sprite:NEWCH.nigromante.f,spritel:NEWCH.nigromante.l,hp:16,speedMul:.95,fireRateMul:1.0,weapon:'craneo',bonus:{},desc:'Cráneos que persiguen a sus presas.',lore:'Malakar le devolvió el aliento a las calaveras del bosque. Ahora lo siguen, y cazan por él.',skill:'Pacto de huesos: sus cráneos persiguen enemigos.',threat:1.04},
+ {id:'alquimista',name:'Paracelso, el Alquimista',price:500,need:{type:'wins',diff:'media',n:2},sprite:NEWCH.alquimista.f,spritel:NEWCH.alquimista.l,hp:15,speedMul:1.0,fireRateMul:1.0,weapon:'frasco',bonus:{},desc:'Frascos explosivos y charcos tóxicos.',lore:'Paracelso mezcla lo que no debe mezclarse. A veces explota en su cara, pero casi siempre en la de los demás.',skill:'Mezcla inestable: sus frascos dejan veneno.',threat:1.04},
+ {id:'sepulcraria',name:'Morwen, la Sepulcraria',price:650,need:{type:'chars',n:8},sprite:NEWCH.sepulcraria.f,spritel:NEWCH.sepulcraria.l,hp:15,speedMul:1.02,fireRateMul:1.0,weapon:'rito',bonus:{},desc:'Premium · Revive muertos que pelean por ella.',lore:'Morwen no lanza cráneos: abre fosas. Donde cae un enemigo, ella siembra un resto; donde siembra, nace un aliado que muerde por ella.',skill:'Cortejo sepulcral: restos de kills se levantan como aliados (arma nativa Premium).',threat:1.06,premium:1}
 ];
 let player,enemies,bullets,rings,pickups,particles,numbers,fireflies,events,patches=[],lobs=[];
 let run={dmg:0,boss:0,jefes:0,brk:0},kills,coins,level,xp,xpNeed,stats,gear,bolts,strikes,pendLv,pendChest,rerollCost,choice;
@@ -3271,7 +3271,7 @@ const MDEF={
   // Sink endgame: coste alto, no cuenta en metaInvest; bonus suave de monedas/XP.
   ofrenda_farol:{cat:'ofr',name:'Ofrenda al farol',icon:'oil',max:40,base:3500,sink:1,desc:'Favor del bosque. +0,5% monedas y +0,5% XP por nivel (máx +20%). La noche te mira un poco más'}
 };
-const freshMeta=()=>({chars:{farolera:1,rastreador:1,guardian:1},bank:0,ups:{},charUps:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
+const freshMeta=()=>({chars:{farolera:1},bank:0,ups:{},charUps:{},wins:{},best:{},found:{},ach:{},ms:{},bd:{},bk:{},seen:{},mods:{},endless:{},titles:{},dailyDone:'',stats:{relics:0,poi:0,games:0,kills:0,boss:0,jefes:0,brk:0,coins:0,maxLv:0}});
 let meta=freshMeta();
 try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m&&typeof m.bank==='number'){meta.bank=Math.max(0,Math.floor(m.bank));meta.ups=m.ups&&typeof m.ups==='object'?m.ups:{};meta.wins=m.wins&&typeof m.wins==='object'?m.wins:{};meta.best=m.best&&typeof m.best==='object'?m.best:{};meta.found=m.found&&typeof m.found==='object'?m.found:{};meta.ach=m.ach&&typeof m.ach==='object'?m.ach:{};meta.ms=m.ms&&typeof m.ms==='object'?m.ms:{};meta.bd=m.bd&&typeof m.bd==='object'?m.bd:{};meta.bk=m.bk&&typeof m.bk==='object'?m.bk:{};meta.seen=m.seen&&typeof m.seen==='object'?m.seen:{};meta.mods=m.mods&&typeof m.mods==='object'?m.mods:{};meta.endless=m.endless&&typeof m.endless==='object'?m.endless:{};meta.titles=m.titles&&typeof m.titles==='object'?m.titles:{};meta.dailyDone=typeof m.dailyDone==='string'?m.dailyDone:'';meta.dq=m.dq&&typeof m.dq==='object'?m.dq:null;if(m.stats&&typeof m.stats==='object')Object.assign(meta.stats,m.stats);if(m.chars&&typeof m.chars==='object')Object.assign(meta.chars,m.chars)}}catch(err){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));return true}catch(err){console.warn('saveMeta failed',err);return false}};
@@ -6718,6 +6718,29 @@ function accountDiffHint(did){
   if(did==='dificil')return t('diff.lockHard');
   return '';
 }
+function unlockedCharCount(){let n=0;for(const c of CHARS)if(meta.chars[c.id])n++;return n}
+function mapsTouchedCount(){let n=0;for(const m of MAPS)if(meta.best[m.id]!=null)n++;return n}
+function charNeedMet(ch){
+  if(!ch||!ch.need)return true;
+  const n=ch.need;
+  if(n.type==='win')return hasWon(n.map,n.diff||'normal');
+  if(n.type==='time')return (meta.bd[wonKey(n.map,n.diff||'normal')]|0)>=(n.sec|0);
+  if(n.type==='wins')return countWinsOn(n.diff||'normal')>=(n.n|0);
+  if(n.type==='chars')return unlockedCharCount()>=(n.n|0);
+  if(n.type==='mediaPlus')return clearedMediaPlus(n.map);
+  return true;
+}
+function charNeedHint(ch){
+  if(!ch||!ch.need)return '';
+  const n=ch.need;
+  if(n.type==='win')return tf('char.needWin',{map:mapName(n.map),diff:(DIFFS.find(d=>d.id===(n.diff||'normal'))||{}).name||n.diff});
+  if(n.type==='time')return tf('char.needTime',{map:mapName(n.map),t:fmt(n.sec)});
+  if(n.type==='wins')return tf('char.needWins',{n:n.n,diff:(DIFFS.find(d=>d.id===(n.diff||'normal'))||{}).name||n.diff});
+  if(n.type==='chars')return tf('char.needChars',{n:n.n});
+  if(n.type==='mediaPlus')return tf('char.unlockMap',{map:mapName(n.map)});
+  return '';
+}
+function canBuyChar(ch){return !!(ch&&ch.price&&!meta.chars[ch.id]&&charNeedMet(ch)&&meta.bank>=ch.price)}
 function renderMapCards(){
   evalAch();const c=$('mapCards');c.innerHTML='';applyMapBg();SFX.music.setTheme(selectedMap);
   $('tabMaps').classList.toggle('on',mapTab==='maps');$('tabItems').classList.toggle('on',mapTab==='items');$('tabAch').classList.toggle('on',mapTab==='ach');$('tabBes').classList.toggle('on',mapTab==='bes');
@@ -6826,7 +6849,7 @@ function renderCharCards(){
   const c=$('charCards');c.innerHTML='';
   for(const ch of CHARS){
     const b=document.createElement('button');b.type='button';b.className='crow'+(ch.id===selectedChar?' sel':'');
-    const own=!!meta.chars[ch.id];b.innerHTML='<span class="cic"></span><span><span class="cnm">'+(own?'':'🔒 ')+ch.name+'</span><br><span class="cds">'+(own?ch.desc:ch.unlockMap?tf('char.unlockMap',{map:mapName(ch.unlockMap)}):tf('char.price',{n:ch.price}))+'</span></span>';
+    const own=!!meta.chars[ch.id];b.innerHTML='<span class="cic"></span><span><span class="cnm">'+(own?'':'🔒 ')+ch.name+'</span><br><span class="cds">'+(own?ch.desc:ch.unlockMap&&!ch.price?tf('char.unlockMap',{map:mapName(ch.unlockMap)}):(ch.need&&!charNeedMet(ch)?charNeedHint(ch):(ch.price?tf('char.price',{n:ch.price}):ch.desc)))+'</span></span>';
     const cv=spriteCanvas(ch.sprite[0],3);if(!own)cv.style.filter='brightness(.35) saturate(.4)';b.querySelector('.cic').appendChild(cv);
     b.addEventListener('click',()=>{selectedChar=ch.id;SFX.init();SFX.play('move');renderCharCards()});
     c.appendChild(b);
@@ -6844,11 +6867,11 @@ function renderCharCards(){
     '<div class="d-sec"><h4>'+t('char.startWeapon')+'</h4><div class="d-wp"><span class="d-ic"><img alt="" src="'+iconURL(W0.icon)+'"></span><div><b>'+W0.name+'</b><br><span class="cds" style="font:italic 12.5px Georgia;color:var(--mut)">'+W0.tag+'</span></div></div>'+
     '<div style="font-size:12.5px;margin-top:5px">'+tf('char.evolvesTo',{evo:'<b>'+W0.evo.name+'</b>',passive:'<b>'+P0.name+'</b>',lv:WMAX})+'</div></div>'+
     '<div class="d-sec"><h4>'+t('char.skill')+'</h4><div style="font-size:13.5px">'+ch.skill+'</div></div>'+
-    (ch.unlockMap&&!meta.chars[ch.id]?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+tf('char.unlockMapLong',{map:mapName(ch.unlockMap)})+'</div></div>':'')+(ch.price&&!meta.chars[ch.id]?'<div class="d-sec"><button type="button" class="primary" id="buyCharBtn" style="width:100%"'+(meta.bank<ch.price?' disabled':'')+'>'+tf('char.buy',{n:ch.price})+'</button><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+tf('char.have',{n:meta.bank})+(meta.bank<ch.price?tf('char.missing',{n:ch.price-meta.bank}):'')+'</div></div>':'');
+    (ch.unlockMap&&!meta.chars[ch.id]?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+tf('char.unlockMapLong',{map:mapName(ch.unlockMap)})+'</div></div>':'')+(ch.need&&!meta.chars[ch.id]&&!charNeedMet(ch)?'<div class="d-sec"><div class="cds" style="font:italic 13px Georgia;color:var(--mut)">🔒 '+charNeedHint(ch)+'</div></div>':'')+(ch.price&&!meta.chars[ch.id]?'<div class="d-sec"><button type="button" class="primary" id="buyCharBtn" style="width:100%"'+(canBuyChar(ch)?'':' disabled')+'>'+(charNeedMet(ch)?tf('char.buy',{n:ch.price}):t('char.needFirst'))+'</button><div class="cds" style="font:italic 12.5px Georgia;color:var(--mut);margin-top:4px">'+tf('char.have',{n:meta.bank})+(charNeedMet(ch)&&(meta.bank<ch.price)?tf('char.missing',{n:ch.price-meta.bank}):'')+'</div></div>':'');
   dt.querySelector('.d-big').appendChild(spriteCanvas(ch.sprite[0],5));
   const sb=$('startCharBtn');sb.disabled=!meta.chars[ch.id];
   const bb=$('buyCharBtn');if(bb)bb.onclick=()=>{
-    if(meta.bank<ch.price||meta.chars[ch.id])return;
+    if(!canBuyChar(ch))return;
     const prevBank=meta.bank;
     meta.bank-=ch.price;meta.chars[ch.id]=1;
     if(!saveMeta()){
