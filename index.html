@@ -6041,7 +6041,8 @@ function drawHUD(){
   const hx=6,hy=6,ts=fmt(elapsed),pw=textW(ts,F.big)+18,NAR=W<190,TY=NAR?15:0,px0=NAR?hx:Math.round(W/2-pw/2);
   // En pantallas angostas la barra de vida se acorta para no pisar el reloj.
   const hw=NAR?clamp(W-hx-11-13*3-20-20-hx,28,56):clamp(px0-hx-11-20,28,56);
-  drawSpr(ICON.heart,hx,hy);frame(hx+11,hy+1,hw,4);fillBar(hx+11,hy+1,hw,4,player.hp/player.maxHp,'#ff8a96','#d8344e','#8a1f34','#2a0d16',7);
+  const panic=player.hp/player.maxHp<.32||(elapsed>50&&curMap().bossT-elapsed<30&&curMap().bossT-elapsed>0);
+  drawSpr(ICON.heart,hx,hy);frame(hx+11,hy+1,hw,4);fillBar(hx+11,hy+1,hw,4,player.hp/player.maxHp,panic&&((clock*8)|0)%2?'#ffe0e4':'#ff8a96',panic&&((clock*7)|0)%2?'#ff5b6a':'#d8344e','#8a1f34','#2a0d16',7);
   text(String(Math.ceil(player.hp)),hx+hw+16,hy,F.hud);
   // Inventario: fila de armas y fila de pasivos. La línea bajo cada casilla marca el nivel; violeta = evolucionada.
   const slot=(sx,sy,ic,lv,max,evo,pas)=>{
@@ -6055,7 +6056,7 @@ function drawHUD(){
   for(let i=0;i<MAXW;i++){const w=gear.w[i];slot(hx+i*14,iy,w&&ICON[WDEF[w.id].icon],w?w.lv:0,WMAX,w&&w.evo,false)}
   for(let i=0;i<MAXP;i++){const p=gear.p[i];slot(hx+i*14,iy+15,p&&ICON[PDEF[p.id].icon],p?p.lv:0,p?PDEF[p.id].max:1,false,true)}
   {let by2=iy+30;for(const [k,ic,max] of [['dmg','oil',45],['regen','sap',12],['spd','boots',40]]){if(buffs[k]<=0)continue;drawSpr(ICON[ic],hx,by2-2);vc.fillStyle=PAL.K;vc.fillRect(hx+10,by2+2,22,3);vc.fillStyle='#ffe2a8';vc.fillRect(hx+11,by2+3,Math.max(1,Math.round(20*buffs[k]/max)),1);by2+=10}ledgerY=Math.max(by2+4,iy+15+16)}
-  vc.save();vc.translate(0,TY+(NAR?2:0));vc.fillStyle='rgba(7,7,16,.78)';vc.fillRect(px0,3,pw,17);vc.fillStyle='#2c2a42';vc.fillRect(px0,3,pw,1);vc.fillRect(px0,19,pw,1);vc.fillRect(px0,3,1,17);vc.fillRect(px0+pw-1,3,1,17);
+  vc.save();vc.translate(panic?Math.sin(clock*26)*(player.hp/player.maxHp<.32?1.5:.7):0,TY+(NAR?2:0));vc.fillStyle='rgba(7,7,16,.78)';vc.fillRect(px0,3,pw,17);vc.fillStyle='#2c2a42';vc.fillRect(px0,3,pw,1);vc.fillRect(px0,19,pw,1);vc.fillRect(px0,3,1,17);vc.fillRect(px0+pw-1,3,1,17);
   vc.fillStyle='#ffcf5a';vc.fillRect(px0,3,1,1);vc.fillRect(px0+pw-1,3,1,1);
   drawSpr(ICON.moon,px0+3,8);text(ts,px0+13,7,F.big);
   const dw=pw-2,df=Math.round(dw*Math.min(1,elapsed/curMap().bossT));vc.fillStyle=PAL.K;vc.fillRect(px0+1,20,dw,2);vc.fillStyle='#ffb347';vc.fillRect(px0+1,20,df,1);vc.fillStyle='#8a4a1c';vc.fillRect(px0+1,21,df,1);vc.restore();
