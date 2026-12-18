@@ -429,7 +429,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 17/12/2026 - 17:25 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 18/12/2026 - 01:34 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -5051,11 +5051,13 @@ function updateEnemies(dt){
     // Solo recolocar fuera de cámara: si se ven en pantalla no desaparecen "por magia".
     if(!e.boss&&d>far&&(Math.abs(dx)>W/2+margin||Math.abs(dy)>H/2+margin)){const [x,y]=ringPos(rand(10,30));e.x=x;e.y=y;continue}
     let sp=e.sp,ux=dx/d,uy=dy/d;const m=e.K.mode;if(e.K.final&&e.hp<e.maxHp*.4)sp*=1.35;sp*=WX.eSpd*MOD.spd;
-    // Piso de persecución: el héroe PRO no deja a la horda sin pisada (siempre pueden robar energía).
+    // Piso de persecución: el héroe PRO no deja a la horda sin pisada.
+    // Fácil: piso más bajo. Las voladoras no lo heredan y no superan el 72% de tu velocidad (atraviesan árboles).
     if(player&&!e.K.final&&!(e.climax)){
       const pSpd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd*Math.max(.55,WD.spd);
-      const floor=pSpd*(.38+.14*adaptThreat());
-      if(sp<floor)sp=sp*.4+floor*.6;
+      const easy=selectedDiff==='normal';
+      if(m==='fly'&&easy){const cap=pSpd*.72;if(sp>cap)sp=cap}
+      else{const floor=pSpd*(easy?.22+.08*adaptThreat():.38+.14*adaptThreat());if(sp<floor)sp=sp*.4+floor*.6}
     }
     const tr=e.tr;if(tr==='rush'&&d<64)sp*=1.8;else if(tr==='frenzy'&&e.hp<e.maxHp*.5)sp*=1.6;
     if(m==='hop')sp*=Math.max(0,Math.sin(e.t*7))*1.9;
