@@ -429,7 +429,7 @@ h1.lvl-h{font-size:clamp(24px,4vw,34px);margin:8px 0 2px}
 <section id="coverOverlay" class="overlay" style="background:url('img/1.webp') center/cover no-repeat">
 <button id="coverPlay" type="button" aria-label="Jugar"></button>
 <div class="cover-menu"><button class="cbtn" id="coverShopBtn">Upgrades</button><button class="cbtn" id="coverCharBtn">Personajes</button><button class="cbtn" id="coverCfgBtn">Configuración</button></div>
-<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 18/12/2026 - 01:34 hs</span><span class="cover-author">Tincho García</span></div>
+<div class="cover-version"><span class="cover-meta">VER: 1.376 | Publicado: 18/12/2026 - 02:19 hs</span><span class="cover-author">Tincho García</span></div>
 </section>
 <section id="mapOverlay" class="overlay hidden">
 </section>
@@ -3851,7 +3851,7 @@ const FORM_COLS={
  capitan:['#2a7a8a','#5fd0e0','#b0f0ff','#e0faff','#ffffff'],
  minero:['#a07040','#e0b070','#ffe2a8','#fff6cf','#ffffff']
 };
-let charForm=0,formFlash=0,formBurst=0,formSprF=null,formSprL=null,formSeenLv=new Set(),FP={};
+let charForm=0,formFlash=0,formBurst=0,formSprF=null,formSprL=null,formSeenLv=new Set(),pinnedEvo=null,FP={};
 function formMilestones(){return DR().formLv||[20,50,80]}
 function formCap(){return Math.min(FORM_MAX,formMilestones().length)}
 function formNeedAt(i){const a=DR().formNeed||[9,17,28];return a[Math.min(i,a.length-1)]}
@@ -3907,14 +3907,15 @@ function formNameAt(tier,id){
 }
 function charDisplayName(){return formNameAt(charForm)}
 function choiceLevel(){return Math.max(1,level-(pendLv|0)+1)}
+function formDue(){
+  if(!player||charForm>=formCap())return false;
+  const need=formMilestones()[charForm];
+  return need!=null&&choiceLevel()>=need;
+}
 function canOfferForm(chest){
-  // Evos en cadena: el hito i solo ofrece la forma i+1 si ya tenés exactamente i.
-  // Si te salteás la 1ª en el lv 20, en el 40 no aparece la 2ª (ni se “recupera” la 1ª).
-  if(chest||!player||charForm>=formCap())return false;
-  const lv=choiceLevel();
-  if(formSeenLv.has(lv))return false;
-  const i=formMilestones().indexOf(lv);
-  return i>=0&&charForm===i;
+  // La forma que toca, desde su hito y en cada nivel siguiente. No se salta de tier.
+  if(chest||formSeenLv.has(choiceLevel()))return false;
+  return formDue();
 }
 function markFormMilestone(){
   if(!choice||choice.chest)return;
@@ -3928,9 +3929,9 @@ function buildFormSprites(){
 }
 function ascendChar(){
   if(!player||charForm>=formCap())return;
-  // Seguridad: nunca saltar tiers aunque una carta llegue mal armada.
-  const i=formMilestones().indexOf(choiceLevel());
-  if(i>=0&&charForm!==i)return;
+  // Seguridad: solo el tier que toca, y solo si ya pasó su hito.
+  const need=formMilestones()[charForm];
+  if(need==null||choiceLevel()<need)return;
   charForm++;formFlash=1.35;formBurst=1;lvlFlash=1;shake=Math.max(shake,7);bumpHitStop(.08);
   player.inv=Math.max(player.inv,1.4);player.beam=Math.max(player.beam,1.85);
   // Hard growth: +HP flat, heal %, limpia un poco estados de roce.
@@ -3948,7 +3949,7 @@ function ascendChar(){
   if(charForm>=3)rings.push({t:0,dur:.4,R:55+charForm*10,dmg:0,kb:0,hits:new Set(),color:'violet',cur:0,x:player.x,y:player.y,follow:false});
 }
 function tryCharForm(){/* las formas se eligen en hitos de nivel (carta); ya no auto-ascienden */}
-function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null;formSeenLv=new Set();FP={}}
+function resetCharForm(){charForm=0;formFlash=0;formBurst=0;formSprF=null;formSprL=null;formSeenLv=new Set();pinnedEvo=null;FP={}}
 // Pantalla llena: el tope escala con la dificultad (200/300/400) y el spawn empuja a llenarlo.
 function hordeTarget(bossPhase){
   const cap=maxEn(),mp=metaPressure(),ad=adaptThreat();
@@ -5052,12 +5053,12 @@ function updateEnemies(dt){
     if(!e.boss&&d>far&&(Math.abs(dx)>W/2+margin||Math.abs(dy)>H/2+margin)){const [x,y]=ringPos(rand(10,30));e.x=x;e.y=y;continue}
     let sp=e.sp,ux=dx/d,uy=dy/d;const m=e.K.mode;if(e.K.final&&e.hp<e.maxHp*.4)sp*=1.35;sp*=WX.eSpd*MOD.spd;
     // Piso de persecución: el héroe PRO no deja a la horda sin pisada.
-    // Fácil: piso más bajo. Las voladoras no lo heredan y no superan el 72% de tu velocidad (atraviesan árboles).
+    // Fácil: los que caminan cierran un poco más. Las voladoras no heredan el piso y no superan el 72% de tu velocidad.
     if(player&&!e.K.final&&!(e.climax)){
       const pSpd=60*stats.speed*player.charSpeedMul*(buffs.spd>0?1.08:1)*WX.pSpd*Math.max(.55,WD.spd);
       const easy=selectedDiff==='normal';
       if(m==='fly'&&easy){const cap=pSpd*.72;if(sp>cap)sp=cap}
-      else{const floor=pSpd*(easy?.22+.08*adaptThreat():.38+.14*adaptThreat());if(sp<floor)sp=sp*.4+floor*.6}
+      else{const floor=pSpd*(easy?.32+.12*adaptThreat():.38+.14*adaptThreat());if(sp<floor)sp=sp*.4+floor*.6}
     }
     const tr=e.tr;if(tr==='rush'&&d<64)sp*=1.8;else if(tr==='frenzy'&&e.hp<e.maxHp*.5)sp*=1.6;
     if(m==='hop')sp*=Math.max(0,Math.sin(e.t*7))*1.9;
@@ -5771,27 +5772,48 @@ function comboOffers(){
   }
   return out;
 }
+function weaponEvoReady(w){
+  if(!w||w.evo||!WDEF[w.id]||WDEF[w.id].combo||w.lv<WMAX)return false;
+  const need=WDEF[w.id].evo&&WDEF[w.id].evo.need;
+  return !!(need&&pLv(need)>0);
+}
+function evoPinHolds(pin){
+  if(!pin)return false;
+  if(pin.type==='form')return formDue();
+  if(pin.type==='evo')return weaponEvoReady(getW(pin.id));
+  if(pin.type==='combo'){const C=COMBOS[pin.id];return !!(C&&run&&!run.combo&&!getW(pin.id)&&C.need.every(wid=>{const w=getW(wid);return w&&w.evo}))}
+  return false;
+}
+function pendingEvo(chest){
+  // Una sola por oferta, siempre la misma hasta aceptarla.
+  // Forma: no salta de tier. Unión: solo si las dos armas ya evolucionaron. Nada de dos evoluciones juntas.
+  if(pinnedEvo&&evoPinHolds(pinnedEvo)){
+    if(chest&&pinnedEvo.type==='form')return null;
+    return pinnedEvo;
+  }
+  pinnedEvo=null;
+  if(!chest&&formDue()){pinnedEvo={type:'form'};return pinnedEvo}
+  for(const w of gear.w)if(weaponEvoReady(w)){pinnedEvo={type:'evo',id:w.id};return pinnedEvo}
+  const combos=comboOffers();
+  if(combos.length){pinnedEvo={type:'combo',id:combos[0].id};return pinnedEvo}
+  return null;
+}
 function buildChoices(chest){
   lastRelic=false;if(chest&&pendRelic>0){const ro=relicOptions();if(ro.length){lastRelic=true;return ro}}
-  const evo=[],pool=[],combos=comboOffers(),offerForm=canOfferForm(chest);
-  for(const w of gear.w){if(w.evo||(WDEF[w.id]&&WDEF[w.id].combo))continue;if(w.lv>=WMAX){const need=WDEF[w.id].evo&&WDEF[w.id].evo.need;if(need&&pLv(need)>0)evo.push({type:'evo',id:w.id})}else pool.push({type:'w',id:w.id,wt:3})}
+  const pool=[];
+  for(const w of gear.w){if(w.evo||(WDEF[w.id]&&WDEF[w.id].combo))continue;if(w.lv<WMAX)pool.push({type:'w',id:w.id,wt:3})}
   for(const p of gear.p)if(p.lv<PDEF[p.id].max)pool.push({type:'p',id:p.id,wt:2.2});
   if(gear.w.length<MAXW)for(const id in WDEF){const wt=offerWeaponWt(id);if(!WDEF[id].combo&&!getW(id)&&isUnlocked(id)&&wt>0)pool.push({type:'w',id,wt})}
   if(gear.p.length<MAXP)for(const id in PDEF)if(!getP(id)&&isUnlocked(id))pool.push({type:'p',id,wt:1.6});
-  // Evos: peso sesgado por dificultad (Fácil más evoluciones).
-  const eb=DR().evoBias||1;
-  if(chest&&evo.length&&Math.random()<.35*Math.min(1.6,eb))return evo.slice(0,3);
-  if(chest&&combos.length&&Math.random()<.15*Math.min(1.4,eb))return combos.slice(0,3);
-  for(const e of evo)pool.push({type:'evo',id:e.id,wt:.55*eb});
-  for(const c of combos)pool.push({type:c.type,id:c.id,wt:c.wt*eb});
   const out=[];
-  // Hito de forma: 1 carta garantizada; las otras 2 del pool normal.
-  if(offerForm)out.push({type:'form'});
+  const pin=pendingEvo(chest);
+  if(pin)out.push(pin.type==='form'?{type:'form'}:{type:pin.type,id:pin.id});
   while(out.length<3&&pool.length){let tot=0;for(const c of pool)tot+=c.wt;let r=Math.random()*tot,i=0;for(;i<pool.length-1;i++)if((r-=pool[i].wt)<=0)break;out.push(pool.splice(i,1)[0])}
   for(const f of ['heal','gold'])if(out.length<3&&(f!=='heal'||healAllowed()))out.push({type:f});
   return out;
 }
 function applyChoice(o){
+  if(pinnedEvo&&o&&pinnedEvo.type===o.type&&(o.type==='form'||pinnedEvo.id===o.id))pinnedEvo=null;
   if(o.type==='w'){const w=getW(o.id);if(w){w.lv++;w.p=wparams(w)}else addWeapon(o.id)}
   else if(o.type==='p'){const p=getP(o.id);if(p)p.lv++;else{gear.p.push({id:o.id,lv:1});meta.found[o.id]=1;saveMeta()}recalc();if(o.id==='corazon'){player.maxHp+=20;heal(20)}}
   else if(o.type==='evo'){
@@ -7002,8 +7024,8 @@ function showChoice(){
   c.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(o.type==='combo'?' combo':o.type==='form'?' form':o.type==='evo'||o.type==='relic'?' evo':'');b.innerHTML=cardHTML(o,i);
     b.addEventListener('click',()=>pick(i));b.addEventListener('mouseenter',()=>selCard(i,false));LV.cards.appendChild(b)});
   LV.reroll.innerHTML=freeRerolls>0?tf('lvl.rerollFree',{n:freeRerolls}):tf('lvl.rerollCost',{n:rerollCost})+'<img class="coin-i" alt="'+t('shop.coinsWord')+'" src="'+iconURL('coin')+'">';
-  // Barajar no sirve si el cofre ofrece evoluciones (siempre saldrían las mismas). Forma: se mantiene en reroll.
-  LV.reroll.disabled=(coins<rerollCost&&freeRerolls<=0)||(c.chest&&evo)||hasForm;LV.reroll.style.display=c.shop?'none':'';LV.skip.textContent=c.shop?t('shop.leave'):t('lvl.skip');
+  // La evolución fija vuelve a salir al barajar; cambian las otras cartas.
+  LV.reroll.disabled=(coins<rerollCost&&freeRerolls<=0);LV.reroll.style.display=c.shop?'none':'';LV.skip.textContent=c.shop?t('shop.leave'):t('lvl.skip');
   LV.ov.classList.remove('hidden');
   // Breve bloqueo para que un toque o tecla que venía de la partida no elija sin querer.
   lvlLock=performance.now()+280;selCard(0,true);
@@ -7016,7 +7038,6 @@ function pick(i){
 }
 function reroll(){
   if(state!=='levelup'||choice.shop||(coins<rerollCost&&freeRerolls<=0)||performance.now()<lvlLock)return;
-  if(choice.chest&&choice.opts.some(o=>o.type==='evo'))return;
   if(freeRerolls>0)freeRerolls--;else{coins-=rerollCost;rerollCost++}SFX.play('reroll');choice.opts=buildChoices(choice.chest);showChoice();
 }
 function skipChoice(){
